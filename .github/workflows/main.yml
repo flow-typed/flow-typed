@@ -31,6 +31,10 @@ jobs:
           git config --global user.email "noemail@example.com"
       - name: Tests
         run: ./build.sh
+        env:
+          # Authenticate GitHub API calls (e.g. listing flow releases) so the
+          # tests don't hit the shared unauthenticated rate limit.
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
   analyze:
     name: Analyze ${{ matrix.language }}
     runs-on: ubuntu-latest
