@@ -135,9 +135,6 @@ declare module 'foo' {
           }),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
-          touchFile(
-            path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_vx.x.x.js'),
-          ),
           fs.writeFile(
             path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_vx.x.x.js'),
             fooStub,
@@ -187,9 +184,6 @@ declare module 'foo' {}`;
           }),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
-          touchFile(
-            path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
-          ),
           fs.writeFile(
             path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
             fooLibdef,
