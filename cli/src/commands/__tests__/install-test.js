@@ -383,7 +383,7 @@ describe('install (command)', () => {
         await child_process.execP('yarn install', {cwd: FLOWPROJ_DIR});
 
         // Overwrite foo dep so it's like we installed from registry instead
-        writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+        await writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
           name: 'test',
           installConfig: {
             pnp: true,
