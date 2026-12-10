@@ -41,3 +41,47 @@ const empty_exact: {||} = {...null};
 <bad {...empty_exact} />;  // This is fine
 
 <Div id='str' />; // This is fine
+
+// Clipboard handlers receive SyntheticClipboardEvent
+<input
+  onCopy={(e) => {
+    e as SyntheticClipboardEvent<HTMLInputElement>;
+  }}
+  onCut={(e) => {
+    e as SyntheticClipboardEvent<HTMLInputElement>;
+  }}
+  onPaste={(e) => {
+    e as SyntheticClipboardEvent<HTMLInputElement>;
+    const text: string = e.clipboardData.getData('text/plain');
+  }}
+  onPasteCapture={(e) => {
+    e as SyntheticClipboardEvent<HTMLInputElement>;
+  }}
+/>;
+<div
+  onPaste={(e) => {
+    e as SyntheticClipboardEvent<HTMLDivElement>;
+  }}
+/>;
+// Handlers typed with the base SyntheticEvent still work
+<input onPaste={(e: SyntheticEvent<HTMLInputElement>) => {}} />;
+
+// Element-specific handler types take precedence over the generic ones
+<input
+  onChange={(e) => {
+    e as SyntheticInputEvent<HTMLInputElement>;
+    const value: string = e.target.value;
+  }}
+/>;
+<input onChange={(e: SyntheticEvent<HTMLInputElement>) => {}} />;
+<input onChange={(e: SyntheticInputEvent<HTMLInputElement>) => {}} />;
+<select
+  onChange={(e) => {
+    e as SyntheticEvent<HTMLSelectElement>;
+  }}
+/>;
+<dialog
+  onClose={(e) => {
+    e as SyntheticEvent<HTMLDialogElement>;
+  }}
+/>;
