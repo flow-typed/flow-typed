@@ -45,22 +45,22 @@ const empty_exact: {||} = {...null};
 // Clipboard handlers receive SyntheticClipboardEvent
 <input
   onCopy={(e) => {
-    (e: SyntheticClipboardEvent<HTMLInputElement>);
+    e as SyntheticClipboardEvent<HTMLInputElement>;
   }}
   onCut={(e) => {
-    (e: SyntheticClipboardEvent<HTMLInputElement>);
+    e as SyntheticClipboardEvent<HTMLInputElement>;
   }}
   onPaste={(e) => {
-    (e: SyntheticClipboardEvent<HTMLInputElement>);
+    e as SyntheticClipboardEvent<HTMLInputElement>;
     const text: string = e.clipboardData.getData('text/plain');
   }}
   onPasteCapture={(e) => {
-    (e: SyntheticClipboardEvent<HTMLInputElement>);
+    e as SyntheticClipboardEvent<HTMLInputElement>;
   }}
 />;
 <div
   onPaste={(e) => {
-    (e: SyntheticClipboardEvent<HTMLDivElement>);
+    e as SyntheticClipboardEvent<HTMLDivElement>;
   }}
 />;
 // Handlers typed with the base SyntheticEvent still work
@@ -69,7 +69,7 @@ const empty_exact: {||} = {...null};
 // Element-specific handler types take precedence over the generic ones
 <input
   onChange={(e) => {
-    (e: SyntheticInputEvent<HTMLInputElement>);
+    e as SyntheticInputEvent<HTMLInputElement>;
     const value: string = e.target.value;
   }}
 />;
@@ -77,11 +77,11 @@ const empty_exact: {||} = {...null};
 <input onChange={(e: SyntheticInputEvent<HTMLInputElement>) => {}} />;
 <select
   onChange={(e) => {
-    (e: SyntheticEvent<HTMLSelectElement>);
+    e as SyntheticEvent<HTMLSelectElement>;
   }}
 />;
 <dialog
   onClose={(e) => {
-    (e: SyntheticEvent<HTMLDialogElement>);
+    e as SyntheticEvent<HTMLDialogElement>;
   }}
 />;
