@@ -1,6 +1,6 @@
 // @flow
 import colors from 'colors/safe';
-import glob from 'glob';
+import {glob} from 'glob';
 import semver, {intersects} from 'semver';
 import {load} from 'js-yaml';
 
@@ -105,21 +105,14 @@ async function findWorkspacesPackagePaths(
   workspaces: Array<string>,
 ): Promise<string[]> {
   const tasks = await Promise.all(
-    workspaces.map(pattern => {
-      return new Promise<Array<string>>((resolve, reject) => {
-        glob(
-          `${path.dirname(pkgJson.pathStr)}/${pattern}/package.json`,
-          {absolute: true},
-          (err, files) => {
-            if (err) {
-              reject(err);
-            } else {
-              resolve(files);
-            }
-          },
-        );
-      });
-    }),
+    workspaces.map(async pattern =>
+      (
+        await glob(`${path.dirname(pkgJson.pathStr)}/${pattern}/package.json`, {
+          absolute: true,
+          windowsPathsNoEscape: true,
+        })
+      ).sort(),
+    ),
   );
 
   return tasks.flat();

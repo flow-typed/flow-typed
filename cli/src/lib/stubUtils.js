@@ -8,7 +8,7 @@ import {determineFlowVersion} from './npm/npmProjectUtils';
 import {findPackageJsonPath} from './npm/npmProjectUtils';
 import {format} from 'util';
 import {fs} from './node';
-import globAsync from 'glob';
+import {glob as globAsync} from 'glob';
 import {getPackageJsonData} from './npm/npmProjectUtils';
 import {
   getPackageJsonDependencies,
@@ -22,16 +22,12 @@ import {verifySignedCode} from './codeSign';
 import {versionToString} from './semver';
 import {listItem} from './logger';
 
-export function glob(pattern: string, options: Object): Promise<Array<string>> {
-  return new Promise((resolve, reject) =>
-    globAsync(pattern, options, (err, files) => {
-      if (err) {
-        reject(err);
-      } else {
-        resolve(files);
-      }
-    }),
-  );
+export async function glob(
+  pattern: string,
+  options: Object,
+): Promise<Array<string>> {
+  // glob >= 9 no longer sorts results; keep the previous deterministic order.
+  return (await globAsync(pattern, options)).sort();
 }
 
 async function resolvePkgDirPath(
