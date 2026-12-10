@@ -46,7 +46,7 @@ declare class SyntheticAnimationEvent<+T: EventTarget = EventTarget>
 declare class SyntheticClipboardEvent<+T: EventTarget = EventTarget>
   extends SyntheticEvent<T>
 {
-  clipboardData: any;
+  clipboardData: DataTransfer;
 }
 
 declare class SyntheticCompositionEvent<+T: EventTarget = EventTarget>
@@ -222,7 +222,7 @@ declare type $JSXIntrinsics = {
   i: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$iProps, ReactDOM$iInstance>,
   iframe: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$iframeProps, ReactDOM$iframeInstance>,
   img: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$imgProps, ReactDOM$imgInstance>,
-  input: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$inputProps, ReactDOM$inputInstance>,
+  input: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$inputProps, ReactDOM$inputInstance, 'onChange'>,
   ins: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$insProps, ReactDOM$insInstance>,
   kbd: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$kbdProps, ReactDOM$kbdInstance>,
   keygen: ReactDOM$HTMLElementJSXIntrinsicTyped<ReactDOM$keygenProps, ReactDOM$keygenInstance>,
@@ -654,12 +654,12 @@ type ReactDOM$EventHandlers<-E> = $ReadOnly<{|
   onAnimationStartCapture?: ?(SyntheticAnimationEvent<E>) => mixed,
 
   // Clipboard Events
-  onCopy?: ?(SyntheticEvent<E>) => mixed,
-  onCopyCapture?: ?(SyntheticEvent<E>) => mixed,
-  onCut?: ?(SyntheticEvent<E>) => mixed,
-  onCutCapture?: ?(SyntheticEvent<E>) => mixed,
-  onPaste?: ?(SyntheticEvent<E>) => mixed,
-  onPasteCapture?: ?(SyntheticEvent<E>) => mixed,
+  onCopy?: ?(SyntheticClipboardEvent<E>) => mixed,
+  onCopyCapture?: ?(SyntheticClipboardEvent<E>) => mixed,
+  onCut?: ?(SyntheticClipboardEvent<E>) => mixed,
+  onCutCapture?: ?(SyntheticClipboardEvent<E>) => mixed,
+  onPaste?: ?(SyntheticClipboardEvent<E>) => mixed,
+  onPasteCapture?: ?(SyntheticClipboardEvent<E>) => mixed,
 
   // Composition Events
   onCompositionEnd?: ?(SyntheticCompositionEvent<E>) => mixed,
@@ -927,11 +927,18 @@ type ReactDOM$SelfClosingHTMLElementProps = Omit<
   'children' | 'dangerouslySetInnerHTML',
 >;
 
-type ReactDOM$HTMLElementJSXIntrinsicTyped<Props, Instance = HTMLElement> = {|
+// `OverriddenHandlers` lists the event handlers that `Props` redefines with a
+// more specific type (e.g. <input onChange>). They are removed from the generic
+// handlers, otherwise spreading both would widen them to a union.
+type ReactDOM$HTMLElementJSXIntrinsicTyped<
+  Props,
+  Instance = HTMLElement,
+  OverriddenHandlers: $Keys<ReactDOM$EventHandlers<Instance>> = empty,
+> = {|
   instance: Instance,
   props: {
     ...Props,
-    ...ReactDOM$EventHandlers<Instance>,
+    ...Omit<ReactDOM$EventHandlers<Instance>, OverriddenHandlers>,
     // We add data props here to avoid spreading errors
     [StringPrefix<'data-'>]: ReactDOM$DataPropValues,
   },
