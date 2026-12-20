@@ -724,8 +724,8 @@ declare module ramda {
 
   declare function is<T>(t: T): mixed => boolean;
   declare function is<T>(t: T, v: mixed): boolean;
-  declare function propIs<O>(mixed, $Keys<O>): CurriedFunction1<O, boolean>;
-  declare function propIs<O>(mixed): CurriedFunction2<$Keys<O>, O, boolean>;
+  declare function propIs<O>(mixed, $Keys<O>): (O) => boolean;
+  declare function propIs(mixed): (<O>($Keys<O>) => (O) => boolean) & (<O>($Keys<O>, O) => boolean);
   declare function propIs<O>(mixed, $Keys<O>, O): boolean;
   declare function type(x: mixed): string;
 
@@ -737,7 +737,7 @@ declare module ramda {
   declare function adjust<T>(index: number, fn: (a: T) => T): CurriedFunction1<$ReadOnlyArray<T>, Array<T>>;
   declare function adjust<T>(index: number, fn: (a: T) => T, src: $ReadOnlyArray<T>): Array<T>;
 
-  declare function all<T>(fn: UnaryPredicateFn<T>): CurriedFunction1<$ReadOnlyArray<T>, boolean>;
+  declare function all<T>(fn: UnaryPredicateFn<T>): ($ReadOnlyArray<T>) => boolean;
   declare function all<T>(fn: UnaryPredicateFn<T>, xs: $ReadOnlyArray<T>): boolean;
 
   declare function any<T>(fn: UnaryPredicateFn<T>): CurriedFunction1<$ReadOnlyArray<T>, boolean>;
