@@ -574,7 +574,9 @@ declare module ramda {
   // *Type
   declare function is<T>(t: T): (v: any) => boolean;
   declare function is<T>(t: T, v: any): boolean;
-  declare var propIs: CurriedFunction3<any, string, Object, boolean>;
+  declare function propIs<O>(mixed, $Keys<O>): (O) => boolean;
+  declare function propIs(mixed): (<O>($Keys<O>) => (O) => boolean) & (<O>($Keys<O>, O) => boolean);
+  declare function propIs<O>(mixed, $Keys<O>, O): boolean;
   declare function type(x: ?any): string;
 
   declare function isNil(x: mixed): boolean %checks(x === undefined ||
@@ -2008,16 +2010,12 @@ declare module ramda {
 
   // *Logic
 
-  declare function allPass<T>(
-    fns: Array<(...args: Array<T>) => boolean>
-  ): (...args: Array<T>) => boolean;
+  declare function allPass<F: (...args: any) => any>(fns: Array<F>): F;
 
   declare function and<X, Y>(x: X): (y: Y) => X | Y;
   declare function and<X, Y>(x: X, y: Y): X | Y;
 
-  declare function anyPass<T>(
-    fns: Array<(...args: Array<T>) => boolean>
-  ): (...args: Array<T>) => boolean;
+  declare function anyPass<F: (...args: any) => any>(fns: Array<F>): F;
 
   declare function both<T>(
     x: (...args: Array<T>) => boolean,
