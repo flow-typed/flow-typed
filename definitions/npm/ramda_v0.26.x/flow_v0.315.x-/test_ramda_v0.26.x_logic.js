@@ -29,6 +29,41 @@ const isQueenOfSpades = _.allPass([isQueen, isSpade]);
 const allp: boolean = isQueenOfSpades(1);
 const allp1: boolean = isQueenOfSpades({ rank: 'Q', suit: '♣︎' });
 
+describe('allPass/anyPass with array literal of curried predicates (#3217)', () => {
+  it('accepts the issue example', () => {
+    type GridItem = { i: string, x: number, y: number, w: number, h: number, ... };
+    const isLayoutValid: (items: Array<GridItem>) => boolean = _.allPass([
+      _.is(Array),
+      _.complement(_.isEmpty),
+      _.all(
+        _.allPass([
+          _.is(Object),
+          _.propIs(String, 'i'),
+          _.propIs(Number, 'x'),
+          _.propIs(Number, 'y'),
+          _.propIs(Number, 'w'),
+          _.propIs(Number, 'h'),
+        ])
+      ),
+    ]);
+    const valid: boolean = isLayoutValid([{ i: 'string', x: 0, y: 0, w: 1, h: 1 }]);
+  });
+
+  it('accepts unary, binary and ternary plain predicates', () => {
+    const bigEven = _.allPass([(x: number) => x > 10, (x: number) => x % 2 === 0]);
+    const be: boolean = bigEven(42);
+    // $FlowExpectedError[incompatible-type]
+    const beBad: boolean = bigEven('nope');
+    const bothPos = _.anyPass([
+      (x: number, y: number) => x > 0,
+      (x: number, y: number) => y > 0,
+    ]);
+    const bp: boolean = bothPos(1, 2);
+    const tri = _.allPass([(a: number, b: string, c: boolean) => a > 0]);
+    const t: boolean = tri(1, 'x', true);
+  });
+});
+
 const a: boolean = _.and(true, true);
 const a_: (a: boolean) => boolean = _.and(true);
 
