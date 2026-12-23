@@ -21,12 +21,12 @@ const os: Array<{ [k: string]: any, ... }> = [{ a: 1, c: 'd' }, { b: 2 }];
 const str: string = 'hello world';
 
 //Logic
-// TODO: Fix flow issues
-// const isQueen = _.propEq("rank", "Q");
-// const isSpade = _.propEq("suit", "♠︎");
-// const isQueenOfSpades = _.allPass([isQueen, isSpade]);
+type Card = { rank: string, suit: string, ... };
+const isQueen: Card => boolean = card => _.propEq('rank', 'Q', card);
+const isSpade: Card => boolean = card => _.propEq('suit', '♠︎', card);
+const isQueenOfSpades = _.allPass([isQueen, isSpade]);
 
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const allp: boolean = isQueenOfSpades(1);
 const allp1: boolean = isQueenOfSpades({ rank: 'Q', suit: '♣︎' });
 
@@ -38,11 +38,8 @@ const nonBooleanAnd_: (nonBooleanAnd: number) => any = _.and(69);
 
 const gte = _.anyPass([_.gt, _.equals]);
 const ge: boolean = gte(3, 2);
-
-//$FlowExpectedError
-const gt10 = x => x > 10;
-//$FlowExpectedError
-const even = x => x % 2 === 0;
+const gt10 = (x: any) => x > 10;
+const even = (x: any) => x % 2 === 0;
 const f = _.both(gt10, even);
 
 const b: boolean = f('');
@@ -69,34 +66,34 @@ describe('complement', () => {
   it('accepts a function that returns a boolean', () => {
     complement(() => true)
     complement(() => false)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     complement(() => 'foo')
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     complement(() => 5)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     complement(() => [])
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     complement(() => ({}))
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     complement(() => null)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     complement(() => undefined)
   })
 
   it('returns a function that returns a boolean', () => {
     const fn = complement(() => true)
     const b: boolean = fn()
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const s: string = fn()
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const n: number = fn()
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const xs: Array<mixed> = fn()
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const obj: {[string]: mixed} = fn()
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const v: void = fn()
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const nil: null = fn()
   })
 
@@ -114,70 +111,70 @@ describe('complement', () => {
   it('returns a function whose parameters match the input function (1)', () => {
     const fn = complement((a: 'a',) => true)
     fn('a',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0)
   })
 
   it('returns a function whose parameters match the input function (2)', () => {
     const fn = complement((a: 'a', b: 'b',) => true)
     fn('a', 'b',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1)
   })
 
   it('returns a function whose parameters match the input function (3)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c',) => true)
     fn('a', 'b', 'c',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2)
   })
 
   it('returns a function whose parameters match the input function (4)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c', d: 'd',) => true)
     fn('a', 'b', 'c', 'd',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2, 3)
   })
 
   it('returns a function whose parameters match the input function (5)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c', d: 'd', e: 'e',) => true)
     fn('a', 'b', 'c', 'd', 'e',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2, 3, 4)
   })
 
   it('returns a function whose parameters match the input function (6)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f',) => true)
     fn('a', 'b', 'c', 'd', 'e', 'f',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2, 3, 4, 5)
   })
 
   it('returns a function whose parameters match the input function (7)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g',) => true)
     fn('a', 'b', 'c', 'd', 'e', 'f', 'g',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2, 3, 4, 5, 6)
   })
 
   it('returns a function whose parameters match the input function (8)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g', h: 'h',) => true)
     fn('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2, 3, 4, 5, 6, 7)
   })
 
   it('returns a function whose parameters match the input function (9)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g', h: 'h', i: 'i',) => true)
     fn('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2, 3, 4, 5, 6, 7, 8)
   })
 
   it('returns a function whose parameters match the input function (10)', () => {
     const fn = complement((a: 'a', b: 'b', c: 'c', d: 'd', e: 'e', f: 'f', g: 'g', h: 'h', i: 'i', j: 'j',) => true)
     fn('a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i', 'j',)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     fn(0, 1, 2, 3, 4, 5, 6, 7, 8, 9)
   })
 
@@ -187,14 +184,14 @@ describe('complement', () => {
 
 describe('ifElse', () => {
   it('uses a union of both branches as the return type', () => {
-    const incCount = ifElse(x => x % 2 == 0, x => x + 1, x => x.toString());
+    const incCount = ifElse((x: number) => x % 2 == 0, (x: number) => x + 1, (x: number) => x.toString());
     const ie: number | string = incCount(1);
   })
 
   it('checks the condition input matches the branch inputs', () => {
-    const incCount = ifElse(x => x % 2 == 0, x => x + 1, x => x.toString());
+    const incCount = ifElse((x: number) => x % 2 == 0, (x: number) => x + 1, (x: number) => x.toString());
     // Because the object literal ({}) isn't a number it
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     const ie: number | string = incCount({});
   })
 
@@ -218,7 +215,7 @@ describe('ifElse', () => {
       (s: string) => s.toUpperCase(),
       (s: string) => s.toLowerCase(),
     );
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     const result: void | string = ifElseFn(5)
   })
 
@@ -240,7 +237,7 @@ describe('ifElse', () => {
 const em: boolean = _.isEmpty([1, 2, 3]);
 
 const n: boolean = _.not(true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const n1: boolean = _.not(1);
 
 const oor: boolean = _.or(true, true);
@@ -282,13 +279,13 @@ describe('propSatisfies', () => {
       const propSatCurry: boolean = _.propSatisfies((x: number) => x > 0, 'x')({ x: 1, y: 2, str: 'different type' });
     });
     it('should error when property does not exist', () => {
-      //$FlowExpectedError
+      //$FlowExpectedError[incompatible-call]
       const propSat3: boolean = _.propSatisfies((x: number) => x > 0, 'z', { x: 1, y: 2 });
     });
     it('should error when condition param does not match property type', () => {
-      //$FlowExpectedError
+      //$FlowExpectedError[invalid-compare]
       const propSat: boolean = _.propSatisfies(x => x > 0, 'str', { x: 1, y: 2, str: 'different type' });
-      //$FlowExpectedError
+      //$FlowExpectedError[incompatible-type]
       const propSatCurry: boolean = _.propSatisfies((x: number) => x > 0, 'str')({ x: 1, y: 2, str: 'different type' });
     });
   });
@@ -298,8 +295,8 @@ describe('propSatisfies', () => {
       const propSat: boolean = _.propSatisfies((x: number) => x > 0, 'x', o);
     });
     it('should error when condition param does not match property type', () => {
-      //$FlowExpectedError
-      const propSat2: boolean = _.propSatisfies((x: string) => x > 0, 'x', o);
+      //$FlowExpectedError[incompatible-call]
+      const propSat2: boolean = _.propSatisfies((x: string) => x.length > 0, 'x', o);
     });
   });
 });
