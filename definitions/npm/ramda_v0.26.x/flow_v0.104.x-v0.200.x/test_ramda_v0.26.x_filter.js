@@ -19,25 +19,25 @@ describe("filter", () => {
   });
 
   it("refines the element type using the predicate", () => {
-    const notNull = (x): boolean %checks => x != null;
+    const notNull = (x: mixed): boolean %checks => x != null;
     const ns: Array<number> = (filter: RefineFilter)(notNull, [1, 2, null]);
   });
 
   it("fails when type refinement is incorrect", () => {
-    const isString = (x): boolean %checks => typeof x === "string";
-    // $FlowExpectedError
+    const isString = (x: mixed): boolean %checks => typeof x === "string";
+    // $FlowExpectedError[incompatible-type]
     const ns: Array<number> = (filter: RefineFilter)(isString, ["1", 2]);
   });
 
   it("fails when attempting to refine from a non $Pred predicate", () => {
-    const isNumber = x => typeof x === "number";
-    // $FlowExpectedError
+    const isNumber = (x: mixed) => typeof x === "number";
+    // $FlowExpectedError[incompatible-type]
     const ns: Array<number> = filter(isNumber, ["1", 2]);
   });
 
   it("does not accept predicates missing %checks when using RefineFilter", () => {
-    const isNumber = x => typeof x === "number";
-    // $FlowExpectedError
+    const isNumber = (x: mixed) => typeof x === "number";
+    // $FlowExpectedError[incompatible-call]
     const ns: Array<number> = (filter: RefineFilter)(isNumber, ["1", 2]);
   });
 
@@ -48,22 +48,22 @@ describe("filter", () => {
       const result1 = filter(x => x > 1, readOnlyArrNumbers);
       (result1: $ReadOnlyArray<number>);
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result1: { +[key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result1: { [key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result1: Array<number>);
 
       const result2 = filter(x => x > 1)(readOnlyArrNumbers);
 
       (result2: $ReadOnlyArray<number>);
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result2: { +[key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result2: { [key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result2: Array<number>);
     });
 

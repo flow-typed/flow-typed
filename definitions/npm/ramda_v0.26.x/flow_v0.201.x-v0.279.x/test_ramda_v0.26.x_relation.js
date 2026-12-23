@@ -33,21 +33,21 @@ const numbers = [1.0, 1.1, 1.2, 2.0, 3.0, 2.2];
 const letters = _.split("", "abcABCaaaBBc");
 // In ramda docs example it's just `Math.floor`
 // but we don't want the implicit number -> string
-const countB = _.countBy(_.compose(_.toString, Math.floor))(numbers);
+const countB = _.countBy(_.compose(_.toString, (x: number) => Math.floor(x)))(numbers);
 const countB1: { [k: string]: number, ... } = _.countBy(_.toLower)(letters);
 const diff: Array<number> = _.difference([1, 2, 3, 4], [7, 6, 5, 4, 3]);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const diff1: Array<string> = _.difference(
   ["1", "2", "3", "4"],
   [7, 6, 5, 4, 3]
 );
 
-const cmp = (x, y) => x.a === y.a;
+const cmp = (x: { a: number, ... }, y: { a: number, ... }) => x.a === y.a;
 const l1 = [{ a: 1 }, { a: 2 }, { a: 3 }];
 const l2 = [{ a: 3 }, { a: 4 }];
 const diff2 = _.differenceWith(cmp, l1, l2);
 
-const eqb: boolean = _.eqBy(Math.abs, 5, -5);
+const eqb: boolean = _.eqBy((x: number) => Math.abs(x), 5, -5);
 
 const es: boolean = _.equals([1, 2, 3], [1, 2, 3]);
 
@@ -58,7 +58,7 @@ describe('ascend', () => {
    * take two arguments.
    */
   it('works as an input to sort', () => {
-    const byAge = ascend(prop('age'));
+    const byAge = ascend((person: {| name: string, age: number |}) => prop('age', person));
     const people = [
       { name: 'Emma', age: 70 },
       { name: 'Peter', age: 78 },
@@ -68,7 +68,7 @@ describe('ascend', () => {
   })
 
   it('returns a curried function', () => {
-    const byAge = ascend(prop('age'))
+    const byAge = ascend((person: {| name: string, age: number |}) => prop('age', person))
     byAge({ name: 'Emma', age: 70 })({ name: 'Peter', age: 78 })
   })
 })
@@ -80,7 +80,7 @@ describe('descend', () => {
    * take two arguments.
    */
   it('works as an input to sort', () => {
-    const byAge = descend(prop('age'));
+    const byAge = descend((person: {| name: string, age: number |}) => prop('age', person));
     const people = [
       { name: 'Emma', age: 70 },
       { name: 'Peter', age: 78 },
@@ -90,127 +90,127 @@ describe('descend', () => {
   })
 
   it('returns a curried function', () => {
-    const byAge = descend(prop('age'))
+    const byAge = descend((person: {| name: string, age: number |}) => prop('age', person))
     byAge({ name: 'Emma', age: 70 })({ name: 'Peter', age: 78 })
   })
 })
 
 describe('gt', () => {
   it('works with two numbers and produces a bool', () => {
-    const result: bool = gt(2, 1)
+    const result: boolean = gt(2, 1)
   })
 
   it('works with two curried numbers and produces a bool', () => {
-    const result: bool = gt(2)(1)
+    const result: boolean = gt(2)(1)
   })
 
   it('works with two strings and produces a bool', () => {
-    const result: bool = gt('a', 'b')
+    const result: boolean = gt('a', 'b')
   })
 
   it('works with two curried strings and produces a bool', () => {
-    const result: bool = gt('a')('b')
+    const result: boolean = gt('a')('b')
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gt('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gt(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gt(() => 1, () => 2)
   })
 })
 
 describe('gte', () => {
   it('works with two numbers and produces a bool', () => {
-    const result: bool = gte(2, 1)
+    const result: boolean = gte(2, 1)
   })
 
   it('works with two curried numbers and produces a bool', () => {
-    const result: bool = gte(2)(1)
+    const result: boolean = gte(2)(1)
   })
 
   it('works with two strings and produces a bool', () => {
-    const result: bool = gte('a', 'b')
+    const result: boolean = gte('a', 'b')
   })
 
   it('works with two curried strings and produces a bool', () => {
-    const result: bool = gte('a')('b')
+    const result: boolean = gte('a')('b')
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gte('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gte(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gte(() => 1, () => 2)
   })
 })
 
 describe('lt', () => {
   it('works with two numbers and produces a bool', () => {
-    const result: bool = lt(2, 1)
+    const result: boolean = lt(2, 1)
   })
 
   it('works with two curried numbers and produces a bool', () => {
-    const result: bool = lt(2)(1)
+    const result: boolean = lt(2)(1)
   })
 
   it('works with two strings and produces a bool', () => {
-    const result: bool = lt('a', 'b')
+    const result: boolean = lt('a', 'b')
   })
 
   it('works with two curried strings and produces a bool', () => {
-    const result: bool = lt('a')('b')
+    const result: boolean = lt('a')('b')
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lt('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lt(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lt(() => 1, () => 2)
   })
 })
 
 describe('lte', () => {
   it('works with two numbers and produces a bool', () => {
-    const resulte: bool = lte(2, 1)
+    const resulte: boolean = lte(2, 1)
   })
 
   it('works with two curried numbers and produces a bool', () => {
-    const resulte: bool = lte(2)(1)
+    const resulte: boolean = lte(2)(1)
   })
 
   it('works with two strings and produces a bool', () => {
-    const resulte: bool = lte('a', 'b')
+    const resulte: boolean = lte('a', 'b')
   })
 
   it('works with two curried strings and produces a bool', () => {
-    const resulte: bool = lte('a')('b')
+    const resulte: boolean = lte('a')('b')
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lte('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lte(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lte(() => 1, () => 2)
   })
 })
@@ -218,8 +218,8 @@ describe('lte', () => {
 const _max: number = _.max(2, 1);
 const _min: number = _.min(2, 1);
 
-const _maxBy: number = _.maxBy(Math.abs)(2, 1);
-const _minBy: number = _.minBy(Math.abs, 2, 1);
+const _maxBy: number = _.maxBy((x: number) => Math.abs(x))(2, 1);
+const _minBy: number = _.minBy((x: number) => Math.abs(x), 2, 1);
 
 const _identical: boolean = _.identical(2, 1);
 
@@ -260,11 +260,11 @@ const propEqResult2c: boolean = _.propEq("bar")("always false", propEqObj);
 const propEqResult2d: boolean = _.propEq("bar", "always false")(propEqObj);
 
 // The property name must be a property on the object supplied.
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const propEqResultError: boolean = _.propEq("missing", 1, propEqObj);
 
 // propEq must work with key value pairs.
-const propEqKvp: { [string]: mixed, ... } = { foo: 1, bar: "2", baz: 3 };
+const propEqKvp: { [key: string]: mixed, ... } = { foo: 1, bar: "2", baz: 3 };
 const propEqResult3a: boolean = _.propEq("qux", "value", propEqKvp);
 const propEqResult3b: boolean = _.propEq("qux")("value")(propEqKvp);
 const propEqResult3c: boolean = _.propEq("qux")("value", propEqKvp);
@@ -277,8 +277,8 @@ const propEqResult4b: boolean = _.propEq(1)(2)(propEqArray);
 const propEqResult4c: boolean = _.propEq(1)(2, propEqArray);
 const propEqResult4d: boolean = _.propEq(1, 2)(propEqArray);
 
-const sortByFirstItem = _.sortBy(([first]) => first);
-const pairs = [[-1, 1], [-2, 2], [-3, 3]];
+const sortByFirstItem = _.sortBy(([first]: [number, number]) => first);
+const pairs: Array<[number, number]> = [[-1, 1], [-2, 2], [-3, 3]];
 const sorted: Array<[number, number]> = sortByFirstItem(pairs);
 
 const sortWithData = [
@@ -286,12 +286,12 @@ const sortWithData = [
   {name: 'bob', age: 30},
   {name: 'clara', age: 40}
 ];
-const descAge = (l, r) => l.age < r.age ? -1 : 1;
-const ascName = (l, r) => l.name < r.name ? -1 : 1;
+const descAge = (l: { age: number, ... }, r: { age: number, ... }) => l.age < r.age ? -1 : 1;
+const ascName = (l: { name: string, ... }, r: { name: string, ... }) => l.name < r.name ? -1 : 1;
 _.sortWith([descAge, ascName], sortWithData);
-_.sortWith([descAge, ascName])(sortWithData);
+_.sortWith<{ name: string, age: number, ... }>([descAge, ascName])(sortWithData);
 
-const eqA = _.eqBy(prop("a"));
+const eqA = _.eqBy((x: { [k: string]: number, ... }) => prop("a", x));
 const ls1: Array<{ [k: string]: number, ... }> = [
   { a: 1 },
   { a: 2 },

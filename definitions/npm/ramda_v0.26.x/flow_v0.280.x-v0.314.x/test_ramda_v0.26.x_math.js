@@ -26,7 +26,7 @@ describe('subtract', () => {
   })
 
   it('does not accept strings as inputs', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const result: number = subtract('foo', 'o')
   })
 })

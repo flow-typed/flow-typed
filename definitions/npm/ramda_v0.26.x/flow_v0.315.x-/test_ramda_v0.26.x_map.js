@@ -9,9 +9,9 @@ describe("R.map()", () => {
     it("should return Array<string>", () => {
       const ArrNumbers = Object.freeze([1, 2, 3]);
 
-      (R.map(NumberToString, ArrNumbers): Array<string>);
+      (R.map(NumberToString, ArrNumbers) as Array<string>);
 
-      (R.map(NumberToString)(ArrNumbers): Array<string>);
+      (R.map(NumberToString)(ArrNumbers) as Array<string>);
     });
 
     it("should return Object {key: number}", () => {
@@ -21,9 +21,9 @@ describe("R.map()", () => {
         d: { key: 3 }
       });
 
-      (R.map(R.prop("key"), Obj): { [key: string]: number, ... });
+      (R.map((o: { key: number }) => R.prop("key", o), Obj) as { [key: string]: number, ... });
 
-      (R.map(R.prop("key"))(Obj): { [key: string]: number, ... });
+      (R.map((o: { key: number }) => R.prop("key", o))(Obj) as { [key: string]: number, ... });
     });
 
     describe("{}::map(fn)", () => {
@@ -36,16 +36,16 @@ describe("R.map()", () => {
       }
 
       it("should return array string", () => {
-        (R.map(NumberToString, new Index()): Array<string>);
+        (R.map(NumberToString, new Index()) as Array<string>);
 
-        (R.map(NumberToString)(new Index()): Array<string>);
+        (R.map(NumberToString)(new Index()) as Array<string>);
       });
 
       it("raises an error when passed fn incompatible with Index map function", () => {
         const fn = (s: string): string => "";
 
-        // $FlowExpectedError
-        (R.map(fn, new Index()): Array<string>);
+        // $FlowExpectedError[incompatible-type]
+        (R.map(fn, new Index()) as Array<string>);
       });
     });
   });
@@ -54,9 +54,9 @@ describe("R.map()", () => {
     it("should return readonly Array", () => {
       const readOnlyArrNumbers = Object.freeze([1, 2, 3]);
 
-      (R.map(NumberToString, readOnlyArrNumbers): $ReadOnlyArray<string>);
+      (R.map(NumberToString, readOnlyArrNumbers) as ReadonlyArray<string>);
 
-      (R.map(NumberToString)(readOnlyArrNumbers): $ReadOnlyArray<string>);
+      (R.map(NumberToString)(readOnlyArrNumbers) as ReadonlyArray<string>);
     });
 
     it("should return readonly Object", () => {
@@ -66,31 +66,31 @@ describe("R.map()", () => {
         d: { key: 3 }
       });
 
-      (R.map(R.prop("key"), readOnlyObj): $ReadOnly<{ [key: string]: number, ... }>);
+      (R.map((o: { key: number }) => R.prop("key", o), readOnlyObj) as Readonly<{ [key: string]: number, ... }>);
 
-      (R.map(R.prop("key"))(readOnlyObj): $ReadOnly<{ [key: string]: number, ... }>);
+      (R.map((o: { key: number }) => R.prop("key", o))(readOnlyObj) as Readonly<{ [key: string]: number, ... }>);
     });
 
     describe("{}::map(fn)", () => {
       class Index {
-        ids: $ReadOnlyArray<number>;
+        ids: ReadonlyArray<number>;
 
-        map<T>(fn: (e: number) => T): $ReadOnlyArray<T> {
+        map<T>(fn: (e: number) => T): ReadonlyArray<T> {
           return this.ids.map(e => fn(e));
         }
       }
 
       it("should return read only Array<string>", () => {
-        (R.map(NumberToString, new Index()): $ReadOnlyArray<string>);
+        (R.map(NumberToString, new Index()) as ReadonlyArray<string>);
 
-        (R.map(NumberToString)(new Index()): $ReadOnlyArray<string>);
+        (R.map(NumberToString)(new Index()) as ReadonlyArray<string>);
       });
 
       it("raises an error when passed fn incompatible with Index map function", () => {
         const fn = (s: string): string => "";
 
-        // $FlowExpectedError
-        (R.map(fn, new Index()): $ReadOnlyArray<string>);
+        // $FlowExpectedError[incompatible-type]
+        (R.map(fn, new Index()) as ReadonlyArray<string>);
       });
     });
   });

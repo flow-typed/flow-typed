@@ -182,18 +182,134 @@ declare module ramda {
     *
   >;
 
-  declare type Curry = (<A, R>((...r: [A]) => R) => CurriedFunction1<A, R>) &
-    (<A, B, R>((...r: [A, B]) => R) => CurriedFunction2<A, B, R>) &
-    (<A, B, C, R>((...r: [A, B, C]) => R) => CurriedFunction3<A, B, C, R>) &
+  // The same types for functions passed to curry. The ones above infer their
+  // argument types with *, which later versions of Flow treat as any, so they
+  // stop checking the arguments.
+  declare type __CheckedCurriedFunction1<A, R, AA: A> = (...r: [AA]) => R;
+  declare type CheckedCurriedFunction1<A, R> = __CheckedCurriedFunction1<A, R, A>;
+
+  declare type __CheckedCurriedFunction2<A, B, R, AA: A, BB: B> = (
+    ((...r: [AA, BB]) => R) &
+    ((...r: [AA]) => CheckedCurriedFunction1<BB, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB]) => CheckedCurriedFunction1<AA, R>) &
+    ((...r: [AA, BB]) => R)
+  );
+  declare type CheckedCurriedFunction2<A, B, R> = __CheckedCurriedFunction2<A, B, R, A, B>;
+
+  declare type __CheckedCurriedFunction3<A, B, C, R, AA: A, BB: B, CC: C> = (
+    ((...r: [AA, BB, CC]) => R) &
+    ((...r: [AA]) => CheckedCurriedFunction2<BB, CC, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB]) => CheckedCurriedFunction2<AA, CC, R>) &
+    ((...r: [AA, BB]) => CheckedCurriedFunction1<CC, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC]) => CheckedCurriedFunction1<AA, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC]) => CheckedCurriedFunction1<BB, R>) &
+    ((...r: [AA, BB, CC]) => R)
+  );
+  declare type CheckedCurriedFunction3<A, B, C, R> = __CheckedCurriedFunction3<A, B, C, R, A, B, C>;
+
+  declare type __CheckedCurriedFunction4<
+    A,
+    B,
+    C,
+    D,
+    R,
+    AA: A,
+    BB: B,
+    CC: C,
+    DD: D
+  > = ((...r: [AA, BB, CC, DD]) => R) &
+    ((...r: [AA]) => CheckedCurriedFunction3<BB, CC, DD, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB]) => CheckedCurriedFunction3<AA, CC, DD, R>) &
+    ((...r: [AA, BB]) => CheckedCurriedFunction2<CC, DD, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC]) => CheckedCurriedFunction2<AA, DD, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC]) => CheckedCurriedFunction2<BB, DD, R>) &
+    ((...r: [AA, BB, CC]) => CheckedCurriedFunction1<DD, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC, DD]) => CheckedCurriedFunction1<AA, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC, DD]) => CheckedCurriedFunction1<BB, R>) &
+    ((...r: [AA, BB, $npm$ramda$Placeholder, DD]) => CheckedCurriedFunction1<CC, R>) &
+    ((...r: [AA, BB, CC, DD]) => R);
+  declare type CheckedCurriedFunction4<A, B, C, D, R> = __CheckedCurriedFunction4<A, B, C, D, R, A, B, C, D>;
+
+  declare type __CheckedCurriedFunction5<
+    A,
+    B,
+    C,
+    D,
+    E,
+    R,
+    AA: A,
+    BB: B,
+    CC: C,
+    DD: D,
+    EE: E
+  > = ((...r: [AA, BB, CC, DD, EE]) => R) &
+    ((...r: [AA]) => CheckedCurriedFunction4<BB, CC, DD, EE, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB]) => CheckedCurriedFunction4<AA, CC, DD, EE, R>) &
+    ((...r: [AA, BB]) => CheckedCurriedFunction3<CC, DD, EE, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC]) => CheckedCurriedFunction3<AA, DD, EE, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC]) => CheckedCurriedFunction3<BB, DD, EE, R>) &
+    ((...r: [AA, BB, CC]) => CheckedCurriedFunction2<DD, EE, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC, DD]) => CheckedCurriedFunction2<AA, EE, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC, DD]) => CheckedCurriedFunction2<BB, EE, R>) &
+    ((...r: [AA, BB, $npm$ramda$Placeholder, DD]) => CheckedCurriedFunction2<CC, EE, R>) &
+    ((...r: [AA, BB, CC, DD]) => CheckedCurriedFunction1<EE, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC, DD, EE]) => CheckedCurriedFunction1<AA, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC, DD, EE]) => CheckedCurriedFunction1<BB, R>) &
+    ((...r: [AA, BB, $npm$ramda$Placeholder, DD, EE]) => CheckedCurriedFunction1<CC, R>) &
+    ((...r: [AA, BB, CC, $npm$ramda$Placeholder, EE]) => CheckedCurriedFunction1<DD, R>) &
+    ((...r: [AA, BB, CC, DD, EE]) => R);
+  declare type CheckedCurriedFunction5<A, B, C, D, E, R> = __CheckedCurriedFunction5<A, B, C, D, E, R, A, B, C, D, E>;
+
+  declare type __CheckedCurriedFunction6<
+    A,
+    B,
+    C,
+    D,
+    E,
+    F,
+    R,
+    AA: A,
+    BB: B,
+    CC: C,
+    DD: D,
+    EE: E,
+    FF: F
+  > = ((...r: [AA, BB, CC, DD, EE, FF]) => R) &
+    ((...r: [AA]) => CheckedCurriedFunction5<BB, CC, DD, EE, FF, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB]) => CheckedCurriedFunction5<AA, CC, DD, EE, FF, R>) &
+    ((...r: [AA, BB]) => CheckedCurriedFunction4<CC, DD, EE, FF, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC]) => CheckedCurriedFunction4<AA, DD, EE, FF, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC]) => CheckedCurriedFunction4<BB, DD, EE, FF, R>) &
+    ((...r: [AA, BB, CC]) => CheckedCurriedFunction3<DD, EE, FF, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC, DD]) => CheckedCurriedFunction3<AA, EE, FF, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC, DD]) => CheckedCurriedFunction3<BB, EE, FF, R>) &
+    ((...r: [AA, BB, $npm$ramda$Placeholder, DD]) => CheckedCurriedFunction3<CC, EE, FF, R>) &
+    ((...r: [AA, BB, CC, DD]) => CheckedCurriedFunction2<EE, FF, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC, DD, EE]) => CheckedCurriedFunction2<AA, FF, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC, DD, EE]) => CheckedCurriedFunction2<BB, FF, R>) &
+    ((...r: [AA, BB, $npm$ramda$Placeholder, DD, EE]) => CheckedCurriedFunction2<CC, FF, R>) &
+    ((...r: [AA, BB, CC, $npm$ramda$Placeholder, EE]) => CheckedCurriedFunction2<DD, FF, R>) &
+    ((...r: [AA, BB, CC, DD, EE]) => CheckedCurriedFunction1<FF, R>) &
+    ((...r: [$npm$ramda$Placeholder, BB, CC, DD, EE, FF]) => CheckedCurriedFunction1<AA, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC, DD, EE, FF]) => CheckedCurriedFunction1<BB, R>) &
+    ((...r: [AA, BB, $npm$ramda$Placeholder, DD, EE, FF]) => CheckedCurriedFunction1<CC, R>) &
+    ((...r: [AA, BB, CC, $npm$ramda$Placeholder, EE, FF]) => CheckedCurriedFunction1<DD, R>) &
+    ((...r: [AA, BB, CC, DD, $npm$ramda$Placeholder, FF]) => CheckedCurriedFunction1<EE, R>) &
+    ((...r: [AA, BB, CC, DD, EE, FF]) => R);
+  declare type CheckedCurriedFunction6<A, B, C, D, E, F, R> = __CheckedCurriedFunction6<A, B, C, D, E, F, R, A, B, C, D, E, F>;
+
+  declare type Curry = (<A, R>((...r: [A]) => R) => CheckedCurriedFunction1<A, R>) &
+    (<A, B, R>((...r: [A, B]) => R) => CheckedCurriedFunction2<A, B, R>) &
+    (<A, B, C, R>((...r: [A, B, C]) => R) => CheckedCurriedFunction3<A, B, C, R>) &
     (<A, B, C, D, R>(
       (...r: [A, B, C, D]) => R
-    ) => CurriedFunction4<A, B, C, D, R>) &
+    ) => CheckedCurriedFunction4<A, B, C, D, R>) &
     (<A, B, C, D, E, R>(
       (...r: [A, B, C, D, E]) => R
-    ) => CurriedFunction5<A, B, C, D, E, R>) &
+    ) => CheckedCurriedFunction5<A, B, C, D, E, R>) &
     (<A, B, C, D, E, F, R>(
       (...r: [A, B, C, D, E, F]) => R
-    ) => CurriedFunction6<A, B, C, D, E, F, R>);
+    ) => CheckedCurriedFunction6<A, B, C, D, E, F, R>);
 
   declare type Partial = (<A, R>((...r: [A]) => R, args: [A]) => () => R) &
     (<A, B, R>((...r: [A, B]) => R, args: [A]) => B => R) &
@@ -554,7 +670,7 @@ declare module ramda {
   declare var inc: UnaryFn<number, number>;
   declare var dec: UnaryFn<number, number>;
   declare var mean: UnaryFn<Array<number>, number>;
-  declare var divide: CurriedFunction2<number, number, number>;
+  declare var divide: CheckedCurriedFunction2<number, number, number>;
   declare var mathMod: CurriedFunction2<number, number, number>;
   declare var median: UnaryFn<Array<number>, number>;
   declare var modulo: CurriedFunction2<number, number, number>;
@@ -562,10 +678,10 @@ declare module ramda {
   declare var negate: UnaryFn<number, number>;
   declare var product: UnaryFn<Array<number>, number>;
   declare var subtract:
-    & CurriedFunction2<number, number, number>
-    & CurriedFunction2<Date, Date, number>
-    & CurriedFunction2<Date, number, number>
-    & CurriedFunction2<number, Date, number>;
+    & CheckedCurriedFunction2<number, number, number>
+    & CheckedCurriedFunction2<Date, Date, number>
+    & CheckedCurriedFunction2<Date, number, number>
+    & CheckedCurriedFunction2<number, Date, number>;
   declare var sum: UnaryFn<Array<number>, number>;
 
   // Filter
@@ -616,7 +732,8 @@ declare module ramda {
   declare function isNil(x: mixed): boolean %checks(x === undefined || x === null);
 
   // *List
-  declare function adjust<T>(index: number): CurriedFunction2<(a: T) => T, $ReadOnlyArray<T>, Array<T>>;
+  declare function adjust<T>(index: number): ((fn: (a: T) => T) => (src: $ReadOnlyArray<T>) => Array<T>) &
+    ((fn: (a: T) => T, src: $ReadOnlyArray<T>) => Array<T>);
   declare function adjust<T>(index: number, fn: (a: T) => T): CurriedFunction1<$ReadOnlyArray<T>, Array<T>>;
   declare function adjust<T>(index: number, fn: (a: T) => T, src: $ReadOnlyArray<T>): Array<T>;
 
@@ -648,7 +765,7 @@ declare module ramda {
   declare function chain<A, B, R>(f: (x: A, y: B) => R, g: (y: B) => A):(y: B) => R;
 
   declare function concat<A, B>(x: $ReadOnlyArray<A>, y: $ReadOnlyArray<B>): Array<A | B>;
-  declare function concat<A, B>(x: $ReadOnlyArray<A>): CurriedFunction1<$ReadOnlyArray<B>, Array<A | B>>;
+  declare function concat<A, B>(x: $ReadOnlyArray<A>): (y: $ReadOnlyArray<B>) => Array<A | B>;
 
   declare function concat(x: string, y: string): string;
   declare function concat(x: string): CurriedFunction1<string, string>;
@@ -689,7 +806,7 @@ declare module ramda {
   declare function dropRepeatsWith<V>(fn: BinaryPredicateFn<V>, xs: $ReadOnlyArray<V>): V[];
 
   declare function groupBy<T>(fn: (x: T) => string, xs: $ReadOnlyArray<T>): { [key: string]: Array<T>, ... };
-  declare function groupBy<T>(fn: (x: T) => string): CurriedFunction1<$ReadOnlyArray<T>, { [string]: Array<T>, ... }>;
+  declare function groupBy<T>(fn: (x: T) => string): (xs: $ReadOnlyArray<T>) => { [string]: Array<T>, ... };
 
   declare function groupWith<V>(fn: BinaryPredicateFn<V>): (xs: $ReadOnlyArray<V>) => V[][];
   declare function groupWith<V>(fn: BinaryPredicateFn<V>, xs: $ReadOnlyArray<V>): V[][];
@@ -753,7 +870,7 @@ declare module ramda {
 
   declare var find: Find;
 
-  declare function findLast<V>(fn: UnaryPredicateFn<V>): (xs: $ReadOnlyArray<V>) => ?V | O;
+  declare function findLast<V>(fn: UnaryPredicateFn<V>): (xs: $ReadOnlyArray<V>) => ?V;
   declare function findLast<V>(fn: UnaryPredicateFn<V>, xs: $ReadOnlyArray<V>): ?V;
 
   declare function findIndex<K, V, T: Array<V> | { [key: K]: V, ...}>(
@@ -787,10 +904,13 @@ declare module ramda {
     <T, R, FN: (x: T) => R>(fn: FN): (
       (<SR, S: { +map: FN => SR, ... }>(xs: S) => SR) &
       ((xs: { +[key: string]: T, ... }) => { [key: string]: R, ... }) &
-      ((xs: $ReadOnlyArray<T> | Array<T>) => Array<R>)
+      ((xs: $ReadOnlyArray<T> | Array<T>) => Array<R>) &
+      (<SR>(xs: interface { map(fn: (x: T) => R): SR }) => SR)
     ),
     <T, R>(fn: (x: T) => R, xs: $ReadOnlyArray<T>): Array<R>,
     <T, R>(fn: (x: T) => R, xs: { +[key: string]: T, ... }): { [key: string]: R, ... },
+    // Class instances with a map method.
+    <T, R, SR>(fn: (x: T) => R, xs: interface { map(fn: (x: T) => R): SR }): SR,
     ...
   };
 
@@ -840,7 +960,7 @@ declare module ramda {
   >(key: number, list: $ReadOnlyArray<V>): Array<$ElementType<V, number>>;
   declare function pluck<
     T,
-    V: $ReadOnlyArray<V>,
+    V: $ReadOnlyArray<T>,
   >(key: number): (list: $ReadOnlyArray<V>) => Array<$ElementType<V, number>>;
 
   declare var range: CurriedFunction2<number, number, Array<number>>;
@@ -1082,7 +1202,7 @@ declare module ramda {
     ((init: A, xs: Array<B>) => A);
 
   declare function reduceWhile<A, B>(
-    fn: (acc: A, curr: B) => boolean,
+    pred: (acc: A, curr: B) => boolean,
     fn: (a: A, b: B) => A,
     init: A,
     xs: Array<B>
@@ -1420,8 +1540,8 @@ declare module ramda {
   declare function hasPath<T: string | number>(path: $ReadOnlyArray<T>): (o: { ... }) => boolean;
   declare function hasPath<T: string | number>(path: $ReadOnlyArray<T>, o: { ... }): boolean;
 
-  declare function hasIn(key: string, o: { ... }): boolean;
-  declare function hasIn(key: string): (o: { ... }) => boolean;
+  declare function hasIn(key: string, o: interface {}): boolean;
+  declare function hasIn(key: string): (o: interface {}) => boolean;
 
   declare function invert(o: { ... }): { [k: string]: Array<string>, ... };
   declare function invertObj(o: { ... }): { [k: string]: string, ... };
@@ -1682,7 +1802,7 @@ declare module ramda {
     o: A
   ): V | T;
 
-  declare function keysIn(o: { ... }): Array<string>;
+  declare function keysIn(o: interface {}): Array<string>;
 
   declare function props<T: string, O>(
     keys: $ReadOnlyArray<T>,
@@ -1714,9 +1834,8 @@ declare module ramda {
     o: O
   ): Array<[$Keys<O>, T]>;
 
-  declare function toPairsIn<T, O: { [k: string]: T, ... }>(
-    o: O
-  ): Array<[string, T]>;
+  declare function toPairsIn<T>(o: { +[k: string]: T, ... }): Array<[string, T]>;
+  declare function toPairsIn(o: interface {}): Array<[string, mixed]>;
 
   declare function values<T>(o: T): Array<$Values<T>>;
 
@@ -1836,12 +1955,12 @@ declare module ramda {
 
   declare function identity<T>(x: T): T;
 
-  declare function invoker<A, B, C, D, O: { [k: string]: Function, ... }>(
-    arity: number,
-    name: $Keys<O>
-  ): CurriedFunction2<A, O, D> &
-    CurriedFunction3<A, B, O, D> &
-    CurriedFunction4<A, B, C, O, D>;
+  declare function invoker<O, R>(arity: 0, name: $Keys<O>): (obj: O) => R;
+  declare function invoker<A, O, R>(arity: 1, name: $Keys<O>): CurriedFunction2<A, O, R>;
+  declare function invoker<A, B, O, R>(arity: 2, name: $Keys<O>): CurriedFunction3<A, B, O, R>;
+  declare function invoker<A, B, C, O, R>(arity: 3, name: $Keys<O>): CurriedFunction4<A, B, C, O, R>;
+  declare function invoker<A, B, C, D, O, R>(arity: 4, name: $Keys<O>): CurriedFunction5<A, B, C, D, O, R>;
+  declare function invoker<A, B, C, D, E, O, R>(arity: 5, name: $Keys<O>): CurriedFunction6<A, B, C, D, E, O, R>;
 
   declare function juxt<T, S>(
     fns: $ReadOnlyArray<(...args: Array<S>) => T>
@@ -2009,16 +2128,12 @@ declare module ramda {
 
   // *Logic
 
-  declare function allPass<T>(
-    fns: $ReadOnlyArray<(...args: Array<T>) => boolean>
-  ): (...args: Array<T>) => boolean;
+  declare function allPass<F: (...args: any) => any>(fns: $ReadOnlyArray<F>): F;
 
   declare function and<X, Y>(x: X): (y: Y) => X | Y;
   declare function and<X, Y>(x: X, y: Y): X | Y;
 
-  declare function anyPass<T>(
-    fns: $ReadOnlyArray<(...args: Array<T>) => boolean>
-  ): (...args: Array<T>) => boolean;
+  declare function anyPass<F: (...args: any) => any>(fns: $ReadOnlyArray<F>): F;
 
   declare function both<T, F: (...args: Array<T>) => boolean>(x: F): (y: F) => F;
   declare function both<T, F: (...args: Array<T>) => boolean>(x: F, y: F): F;
@@ -2074,7 +2189,7 @@ declare module ramda {
   ): Fn;
   // End generated complement declaration.
 
-  declare function cond<A>(
+  declare function cond<A, B>(
     fns: $ReadOnlyArray<[
       (...r: Array<A>) => boolean,
       (...r: Array<A>) => B

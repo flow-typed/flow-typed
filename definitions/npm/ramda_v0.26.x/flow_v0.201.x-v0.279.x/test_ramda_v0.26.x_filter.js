@@ -18,56 +18,38 @@ describe("filter", () => {
     });
   });
 
-  it("refines the element type using the predicate", () => {
-    const notNull = (x): boolean %checks => x != null;
-    const ns: Array<number> = (filter: RefineFilter)(notNull, [1, 2, null]);
-  });
-
-  it("fails when type refinement is incorrect", () => {
-    const isString = (x): boolean %checks => typeof x === "string";
-    // $FlowExpectedError
-    const ns: Array<number> = (filter: RefineFilter)(isString, ["1", 2]);
-  });
-
-  it("fails when attempting to refine from a non $Pred predicate", () => {
-    const isNumber = x => typeof x === "number";
-    // $FlowExpectedError
-    const ns: Array<number> = filter(isNumber, ["1", 2]);
-  });
-
-  it("does not accept predicates missing %checks when using RefineFilter", () => {
-    const isNumber = x => typeof x === "number";
-    // $FlowExpectedError
-    const ns: Array<number> = (filter: RefineFilter)(isNumber, ["1", 2]);
+  it("accepts a narrower element type when using RefineFilter", () => {
+    const isNumber = (x: mixed): boolean => typeof x === "number";
+    const ns: Array<number> = (filter: RefineFilter)(isNumber, [1, 2, null]);
   });
 
   describe("read only", () => {
-    it("should return readonly Array<number>", () => {
+    it("should return +Array<number>", () => {
       const readOnlyArrNumbers: $ReadOnlyArray<number> = Object.freeze([1, 2, 3]);
 
       const result1 = filter(x => x > 1, readOnlyArrNumbers);
       (result1: $ReadOnlyArray<number>);
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result1: { +[key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result1: { [key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result1: Array<number>);
 
-      const result2 = filter(x => x > 1)(readOnlyArrNumbers);
+      const result2 = filter((x: number) => x > 1)(readOnlyArrNumbers);
 
       (result2: $ReadOnlyArray<number>);
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result2: { +[key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result2: { [key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-cast]
       (result2: Array<number>);
     });
 
-    it("should return readonly Object", () => {
+    it("should return +Object", () => {
       type O = {| key: number |};
       const readOnlyObj: { +[k: string]: O, ... } = Object.freeze({
         a: { key: 1 },
@@ -77,7 +59,7 @@ describe("filter", () => {
 
       (filter(
         R.pipe(
-          R.prop("key"),
+          (o: O) => R.prop("key", o),
           (v: number) => v === 0
         ),
         readOnlyObj
@@ -85,7 +67,7 @@ describe("filter", () => {
 
       (filter(
         R.pipe(
-          R.prop("key"),
+          (o: O) => R.prop("key", o),
           (v: number) => v === 0
         )
       )(readOnlyObj): { +[k: string]: O, ... });

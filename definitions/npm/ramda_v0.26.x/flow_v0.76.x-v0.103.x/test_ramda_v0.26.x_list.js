@@ -20,6 +20,7 @@ import _, {
   reduce,
   repeat,
   subtract,
+  uniq,
   without,
   zipWith
 } from "ramda";
@@ -762,7 +763,7 @@ const str: string = "hello world";
     it('should take tuple as second argument', () => {
       const tuple:[number, boolean] = [1, true]
       const n  = nth(0, tuple)
-      cosnt ns = nth(1)(tuple)
+      const ns = nth(1)(tuple)
     });
 
     it('should fail on expecting return type to be a maybe type of the element of the input list', () => {
