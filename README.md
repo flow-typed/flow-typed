@@ -77,7 +77,7 @@ Bugfixes and improvements to the core CLI are welcome. If you'd like to contribu
 
 ## Community and Release Notes
 
-By participating in this project, you agree to abide by our [Code of Conduct](./CODE_OF_CONDUCT.md). See [CHANGELOG.md](./CHANGELOG.md) for release history and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
+By participating in this project, you agree to abide by our [Code of Conduct](./CODE_OF_CONDUCT.md). See [GitHub Releases](https://github.com/flow-typed/flow-typed/releases) for release history and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
 
 ## Active Maintenance Team
 
