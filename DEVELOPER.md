@@ -6,7 +6,6 @@ This guide covers local development of the `flow-typed` CLI and the tools in thi
 
 - Node.js: CI runs against the current LTS release and the latest stable release.
 - Yarn 1: both `definitions/` and `cli/` declare `yarn@1.22.19` in their `packageManager` field.
-- Git.
 
 ## Local setup
 
