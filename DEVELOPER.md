@@ -1,15 +1,11 @@
 # Developer Guide
 
-This guide covers local development of the `flow-typed` CLI and the tools in
-this repository. For the library-definition contribution workflow, see
-[CONTRIBUTING.md](./CONTRIBUTING.md).
+This guide covers local development of the `flow-typed` CLI and the tools in this repository. For the library-definition contribution workflow, see [CONTRIBUTING.md](./CONTRIBUTING.md).
 
 ## Prerequisites
 
-- Node.js: CI runs against the current LTS release and the latest stable
-  release.
-- Yarn 1: both `definitions/` and `cli/` declare `yarn@1.22.19` in their
-  `packageManager` field.
+- Node.js: CI runs against the current LTS release and the latest stable release.
+- Yarn 1: both `definitions/` and `cli/` declare `yarn@1.22.19` in their `packageManager` field.
 - Git.
 
 ## Local setup
@@ -24,11 +20,7 @@ cd ../cli
 yarn install
 ```
 
-The CLI is written in Flow-typed JavaScript under `cli/src/` and compiled to
-`cli/dist/` with Babel. `yarn install` in `cli/` runs the `prepare` script,
-which builds `cli/dist/` and runs the CLI test suite. If you only want the
-dependencies first, use `yarn install --ignore-scripts` and then run the
-individual steps:
+The CLI is written in Flow-typed JavaScript under `cli/src/` and compiled to `cli/dist/` with Babel. `yarn install` in `cli/` runs the `prepare` script, which builds `cli/dist/` and runs the CLI test suite. If you only want the dependencies first, use `yarn install --ignore-scripts` and then run the individual steps:
 
 ```sh
 cd cli
@@ -52,9 +44,7 @@ yarn build
 
 ## Environment variables
 
-- `GITHUB_TOKEN`: optional GitHub token used by the CLI for GitHub API requests
-  (for example, when resolving Flow releases). Set it when running definition
-  tests frequently to avoid unauthenticated rate limits:
+- `GITHUB_TOKEN`: optional GitHub token used by the CLI for GitHub API requests (for example, when resolving Flow releases). Set it when running definition tests frequently to avoid unauthenticated rate limits:
 
   ```sh
   GITHUB_TOKEN=your_token ./quick_run_def_tests.sh
@@ -84,8 +74,7 @@ yarn lint        # eslint
 yarn flow        # Flow type check
 ```
 
-Validate definitions and run definition tests with the local CLI build from the
-repository root:
+Validate definitions and run definition tests with the local CLI build from the repository root:
 
 ```sh
 node cli/dist/cli.js validate-defs definitions
@@ -93,25 +82,15 @@ node cli/dist/cli.js run-tests left-pad
 node cli/dist/cli.js run-tests --onlyChanged
 ```
 
-`./build.sh` runs the full CI sequence (definitions lint, CLI Flow check,
-definition validation, and tests for changed definitions). Re-run it after
-changing CLI source files so `cli/dist/` is up to date.
+`./build.sh` runs the full CI sequence (definitions lint, CLI Flow check, definition validation, and tests for changed definitions). Re-run it after changing CLI source files so `cli/dist/` is up to date.
 
 ## Debugging tips
 
-- Use `node cli/dist/cli.js <command> [options]` from the repository root to
-  exercise your local build. Command modules and their options live in
-  `cli/src/commands/`; the entry point is `cli/src/cli.js`.
-- Use `yarn build:watch` in `cli/` while iterating, then run the CLI or tests
-  in another terminal.
-- `./quick_run_def_tests.sh` runs only tests affected by changed definitions.
-  Stage new files with `git add` first if they are not picked up.
-- `./test_harness.sh [flow-version]` creates an isolated `harness/` project
-  with a local Flow install for trying definitions interactively.
-  `./create_def.sh <library> <version>` scaffolds a new definition directory
-  and test file.
-- If `run-tests` fails with a GitHub API rate-limit message, set `GITHUB_TOKEN`
-  as shown above.
+- Use `node cli/dist/cli.js <command> [options]` from the repository root to exercise your local build. Command modules and their options live in `cli/src/commands/`; the entry point is `cli/src/cli.js`.
+- Use `yarn build:watch` in `cli/` while iterating, then run the CLI or tests in another terminal.
+- `./quick_run_def_tests.sh` runs only tests affected by changed definitions. Stage new files with `git add` first if they are not picked up.
+- `./test_harness.sh [flow-version]` creates an isolated `harness/` project with a local Flow install for trying definitions interactively. `./create_def.sh <library> <version>` scaffolds a new definition directory and test file.
+- If `run-tests` fails with a GitHub API rate-limit message, set `GITHUB_TOKEN` as shown above.
 
 ## Community and release notes
 

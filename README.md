@@ -73,17 +73,11 @@ Just send a pull request! The documentation highlighted in [CONTRIBUTING.md](htt
 
 ### Contributing to the CLI
 
-Bugfixes and improvements to the core CLI are welcome. If you'd like to contribute
-a new feature, consider opening an issue first to discuss it. See
-[DEVELOPER.md](./DEVELOPER.md) for local setup, repository structure, and
-build/test/lint instructions.
+Bugfixes and improvements to the core CLI are welcome. If you'd like to contribute a new feature, consider opening an issue first to discuss it. See [DEVELOPER.md](./DEVELOPER.md) for local setup, repository structure, and build/test/lint instructions.
 
 ## Community and Release Notes
 
-By participating in this project, you agree to abide by our
-[Code of Conduct](./CODE_OF_CONDUCT.md). See [CHANGELOG.md](./CHANGELOG.md) for
-release history and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution
-guidelines.
+By participating in this project, you agree to abide by our [Code of Conduct](./CODE_OF_CONDUCT.md). See [CHANGELOG.md](./CHANGELOG.md) for release history and [CONTRIBUTING.md](./CONTRIBUTING.md) for contribution guidelines.
 
 ## Active Maintenance Team
 
