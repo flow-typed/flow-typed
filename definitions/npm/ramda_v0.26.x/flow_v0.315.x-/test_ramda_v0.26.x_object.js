@@ -30,23 +30,23 @@ describe("Object", () => {
   describe("assoc", () => {
     it("should return more exact type when passed key hasn't in passed object", () => {
       (_.assoc("c", "s", { a: 1, b: 2 }) as {
-        a: number,
-        b: number,
-        c: string,
+        readonly a: number,
+        readonly b: number,
+        readonly c: string,
         ...
       });
 
       (_.assoc("x", { x1: 11 }, { y: ["y1"] }) as {
-        x: { [key: string]: number, ... },
-        y: Array<string>,
+        readonly x: { readonly [key: string]: number, ... },
+        readonly y: ReadonlyArray<string>,
         ...
       });
     });
 
     it("should return sum types when passed key already has in passed object", () => {
       (_.assoc("a", "s", { a: 1, b: 2 }) as {
-        a: number | string,
-        b: number | string,
+        readonly a: number | string,
+        readonly b: number | string,
         ...
       });
     });
@@ -68,7 +68,7 @@ describe("Object", () => {
         c: true,
       }
 
-      const l = lens(x => x.b, (v, d) => ({
+      const l = lens((x: { a: string, b: number, c: boolean }) => x.b, (v: number, d: { a: string, b: number, c: boolean }) => ({
         a: d.a,
         b: v,
         c: d.c,
@@ -78,7 +78,7 @@ describe("Object", () => {
 
     it('works with lensIndex', () => {
       const xs: Array<number> = [1, 2, 3]
-      const result: Array<number> = over(lensIndex(0), x => x + 1, xs)
+      const result: Array<number> = over(lensIndex(0), (x: number) => x + 1, xs)
     })
 
     it('works with lensProp', () => {
@@ -127,7 +127,7 @@ describe("Object", () => {
         a: 'foo',
       }
 
-      const result: TransformedData = over(lensProp('a'), s => 0, data)
+      const result: TransformedData = over(lensProp('a'), (s): number => 0, data)
     })
 
     it('requires the lens works with the functor provided (object)', () => {
@@ -136,8 +136,8 @@ describe("Object", () => {
         a: 'foo',
       }
 
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
-      const result = over(lensProp('b'), s => s.toUpperCase(), data)
+      // $FlowExpectedError[incompatible-type]
+      const result = over(lensProp('b'), (s: string) => s.toUpperCase(), data)
     })
 
     it('requires the mapping function provides the correct type (object)', () => {
@@ -185,7 +185,7 @@ describe("Object", () => {
         c: true,
       }
 
-      const l = lens(x => x.b, (v, d) => ({
+      const l = lens((x: { a: string, b: number, c: boolean }) => x.b, (v: number, d: { a: string, b: number, c: boolean }) => ({
         a: d.a,
         b: v,
         c: d.c,
@@ -221,7 +221,7 @@ describe("Object", () => {
         a: 'foo',
       }
 
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
+      // $FlowExpectedError[incompatible-type]
       const result: Data = set(lensProp('b'), 'FOO', data)
     })
   })
@@ -248,7 +248,7 @@ describe("Object", () => {
         c: true,
       }
 
-      const l = lens(x => x.b, (v, d) => ({
+      const l = lens((x: { a: string, b: number, c: boolean }) => x.b, (v: number, d: { a: string, b: number, c: boolean }) => ({
         a: d.a,
         b: v,
         c: d.c,
@@ -271,20 +271,20 @@ describe("Object", () => {
     it('fails when the lensProp refers to a non-existent field', () => {
       type Data = { a: string, ... }
       const data = { a: 'foo' }
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
+      // $FlowExpectedError[incompatible-type]
       const result: string = view(lensProp('b'), data)
     })
 
     it('produces the correct result type', () => {
       type Data = { a: string, ... }
       const data = { a: 'foo' }
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
+      // $FlowExpectedError[incompatible-type]
       const result: number = view(lensProp('a'), data)
     })
   })
 });
 
-const apath: { [k: string]: number | string | Object, ... } = _.assocPath(
+const apath: { readonly [k: string]: any, ... } = _.assocPath(
   ["a", 0, "c"],
   "s",
   { a: [ { c: 0 } ] }
@@ -312,12 +312,12 @@ const tomato1 = {
 // const evolved:{firstName: string, data: {elapsed: number, remaining: number}, id: number} = _.evolve(transformations, tomato)
 
 const objects = [{}, {}, {}];
-const objectsClone: Array<Object> = _.clone(objects);
+const objectsClone: Array<{}> = _.clone(objects);
 const objectsClone1: number = _.clone(1);
 const objectsClone2: typeof tomato = _.clone(tomato);
 //$FlowExpectedError[incompatible-type]
 const objectsClone3: Partial<typeof tomato1> = _.clone(tomato);
-const objectsClone4: Partial<typeof tomato1> = _.clone(tomato1);
+const objectsClone4: typeof tomato1 = _.clone(tomato1);
 
 const id = objectsClone2.id;
 //$FlowExpectedError[prop-missing]
@@ -327,7 +327,7 @@ const dissocd: { a: number, ... } = _.dissoc("b", { a: 1, b: 2 });
 const dissocd2: { a: number, ... } = _.dissoc("b")({ a: 1, b: 2 });
 //$FlowExpectedError[incompatible-type]
 const dissocd3: { a: string, ... } = _.dissoc("b", { a: 1, b: 2 });
-//$FlowExpectedError[underconstrained-implicit-instantiation]
+//$FlowExpectedError[incompatible-type]
 const dissocd4: { a: string, ... } = _.dissoc("b")({ a: 1, b: 2 });
 
 const dissocPathd: { a: { b: number, ... }, ... } = _.dissocPath(["a", "c"], {
@@ -339,12 +339,10 @@ const dissocPathd2: { a: { b: number, ... }, ... } = _.dissocPath(["a", "c"])({
 const dissocPathd3: { a: { b: number, ... }, ... } = _.dissocPath(["a", "c", 0])({
   a: { b: 1, c: [2] }
 });
-//$FlowExpectedError
-const dissocPathd4: { a: { b: string, ... }, ... } = _.dissocPath(["a", "c"], {
-  a: { b: 1, c: 2 }
-});
-//$FlowExpectedError[underconstrained-implicit-instantiation]
+//$FlowExpectedError[incompatible-type]
+const dissocPathd4: { a: { b: string, ... }, ... } = _.dissocPath(["a", "c"], { a: { b: 1, c: 2 } });
 const dissocPathd5: { a: { b: string, ... }, ... } = _.dissocPath(["a", "c"])({
+  //$FlowExpectedError[incompatible-type]
   a: { b: 1, c: 2 }
 });
 
@@ -360,8 +358,8 @@ const ep2: boolean = _.eqProps("c", o1)(o2);
 
 const evolved1 = _.evolve(
   {
-    foo: x => x + 1,
-    bar: x => x + 2
+    foo: (x: number) => x + 1,
+    bar: (x: number) => x + 2
   },
   {
     foo: 1,
@@ -369,22 +367,22 @@ const evolved1 = _.evolve(
   }
 );
 const evolved2 = _.evolve({
-  foo: x => x + 1,
-  bar: x => x + 2
+  foo: (x: number) => x + 1,
+  bar: (x: number) => x + 2
 })({
   foo: 1,
   bar: 2
 });
 const evolved3 = _.evolve(
   {
-    foo: x => x + 1
+    foo: (x: number) => x + 1
   },
   {
     bar: 1
   }
 );
 const evolved4 = _.evolve({
-  foo: x => x + 1
+  foo: (x: number) => x + 1
 })({
   bar: 1
 });
@@ -399,13 +397,17 @@ const has2: boolean = _.has("id")(tomato);
 const hasPath1: boolean = _.hasPath(['a', 'b'], {a: {b: 2}});
 const hasPath2: boolean = _.hasPath(['a', 0, 'c'])({a: [{c: 2}]});
 
-function Rectangle(width, height) {
-  this.width = width;
-  this.height = height;
+class Rectangle {
+  width: number;
+  height: number;
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+  }
+  area(): number {
+    return this.width * this.height;
+  }
 }
-Rectangle.prototype.area = function() {
-  return this.width * this.height;
-};
 
 const square = new Rectangle(2, 2);
 const hasIn: boolean = _.hasIn("width", square);
@@ -426,13 +428,13 @@ const ksMaybe: Array<string> = _.keys(null)
 const ksi: Array<string> = _.keysIn(square);
 
 const xs = { x: 1, y: 2, z: 3 };
-const prependKeyAndDouble = (num, key, obj) => key + num * 2;
+const prependKeyAndDouble = (num: number, key: string, obj: { ... }) => key + num * 2;
 
 const obI: { [k: string]: string, ... } = _.mapObjIndexed(
   prependKeyAndDouble,
   xs
 );
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const obI2: { [k: string]: number, ... } = _.mapObjIndexed(
   prependKeyAndDouble,
   xs
@@ -446,16 +448,16 @@ const propX = ob3.x;
 const propA = ob3.a;
 
 type User = {
-  name: string,
-  age: number,
+  readonly name: string,
+  readonly age: number,
   ...
 }
 const mLeft: User = _.mergeLeft({ 'age': 40 }, { 'name': 'fred', 'age': 10 });
 const mLeftName: string = mLeft.name;
 const mLeftAge: number = mLeft.age;
 type Point = {
-  x: number,
-  y: number,
+  readonly x: number,
+  readonly y: number,
   ...
 }
 const mLeft2: Point = _.mergeLeft({x: 0})({x: 5, y: 2});
@@ -491,7 +493,7 @@ const mDwith = _.mergeDeepWith(
 );
 const propmDwithB: boolean = mDwith.b;
 
-const concatValues = (k, l, r) => k == 'values' ? _.concat(l, r) : r
+const concatValues = (k: string, l: any, r: any) => k == 'values' ? _.concat(l, r) : r
 const mDwithKey = _.mergeDeepWithKey(
   concatValues,
   { a: true, c: { thing: 'foo', values: [10, 20] }},
@@ -505,7 +507,7 @@ const mDLeft = _.mergeDeepLeft(
 );
 const propB2: boolean = mDLeft.a;
 const propB3: boolean = mDLeft.b;
-const propB4: 10 = mDLeft.values[0];
+const propB4: number = mDLeft.values[0];
 
 const mDRight = _.mergeDeepRight(
   { a: true, values: [10, 20] },
@@ -513,7 +515,7 @@ const mDRight = _.mergeDeepRight(
 );
 const propB5: boolean = mDRight.a;
 const propB6: boolean = mDRight.b;
-const propB7: 15 = mDRight.values[0];
+const propB7: number = mDRight.values[0];
 
 const objA = _.objOf("a", false);
 //$FlowExpectedError[incompatible-type]
@@ -549,7 +551,7 @@ describe('pick', () => {
 
 
 const ooo = { a: 1, b: 2, A: 3, B: 4 };
-const isUpperCase = (val, key) => key.toUpperCase() === key;
+const isUpperCase = (val: number, key: string) => key.toUpperCase() === key;
 const pb: Object = _.pickBy(isUpperCase, ooo);
 
 const ppp: number = _.prop("x", { x: 100 });
@@ -559,7 +561,7 @@ const ppp2: number = _.prop("x")({ x: 100 });
 //$FlowExpectedError[incompatible-type]
 const ppp3: string = _.prop("x", { x: 100 });
 const ppp4: number = _.prop(_.__, { x: 100 })("x");
-//$FlowExpectedError[underconstrained-implicit-instantiation]
+//$FlowExpectedError[prop-missing]
 const ppp5: number = _.prop(_.__, { x: 100 })("y");
 const ppp6: number = _.prop("x", ({ x: 1, y: "a" } as {
   x: number,
@@ -581,7 +583,7 @@ const fav = favoriteWithDefault(alice);
 const nameWithDefault = _.propOr("Ramda", "name");
 const nm: number | string = nameWithDefault(alice);
 
-const pss1: Array<number | boolean> = _.props(["x", "y"], {
+const pss1: ReadonlyArray<number | boolean> = _.props(["x", "y"], {
   x: true,
   y: 2,
   z: "foo"
@@ -594,7 +596,7 @@ const pss2: Array<number | boolean> = _.props(
   ...
 })
 );
-const pss3: Array<number> = _.props(["y"], { x: true, y: 2, z: "foo" });
+const pss3: ReadonlyArray<number> = _.props(["y"], { x: true, y: 2, z: "foo" });
 const pss4: Array<number> = _.props(["y"], ({ y: 2 } as { [key: string]: number, ... }));
 //$FlowExpectedError[incompatible-type] -- wrong key
 const pssE1: Array<number | boolean> = _.props(["d", "y"], {
@@ -620,10 +622,10 @@ const topE: Array<["a" | "b" | "c" | "z", number]> = _.toPairs({
   c: 3
 });
 
-const F = function() {
-  this.x = "X";
-};
-F.prototype.y = "Y";
+class F {
+  x: string = "X";
+  y: string = "Y";
+}
 const f = new F();
 const topin = _.toPairsIn(f);
 
@@ -634,7 +636,7 @@ describe('values', () => {
   })
 
   it('works with the example in the docs http://ramdajs.com/docs/#values', () => {
-    const vs: Array<number> = values({a: 1, b: 2, c: 3})
+    const vs: ReadonlyArray<number> = values({a: 1, b: 2, c: 3})
   })
 })
 

@@ -19,23 +19,21 @@ const zipped: Array<{
   y: string,
   ...
 }> = _.zipWith(
-  (a, b) => ({ s: a, y: b }),
+  (a: number, b: string) => ({ s: a, y: b }),
   [1, 2, 3],
   ["1", "2", "3"]
 );
 const zipped2: Array<{
   s: number,
-  y: string,
-  ...
+  y: string
 }> = zipWith(
-  (a, b) => ({ s: a, y: b }),
+  (a: number, b: string) => ({ s: a, y: b }),
   [1, 2, 3]
 )(["1", "2", "3"]);
 const zipped3: Array<{
   s: number,
-  y: string,
-  ...
-}> = _.zipWith((a, b) => ({
+  y: string
+}> = _.zipWith((a: number, b: string) => ({
   s: a,
   y: b
 }))([1, 2, 3])(["1", "2", "3"]);

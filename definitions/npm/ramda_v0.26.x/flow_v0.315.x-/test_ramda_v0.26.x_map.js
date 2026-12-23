@@ -21,9 +21,9 @@ describe("R.map()", () => {
         d: { key: 3 }
       });
 
-      (R.map(R.prop("key"), Obj) as { [key: string]: number, ... });
+      (R.map((o: { key: number }) => R.prop("key", o), Obj) as { [key: string]: number, ... });
 
-      (R.map(R.prop("key"))(Obj) as { [key: string]: number, ... });
+      (R.map((o: { key: number }) => R.prop("key", o))(Obj) as { [key: string]: number, ... });
     });
 
     describe("{}::map(fn)", () => {
@@ -66,9 +66,9 @@ describe("R.map()", () => {
         d: { key: 3 }
       });
 
-      (R.map(R.prop("key"), readOnlyObj) as Readonly<{ [key: string]: number, ... }>);
+      (R.map((o: { key: number }) => R.prop("key", o), readOnlyObj) as Readonly<{ [key: string]: number, ... }>);
 
-      (R.map(R.prop("key"))(readOnlyObj) as Readonly<{ [key: string]: number, ... }>);
+      (R.map((o: { key: number }) => R.prop("key", o))(readOnlyObj) as Readonly<{ [key: string]: number, ... }>);
     });
 
     describe("{}::map(fn)", () => {

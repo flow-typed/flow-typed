@@ -39,12 +39,12 @@ const str: string = "hello world";
 // List
 {
   const xs: Array<number> = _.adjust(2, x => x + 1, ns);
-  const xs1: Array<number> = _.adjust(2, x => x + 1)(ns);
-  //$FlowExpectedError[underconstrained-implicit-instantiation]
-  const xs3: Array<string> = _.adjust(2)(x => x + 1)(ns);
+  const xs1: Array<number> = _.adjust(2, (x: number) => x + 1)(ns);
+  //$FlowExpectedError[incompatible-type]
+  const xs3: Array<string> = _.adjust(2)((x: number) => x + 1)(ns);
 
   const as: boolean = _.all(x => x > 1, ns);
-  const asf: (s: Array<string>) => boolean = _.any(x => x.length > 1);
+  const asf: (s: Array<string>) => boolean = _.any((x: string) => x.length > 1);
   const as1: boolean = asf(ss);
 
   const aps: Array<Array<number>> = _.aperture(2, ns);
@@ -67,10 +67,9 @@ const str: string = "hello world";
       const r1: Array<number|string> = concat(arr1, arr2);
       const r2: Array<number|string> = concat(arr1)(arr2);
 
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
+      // $FlowExpectedError[incompatible-type]
       const r3: Array<number> = concat(arr1)(arr2);
       // $FlowExpectedError[incompatible-type]
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
       const r4: Array<string> = concat(arr1)(arr2);
     });
     it('should error when concat array with string', () => {
@@ -85,7 +84,7 @@ const str: string = "hello world";
   const dropxs3: string = _.dropLast(3)(str);
   const dropxs4: Array<number> = _.dropLastWhile(x => x <= 3, ns);
   const dropxs5: Array<string> = _.dropRepeats(ss);
-  const dropxs6: Array<number> = _.dropRepeatsWith(_.eqBy(Math.abs), ns);
+  const dropxs6: Array<number> = _.dropRepeatsWith(_.eqBy((x: number) => Math.abs(x)), ns);
   const dropxs7: Array<number> = _.dropWhile(x => x === 1, ns);
 
   // The contains libdef is the same as includes, and tests should be duplicated
@@ -160,7 +159,7 @@ const str: string = "hello world";
       })
 
       it('disallows a mismatched string and anything else', () => {
-        // $FlowExpectedError[underconstrained-implicit-instantiation]
+        // $FlowExpectedError[incompatible-type]
         const result: boolean = contains(1)('bar')
       })
     })
@@ -236,7 +235,7 @@ const str: string = "hello world";
       })
 
       it('disallows a mismatched string and anything else', () => {
-        // $FlowExpectedError[underconstrained-implicit-instantiation]
+        // $FlowExpectedError[incompatible-type]
         const result: boolean = includes(1)('bar')
       })
     })
@@ -309,7 +308,7 @@ const str: string = "hello world";
   })
 
   const chainxs: number[] = _.chain((n) => [n, n], [1, 2])
-  const chainxs1: number[] = _.chain((n) => [n, n])([1, 2])
+  const chainxs1: number[] = _.chain((n: number) => [n, n])([1, 2])
 
   const findxs: ?{ [k: string]: number | string, ... } = _.find(
     _.propEq("a", 2),
@@ -376,15 +375,15 @@ const str: string = "hello world";
   const s4 = _.find(x => x === "2", ["1", "2"]);
   //$FlowExpectedError[incompatible-type]
   // $FlowExpectedError[invalid-compare]
-  const s5: ?{ [key: string]: string, ... } = _.find(x => x === "2", { a: 1, b: 2 });
-  const s6: number = _.findIndex(x => x === "2", ["1", "2"]);
-  const forEachxs = _.forEach(x => console.log(x), ns);
+  const s5: ?{ [key: string]: string, ... } = _.find((x: number) => x === "2", { a: 1, b: 2 });
+  const s6: number = _.findIndex((x: string) => x === "2", ["1", "2"]);
+  const forEachxs = _.forEach((x: number) => console.log(x), ns);
 
-  const forEachObj = _.forEachObjIndexed((value, key) => {}, { x: 1, y: 2 });
+  const forEachObj = _.forEachObjIndexed((value: number, key: string) => {}, { x: 1, y: 2 });
 
   describe('groupBy', () => {
     it('should work with basic array', () => {
-      const fn = x => `${x}`;
+      const fn = (x: string | number) => `${x}`;
       const groupedBy: { [k: string]: Array<number>, ... } = groupBy(fn, [1, 2, 3]);
       const groupedBy1: { [k: string]: Array<string>, ... } = groupBy(fn)(['one', 'two', 'three']);
     });
@@ -401,7 +400,7 @@ const str: string = "hello world";
 
       // $FlowExpectedError[incompatible-type]
       groupBy(fn, [1,2,3]);
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-type]
       groupBy(fn)([1,2,3]);
     });
     it('should support readonly array', () => {
@@ -420,15 +419,15 @@ const str: string = "hello world";
   });
 
   const groupedWith: Array<Array<number>> = _.groupWith(x => x > 1, ns);
-  const groupedWith1: Array<Array<string>> = _.groupWith(x => x === "one")(ss);
+  const groupedWith1: Array<Array<string>> = _.groupWith((x: string) => x === "one")(ss);
 
   describe('head', () => {
     describe('with array', () => {
-      it('should returns MaybeOf element type', () => {
+      it('should return the element type, like arr[0]', () => {
         const fn = (arr: number[]) => {
           const xOfXs: ?number = _.head(arr);
-          //$FlowExpectedError[name-already-bound]
-          const xOfXs: number = _.head(arr);
+          //$FlowExpectedError[incompatible-type]
+          const xOfXsE: ?string = _.head(arr);
         }
       });
       it('should works with refinement', () => {
@@ -441,12 +440,12 @@ const str: string = "hello world";
       it('should works with mixed-type arrays', () => {
         const fn = (arr: Array<number|string>) => {
           const xOfXs: ?(number|string) = _.head(arr);
-          //$FlowExpectedError[name-already-bound]
-          const xOfXs: ?number = _.head(arr);
+          //$FlowExpectedError[incompatible-type]
+          const xOfXsE: ?number = _.head(arr);
           if (arr.length > 0) {
             const xOfXs: number|string = _.head(arr);
-            //$FlowExpectedError[name-already-bound]
-            const xOfXs: number = _.head(arr);
+            //$FlowExpectedError[incompatible-type]
+            const xOfXsE: number = _.head(arr);
           }
         }
       });
@@ -458,7 +457,7 @@ const str: string = "hello world";
     })
   });
 
-  const transducer = _.compose(_.map(_.add(1)), _.take(2));
+  const transducer = _.compose(_.map((x: number) => x + 1), (xs: ReadonlyArray<number>) => _.take(2, xs));
 
   const txs: Array<number> = _.into([], transducer, ns);
   //$FlowExpectedError[incompatible-type]
@@ -473,7 +472,7 @@ const str: string = "hello world";
     os
   );
   const ind3: { [key: string]: { [k: string]: number | string, ... }, ... } = _.indexBy(
-    x => "s"
+    (x: { [k: string]: number | string, ... }) => "s"
   )(os);
   const ind4: number = _.indexOf(null)(ss);
 
@@ -520,21 +519,21 @@ const str: string = "hello world";
     ...
   }): string => x.a, someMap)
 
-  const functor = {
+  const functor: { x: number, map: (f: (x: number) => string) => string, ... } = {
     x: 1,
-    map(f) {
-      return f(this.x);
+    map(f: (x: number) => string): string {
+      return f(functor.x);
     }
   };
 
   // Doesn't typecheck (yet) but at least doesn't break
   const mapFxs = _.map(_.toString, functor);
 
-  const double = x => x * 2;
+  const double = (x: number) => x * 2;
   const dxs: Array<number> = _.map(double, [1, 2, 3]);
   const dos: Partial<typeof obj> = _.map(double, obj);
 
-  const appender = (a, b) => [a + b, a + b];
+  const appender = (a: number, b: number) => [a + b, a + b];
   const mapacc: [number, Array<number>] = _.mapAccum(appender, 0, ns);
   const mapacc1: [number, Array<number>] = _.mapAccumRight(appender, 0, ns);
 
@@ -557,7 +556,6 @@ const str: string = "hello world";
       //$FlowExpectedError[incompatible-type]
       const appendResult3: ReadonlyArray<number|null> = append('s', readOnly);
       //$FlowExpectedError[incompatible-type]
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
       const appendResult4: ReadonlyArray<number> = append('s')(readOnly);
     });
   });
@@ -598,14 +596,14 @@ const str: string = "hello world";
       //$FlowExpectedError[incompatible-type]
       const pl = _.pluck('notExistingKey', [{ key: 42 }, { key: 28, other: 'string' }]);
       //$FlowExpectedError[incompatible-type]
-      // $FlowExpectedError[name-already-bound]
-      const pl = _.pluck('other', [{ key: 42 }, { key: 28, other: 'string' }]);
+      // $FlowExpectedError[incompatible-type]
+      const plE = _.pluck('other', [{ key: 42 }, { key: 28, other: 'string' }]);
     });
     it('should returns union type of selected property', () => {
       const arr = [{ key: 42 }, { key: 'string', other: 'string' }];
       const pl: Array<number | string> = _.pluck('key', arr);
-      //$FlowExpectedError[name-already-bound]
-      const pl: number[] = _.pluck('key', arr);
+      //$FlowExpectedError[incompatible-type]
+      const plE: number[] = _.pluck('key', arr);
     });
   });
 
@@ -621,7 +619,7 @@ const str: string = "hello world";
 
   // reduce
   const redxs: number = reduce(_.add, 10, ns);
-  const redxs1: string = reduce(concat, "", ss);
+  const redxs1: string = reduce((a: string, b: string) => concat(a, b), "", ss);
   const redxs2: Array<string> = reduce<string[], string[]>(concat, [])(_.map(x => [x], ss));
   // Example used in docs: http://ramdajs.com/docs/#reduce
   const redxs4: number = reduce(subtract, 0, [1, 2, 3, 4]);
@@ -640,12 +638,7 @@ const str: string = "hello world";
     ["1", "2", "3"]
   );
   // $FlowExpectedError[incompatible-type]
-  const redxs8: number = reduce(
-    // $FlowExpectedError
-    (acc, s) => acc < 4 ? acc + parseInt(s) : _.reduced(s),
-    0,
-    ["1", "2", "3"]
-  );
+  const redxs8: number = reduce((acc: number, s: string) => acc < 4 ? acc + parseInt(s) : _.reduced(s), 0, ["1", "2", "3"]);
 
   // Ramda works with $ReadOnlyArray as it is immutable.
   const readOnlyArray: ReadonlyArray<number> = [1, 2, 3, 4];
@@ -660,12 +653,12 @@ const str: string = "hello world";
 
   // reduceRight
   const redrxs1: number = _.reduceRight(_.add, 10, ns);
-  const redrxs2: string = _.reduceRight(concat, "", ss);
-  const redrxs3: Array<string> = _.reduceRight(concat, [])(
+  const redrxs2: string = _.reduceRight((a: string, b: string) => concat(a, b), "", ss);
+  const redrxs3: Array<string> = _.reduceRight((a: Array<string>, b: Array<string>) => concat(a, b), [])(
     _.map(x => [x], ss)
   );
+  //$FlowExpectedError[incompatible-type]
   const redrxs3a: string = _.reduceRight(
-    //$FlowExpectedError
     (acc: string, value: number): string => acc,
     "",
     ns
@@ -678,7 +671,6 @@ const str: string = "hello world";
 
   // $FlowExpectedError[incompatible-type] reduceRight does not support reduced.
   const redrxs4: number = _.reduceRight(
-    // $FlowExpectedError reduceRight does not support reduced.
     (acc, n) => acc < 4 ? acc + n : _.reduced(acc),
     0,
     ns
@@ -688,13 +680,13 @@ const str: string = "hello world";
   const scanxs7: Array<number> = _.scan(_.add, 10)(ns);
   const scanxs8: Array<number> = _.scan(_.add)(10, ns);
   const scanxs9: Array<number> = _.scan(_.add, 10, ns);
-  const scanxs10: Array<string> = _.scan(concat)("")(ss);
-  const scanxs11: Array<string> = _.scan(concat, "")(ss);
-  const scanxs12: Array<string> = _.scan(concat)("", ss);
-  const scanxs13: Array<string> = _.scan(concat, "", ss);
+  const scanxs10: Array<string> = _.scan((a: string, b: string) => concat(a, b))("")(ss);
+  const scanxs11: Array<string> = _.scan((a: string, b: string) => concat(a, b), "")(ss);
+  const scanxs12: Array<string> = _.scan((a: string, b: string) => concat(a, b))("", ss);
+  const scanxs13: Array<string> = _.scan((a: string, b: string) => concat(a, b), "", ss);
 
   const reduceToNamesBy = _.reduceBy(
-    (acc, student) => acc.concat(student.name),
+    (acc: Array<string>, student: { name: string, score: number, ... }) => acc.concat(student.name),
     []
   );
   const namesByGrade = reduceToNamesBy(student => {
@@ -710,7 +702,7 @@ const str: string = "hello world";
   ];
   const names1: { [k: string]: Array<string>, ... } = namesByGrade(students);
 
-  const isOdd = (acc, x) => x % 2 === 1;
+  const isOdd = (acc: number, x: number) => x % 2 === 1;
   const reduceWhile1: number = _.reduceWhile(isOdd, _.add, 0, [1, 3, 5, 60, 777, 800]);
   const reduceWhile2: number = _.reduceWhile(isOdd, _.add, 111, [2, 4, 6]);
 
@@ -721,7 +713,7 @@ const str: string = "hello world";
   const spl3: [string, string] = _.splitAt(-1, "foobar");
   const spl4: Array<Array<number>> = _.splitEvery(3, [1, 2, 3, 4, 5, 6, 7]);
   const spl5: Array<string> = _.splitEvery(3, "foobarbaz");
-  const spl6: [Array<number>, Array<number>] = _.splitWhen(_.equals(2))([
+  const spl6: [Array<number>, Array<number>] = _.splitWhen((x: number) => _.equals(2, x))([
     1,
     2,
     3,
@@ -735,7 +727,7 @@ const str: string = "hello world";
   const slixs2: Array<string> = _.slice(0)(2)(ss);
   const slixs3: Array<string> = _.slice(0)(2, ss);
 
-  const diff = function(a, b) {
+  const diff = function(a: number, b: number) {
     return a - b;
   };
   const sortxs: Array<number> = _.sort(diff, [4, 2, 7, 5]);
@@ -746,14 +738,14 @@ const str: string = "hello world";
     (x: string) => x.length > 10 || [x, x + "0"]
   );
   const unf1: Array<number> = _.unfold(x => x > 10 || [x, x + 1], 0);
-  const f = n => (n > 50 ? false : [-n, n + 10]);
+  const f = (n: number): false | [number, number] => (n > 50 ? false : [-n, n + 10]);
   const unf11: Array<number> = _.unfold(f, 10);
 
   //$FlowExpectedError[incompatible-type]
   // $FlowExpectedError[prop-missing]
   const unf2 = _.unfold(x => x.length > 10 || [x, x + "0"], 2);
 
-  const unby: Array<number> = _.uniqBy(Math.abs)([-1, -5, 2, 10, 1, 2]);
+  const unby: Array<number> = _.uniqBy((x: number) => Math.abs(x))([-1, -5, 2, 10, 1, 2]);
 
   const strEq = _.eqBy(String);
   const strEq2 = _.eqBy(String, 1, 2);
@@ -774,7 +766,6 @@ const str: string = "hello world";
       // $FlowExpectedError[incompatible-type]
       const arr1: Array<number> = without(['1', '2'], [1, 2, 3, 4, 5]);
       // $FlowExpectedError[incompatible-type]
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
       const arr2: Array<string> = without([1])(['a', 'b', 'c']);
     });
     it('should work with readonly array', () => {
@@ -798,7 +789,6 @@ const str: string = "hello world";
   const zipxs: Array<[number, string]> = _.zip([1, 2, 3], ["a", "b", "c"]);
 
   //$FlowExpectedError[incompatible-type]
-  // $FlowExpectedError[underconstrained-implicit-instantiation]
   const zipxs1: Array<[number, string]> = _.zip([true, false])(["a", "b"]);
 
   const zipos: { [k: string]: number, ... } = _.zipObj(["a", "b", "c"], [1, 2, 3]);
@@ -809,23 +799,21 @@ const str: string = "hello world";
     y: string,
     ...
   }> = zipWith(
-    (a, b) => ({ s: a, y: b }),
+    (a: number, b: string) => ({ s: a, y: b }),
     [1, 2, 3],
     ["1", "2", "3"]
   );
   const zipped2: Array<{
     s: number,
-    y: string,
-    ...
+    y: string
   }> = _.zipWith(
-    (a, b) => ({ s: a, y: b }),
+    (a: number, b: string) => ({ s: a, y: b }),
     [1, 2, 3]
   )(["1", "2", "3"]);
   const zipped3: Array<{
     s: number,
-    y: string,
-    ...
-  }> = _.zipWith((a, b) => ({
+    y: string
+  }> = _.zipWith((a: number, b: string) => ({
     s: a,
     y: b
   }))([1, 2, 3])(["1", "2", "3"]);
@@ -833,26 +821,26 @@ const str: string = "hello world";
   describe('chain', () => {
     it('should accept read only list as input', () => {
       const arr:ReadonlyArray<string> = ['1', '2', '3'];
-      const duplicate = n => [n, n];
+      const duplicate = (n: string) => [n, n];
       const result1: Array<string> = chain(duplicate, arr);
       const result2: Array<string> = chain(duplicate)(arr);
     });
 
     it('should fail when input out type mismatch', () => {
       const arr:ReadonlyArray<string> = ['1', '2', '3'];
-      const castType = n => (parseInt(n) as number);
+      const castType = (n: string) => (parseInt(n) as number);
       //$FlowExpectedError[incompatible-type]
       const result: Array<string> = chain(castType, arr);
     });
 
     it('should take second argument as function', () => {
       const arr:ReadonlyArray<string> = ['1', '2', '3'];
-      const result: Array<?string> = chain(append, x => x[x.length - 1])(arr)
+      const result: Array<?string> = chain((x: ?string, xs: ReadonlyArray<string>) => append(x, xs), (xs: ReadonlyArray<string>) => xs[xs.length - 1])(arr)
     });
 
     it('should error out when second arugment is function but type mismatches', () => {
       const arr:ReadonlyArray<string> = ['1', '2', '3'];
-      const castType = n => (parseInt(n) as number);
+      const castType = (n: string) => (parseInt(n) as number);
       //$FlowExpectedError[incompatible-type]
       const result: Array<string> = chain(append, castType)(arr)
     });
@@ -894,9 +882,9 @@ const str: string = "hello world";
 
     it('should fail on expecting return type to be a maybe type of the element of the input list', () => {
       const arr: Array<number> = [1, 2, 3]
-      //$FlowExpectedError[underconstrained-implicit-instantiation]
+      //$FlowExpectedError[incompatible-type]
       const nthxs: ?string = nth(2)(arr);
-      //$FlowExpectedError[underconstrained-implicit-instantiation]
+      //$FlowExpectedError[incompatible-type]
       const nthxs1: ?boolean = nth(1)(arr);
     });
 
@@ -905,20 +893,17 @@ const str: string = "hello world";
       //$FlowExpectedError[incompatible-type]
       const nthxs: string = nth(2, arr);
       //$FlowExpectedError[incompatible-type]
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
       const nthxs1: string = nth(2)(arr);
       //$FlowExpectedError[incompatible-type]
       const nthxs2: string = nth(1, ['foo'])
       //$FlowExpectedError[incompatible-type]
       const nthxs3: number = nth(1, arr);
       //$FlowExpectedError[incompatible-type]
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
       const nthxs4: number = nth(1)(arr);
       //$FlowExpectedError[incompatible-type]
       const nthxs5: number = nth(1, [1])
-      //$FlowExpectedError[name-already-bound]
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
-      const nthxs: ?number = nth(2)(['foo']);
+      //$FlowExpectedError[incompatible-type]
+      const nthxsE: ?number = nth(2)(['foo']);
     });
 
     it('should fail on passing a non-number to first argument', () => {
@@ -928,7 +913,6 @@ const str: string = "hello world";
 
     it('should fail on passing a non-array to second argument', () => {
       //$FlowExpectedError[incompatible-type]
-      // $FlowExpectedError[underconstrained-implicit-instantiation]
       const nthxs = nth(2)({}) 
     });
   });
@@ -956,8 +940,8 @@ const str: string = "hello world";
       const result:ReadonlyArray<string> = uniq(readOnlyNumbers);
 
       const mix = ['1', 2, true];
-      //$FlowExpectedError[name-already-bound]
-      const result: ReadonlyArray<string> = uniq(mix);
+      //$FlowExpectedError[incompatible-type]
+      const resultE: ReadonlyArray<string> = uniq(mix);
     });
 
     it('should accept read only array when expecting mutable array as output', () => {

@@ -30,13 +30,13 @@ describe("filter", () => {
   });
 
   it("fails when attempting to refine from a non $Pred predicate", () => {
-    const isNumber = x => typeof x === "number";
+    const isNumber = (x: unknown): boolean => typeof x === "number";
     // $FlowExpectedError[incompatible-type]
     const ns: Array<number> = filter(isNumber, ["1", 2]);
   });
 
   it("does not accept predicates missing %checks when using RefineFilter", () => {
-    const isNumber = x => typeof x === "number";
+    const isNumber = (x: unknown): boolean => typeof x === "number";
     // $FlowExpectedError[incompatible-type]
     const ns: Array<number> = (filter as RefineFilter)(isNumber, ["1", 2]);
   });
@@ -55,20 +55,20 @@ describe("filter", () => {
       // $FlowExpectedError[incompatible-type]
       (result1 as Array<number>);
 
-      const result2 = filter(x => x > 1)(readOnlyArrNumbers);
+      const result2 = filter((x: number) => x > 1)(readOnlyArrNumbers);
 
       (result2 as ReadonlyArray<number>);
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-type]
       (result2 as { readonly [key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-type]
       (result2 as { [key: string]: number, ... });
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-type]
       (result2 as Array<number>);
     });
 
     it("should return readonly Object", () => {
-      type O = {| key: number |};
+      type O = { key: number };
       const readOnlyObj: { readonly [k: string]: O, ... } = Object.freeze({
         a: { key: 1 },
         c: { key: 2 },
@@ -77,7 +77,7 @@ describe("filter", () => {
 
       (filter(
         R.pipe(
-          R.prop("key"),
+          (o: O) => R.prop("key", o),
           (v: number) => v === 0
         ),
         readOnlyObj
@@ -85,7 +85,7 @@ describe("filter", () => {
 
       (filter(
         R.pipe(
-          R.prop("key"),
+          (o: O) => R.prop("key", o),
           (v: number) => v === 0
         )
       )(readOnlyObj) as { readonly [k: string]: O, ... });

@@ -31,16 +31,21 @@ declare module ramda {
   }
 
   declare type __CurriedFunction1<A, R, AA extends A> = (...r: [AA]) => R;
-  declare type CurriedFunction1<A, R> = __CurriedFunction1<A, R, any>;
+  declare type CurriedFunction1<A, R> = __CurriedFunction1<A, R, A>;
 
+  // When one of these is passed to another function, Flow before 0.349 uses the
+  // first matching signature and later versions the last. The call with all the
+  // arguments is listed at both ends so that it is the one that gets used.
   declare type __CurriedFunction2<A, B, R, AA extends A, BB extends B> = (
+    ((...r: [AA, BB]) => R) &
     ((...r: [AA]) => CurriedFunction1<BB, R>) &
     ((...r: [$npm$ramda$Placeholder, BB]) => CurriedFunction1<AA, R>) &
     ((...r: [AA, BB]) => R)
   );
-  declare type CurriedFunction2<A, B, R> = __CurriedFunction2<A, B, R, any, any>;
+  declare type CurriedFunction2<A, B, R> = __CurriedFunction2<A, B, R, A, B>;
 
   declare type __CurriedFunction3<A, B, C, R, AA extends A, BB extends B, CC extends C> = (
+    ((...r: [AA, BB, CC]) => R) &
     ((...r: [AA]) => CurriedFunction2<BB, CC, R>) &
     ((...r: [$npm$ramda$Placeholder, BB]) => CurriedFunction2<AA, CC, R>) &
     ((...r: [AA, BB]) => CurriedFunction1<CC, R>) &
@@ -48,7 +53,7 @@ declare module ramda {
     ((...r: [AA, $npm$ramda$Placeholder, CC]) => CurriedFunction1<BB, R>) &
     ((...r: [AA, BB, CC]) => R)
   );
-  declare type CurriedFunction3<A, B, C, R> = __CurriedFunction3<A, B, C, R, any, any, any>;
+  declare type CurriedFunction3<A, B, C, R> = __CurriedFunction3<A, B, C, R, A, B, C>;
 
   declare type __CurriedFunction4<
     A,
@@ -60,17 +65,18 @@ declare module ramda {
     BB extends B,
     CC extends C,
     DD extends D
-  > = ((...r: [AA]) => CurriedFunction3<BB, CC, DD, R>) &
+  > = ((...r: [AA, BB, CC, DD]) => R) &
+    ((...r: [AA]) => CurriedFunction3<BB, CC, DD, R>) &
     ((...r: [$npm$ramda$Placeholder, BB]) => CurriedFunction3<AA, CC, DD, R>) &
     ((...r: [AA, BB]) => CurriedFunction2<CC, DD, R>) &
     ((...r: [$npm$ramda$Placeholder, BB, CC]) => CurriedFunction2<AA, DD, R>) &
-    ((...r: [BB, $npm$ramda$Placeholder, CC]) => CurriedFunction2<BB, DD, R>) &
+    ((...r: [AA, $npm$ramda$Placeholder, CC]) => CurriedFunction2<BB, DD, R>) &
     ((...r: [AA, BB, CC]) => CurriedFunction1<DD, R>) &
     ((...r: [$npm$ramda$Placeholder, BB, CC, DD]) => CurriedFunction1<AA, R>) &
     ((...r: [AA, $npm$ramda$Placeholder, CC, DD]) => CurriedFunction1<BB, R>) &
     ((...r: [AA, BB, $npm$ramda$Placeholder, DD]) => CurriedFunction1<CC, R>) &
     ((...r: [AA, BB, CC, DD]) => R);
-  declare type CurriedFunction4<A, B, C, D, R> = __CurriedFunction4<A, B, C, D, R, any, any, any, any>;
+  declare type CurriedFunction4<A, B, C, D, R> = __CurriedFunction4<A, B, C, D, R, A, B, C, D>;
 
   declare type __CurriedFunction5<
     A,
@@ -84,7 +90,8 @@ declare module ramda {
     CC extends C,
     DD extends D,
     EE extends E
-  > = ((...r: [AA]) => CurriedFunction4<BB, CC, DD, EE, R>) &
+  > = ((...r: [AA, BB, CC, DD, EE]) => R) &
+    ((...r: [AA]) => CurriedFunction4<BB, CC, DD, EE, R>) &
     ((...r: [$npm$ramda$Placeholder, BB]) => CurriedFunction4<AA, CC, DD, EE, R>) &
     ((...r: [AA, BB]) => CurriedFunction3<CC, DD, EE, R>) &
     ((...r: [$npm$ramda$Placeholder, BB, CC]) => CurriedFunction3<AA, DD, EE, R>) &
@@ -99,7 +106,7 @@ declare module ramda {
     ((...r: [AA, BB, $npm$ramda$Placeholder, DD, EE]) => CurriedFunction1<CC, R>) &
     ((...r: [AA, BB, CC, $npm$ramda$Placeholder, EE]) => CurriedFunction1<DD, R>) &
     ((...r: [AA, BB, CC, DD, EE]) => R);
-  declare type CurriedFunction5<A, B, C, D, E, R> = __CurriedFunction5<A, B, C, D, E, R, any, any, any, any, any>;
+  declare type CurriedFunction5<A, B, C, D, E, R> = __CurriedFunction5<A, B, C, D, E, R, A, B, C, D, E>;
 
   declare type __CurriedFunction6<
     A,
@@ -115,7 +122,8 @@ declare module ramda {
     DD extends D,
     EE extends E,
     FF extends F
-  > = ((...r: [AA]) => CurriedFunction5<BB, CC, DD, EE, FF, R>) &
+  > = ((...r: [AA, BB, CC, DD, EE, FF]) => R) &
+    ((...r: [AA]) => CurriedFunction5<BB, CC, DD, EE, FF, R>) &
     ((...r: [$npm$ramda$Placeholder, BB]) => CurriedFunction5<AA, CC, DD, EE, FF, R>) &
     ((...r: [AA, BB]) => CurriedFunction4<CC, DD, EE, FF, R>) &
     ((...r: [$npm$ramda$Placeholder, BB, CC]) => CurriedFunction4<AA, DD, EE, FF, R>) &
@@ -136,7 +144,7 @@ declare module ramda {
     ((...r: [AA, BB, CC, $npm$ramda$Placeholder, EE, FF]) => CurriedFunction1<DD, R>) &
     ((...r: [AA, BB, CC, DD, $npm$ramda$Placeholder, FF]) => CurriedFunction1<EE, R>) &
     ((...r: [AA, BB, CC, DD, EE, FF]) => R);
-  declare type CurriedFunction6<A, B, C, D, E, F, R> = __CurriedFunction6<A, B, C, D, E, F, R, any, any, any, any, any, any>;
+  declare type CurriedFunction6<A, B, C, D, E, F, R> = __CurriedFunction6<A, B, C, D, E, F, R, A, B, C, D, E, F>;
 
   declare type Curry = (<A, R>(x: (...r: [A]) => R) => CurriedFunction1<A, R>) &
     (<A, B, R>(x: (...r: [A, B]) => R) => CurriedFunction2<A, B, R>) &
@@ -457,11 +465,8 @@ declare module ramda {
     & (<V, R extends V>(fn: (x: V) => implies x is R) => (xs: ReadonlyArray<V>) => Array<R>);
 
   declare type Filter =
-    & (<K, V, T extends ReadonlyArray<V> | { readonly [key: K]: V, ... }>  (fn: UnaryPredicateFn<V>, xs: T) => T)
-    & (<K, V, T extends { [key: K]: V, ... } | Array<V>>   (fn: UnaryPredicateFn<V>, xs: T) => T)
-
-    & (<K, V, T extends ReadonlyArray<V> | { readonly [key: K]: V, ... }>  (fn: UnaryPredicateFn<V>) =>(xs: T) => T)
-    & (<K, V, T extends Array<V> | { [key: K]: V, ... }>   (fn: UnaryPredicateFn<V>) =>(xs: T) => T)
+    & (<V, T extends ReadonlyArray<V> | { readonly [key: string]: V, ... }>(fn: UnaryPredicateFn<V>, xs: T) => T)
+    & (<V>(fn: UnaryPredicateFn<V>) => <T extends ReadonlyArray<V> | { readonly [key: string]: V, ... }>(xs: T) => T);
 
   declare interface Monad<A> {
     chain<B>(f: (x: A) => Monad<B>): Monad<B>;
@@ -503,7 +508,7 @@ declare module ramda {
   declare function curryN<A, R>(
     length: number,
     fn: (...args: Array<A>) => R
-  ): Function;
+  ): (...args: any) => any;
 
   // *Math
   declare var add: CurriedFunction2<number, number, number>;
@@ -539,9 +544,9 @@ declare module ramda {
   // *String
   declare var match: CurriedFunction2<RegExp, string, Array<string | void>>;
   declare type ReplacementFn = (substring: string, ...args: Array<string>) => string;
-  declare function replace<A extends RegExp | string, B extends string | ReplacementFn>(x: A): CurriedFunction2<B, string, string>;
-  declare function replace<A extends RegExp | string, B extends string | ReplacementFn>(a: A, b: B): CurriedFunction1<string, string>;
-  declare function replace<A extends RegExp | string, B extends string | ReplacementFn>(a: A, b: B, c: string): string;
+  declare function replace(pattern: RegExp | string): CurriedFunction2<string | ReplacementFn, string, string>;
+  declare function replace(pattern: RegExp | string, replacement: string | ReplacementFn): (str: string) => string;
+  declare function replace(pattern: RegExp | string, replacement: string | ReplacementFn, str: string): string;
   declare var split: CurriedFunction2<RegExp | string, string, Array<string>>;
   declare var test: CurriedFunction2<RegExp, string, boolean>;
 
@@ -564,29 +569,30 @@ declare module ramda {
 
   declare function is<T>(t: T): (x: unknown) => boolean;
   declare function is<T>(t: T, v: unknown): boolean;
-  declare function propIs<O>(a: unknown, b: keyof O): CurriedFunction1<O, boolean>;
-  declare function propIs<O>(x: unknown): CurriedFunction2<keyof O, O, boolean>;
-  declare function propIs<O>(a: unknown, b: keyof O, c: O): boolean;
+  declare function propIs(type: unknown, name: string): (obj: interface {}) => boolean;
+  declare function propIs(type: unknown): ((name: string) => (obj: interface {}) => boolean) & (<O>(name: keyof O, obj: O) => boolean);
+  declare function propIs<O>(type: unknown, name: keyof O, obj: O): boolean;
   declare function type(x: unknown): string;
 
   declare function isNil(x: unknown): x is null | void;
 
   // *List
-  declare function adjust<T>(index: number): CurriedFunction2<(a: T) => T, ReadonlyArray<T>, Array<T>>;
+  declare function adjust(index: number): (<T>(fn: (a: T) => T) => (src: ReadonlyArray<T>) => Array<T>) &
+    (<T>(fn: (a: T) => T, src: ReadonlyArray<T>) => Array<T>);
   declare function adjust<T>(index: number, fn: (a: T) => T): CurriedFunction1<ReadonlyArray<T>, Array<T>>;
   declare function adjust<T>(index: number, fn: (a: T) => T, src: ReadonlyArray<T>): Array<T>;
 
-  declare function all<T>(fn: UnaryPredicateFn<T>): CurriedFunction1<ReadonlyArray<T>, boolean>;
+  declare function all<T>(fn: UnaryPredicateFn<T>): (xs: ReadonlyArray<T>) => boolean;
   declare function all<T>(fn: UnaryPredicateFn<T>, xs: ReadonlyArray<T>): boolean;
 
   declare function any<T>(fn: UnaryPredicateFn<T>): CurriedFunction1<ReadonlyArray<T>, boolean>;
   declare function any<T>(fn: UnaryPredicateFn<T>, xs: ReadonlyArray<T>): boolean;
 
-  declare function aperture<T>(n: number): CurriedFunction1<ReadonlyArray<T>, Array<Array<T>>>;
+  declare function aperture(n: number): <T>(xs: ReadonlyArray<T>) => Array<Array<T>>;
   declare function aperture<T>(n: number, xs: ReadonlyArray<T>): Array<Array<T>>;
 
   declare function append<A, E>(a: A, b: ReadonlyArray<E>): Array<E|A>;
-  declare function append<A, E>(x: A): CurriedFunction1<ReadonlyArray<E>, Array<E|A>>;
+  declare function append<A>(x: A): <E>(xs: ReadonlyArray<E>) => Array<E|A>;
 
   declare function prepend<E>(x: E, xs: ReadonlyArray<E>): Array<E>;
   declare function prepend<E>(x: E): (xs: ReadonlyArray<E>) => Array<E>;
@@ -604,7 +610,7 @@ declare module ramda {
   declare function chain<A, B, R>(f: (x: A, y: B) => R, g: (y: B) => A):(y: B) => R;
 
   declare function concat<A, B>(x: ReadonlyArray<A>, y: ReadonlyArray<B>): Array<A | B>;
-  declare function concat<A, B>(x: ReadonlyArray<A>): CurriedFunction1<ReadonlyArray<B>, Array<A | B>>;
+  declare function concat<A>(x: ReadonlyArray<A>): <B>(y: ReadonlyArray<B>) => Array<A | B>;
 
   declare function concat(x: string, y: string): string;
   declare function concat(x: string): CurriedFunction1<string, string>;
@@ -612,8 +618,8 @@ declare module ramda {
   declare type Includes =
     & ((a: string, b: string) => boolean)
     & ((x: string) => (((x: string) => boolean)))
-    & (<A, T extends ReadonlyArray<A> | Array<A>>(a: A) => (b: T) => boolean)
-    & (<A, T extends ReadonlyArray<A> | Array<A>>(a: A, b: T) => boolean)
+    & (<A>(a: A) => (b: ReadonlyArray<A>) => boolean)
+    & (<A>(a: A, b: ReadonlyArray<A>) => boolean)
 
   // Contains is deprecated, and is a synonym for includes.
   declare var contains: Includes;
@@ -645,7 +651,7 @@ declare module ramda {
   declare function dropRepeatsWith<V>(fn: BinaryPredicateFn<V>, xs: ReadonlyArray<V>): V[];
 
   declare function groupBy<T>(fn: (x: T) => string, xs: ReadonlyArray<T>): { [key: string]: Array<T>, ... };
-  declare function groupBy<T>(fn: (x: T) => string): CurriedFunction1<ReadonlyArray<T>, { [key: string]: Array<T>, ... }>;
+  declare function groupBy<T>(fn: (x: T) => string): <U extends T>(xs: ReadonlyArray<U>) => { [key: string]: Array<U>, ... };
 
   declare function groupWith<V>(fn: BinaryPredicateFn<V>): (xs: ReadonlyArray<V>) => V[][];
   declare function groupWith<V>(fn: BinaryPredicateFn<V>, xs: ReadonlyArray<V>): V[][];
@@ -667,7 +673,7 @@ declare module ramda {
   ): R;
 
   declare function indexOf<E>(x: ?E, xs: ReadonlyArray<E>): number;
-  declare function indexOf<E>(x: ?E): (xs: ReadonlyArray<E>) => number;
+  declare function indexOf(x: unknown): (xs: ReadonlyArray<unknown>) => number;
 
   declare function indexBy<V>(fn: (x: V) => string): (xs: ReadonlyArray<V>) => { [key: string]: V, ... };
   declare function indexBy<V>(fn: (x: V) => string, xs: ReadonlyArray<V>): { [key: string]: V, ... };
@@ -697,27 +703,27 @@ declare module ramda {
 
   declare function nth<V>(i: number, xs: ReadonlyArray<V>): ?V;
   declare function nth(i: number, xs: string): string;
-  declare function nth<V>(i: number): (
+  declare function nth(i: number): (
     & ((xs: string) => string)
-    & ((xs: ReadonlyArray<V>) => ?V)
+    & (<V>(xs: ReadonlyArray<V>) => ?V)
   );
 
   declare type Find = (
-    & (<V>(fn: UnaryPredicateFn<V>) => (xs: ReadonlyArray<V>) => ?V)
+    & (<V>(fn: UnaryPredicateFn<V>) => <T extends V>(xs: ReadonlyArray<T>) => ?T)
     & (<V>(fn: UnaryPredicateFn<V>, xs: ReadonlyArray<V>) => ?V)
   );
 
   declare var find: Find;
 
-  declare function findLast<V>(fn: UnaryPredicateFn<V>): (xs: ReadonlyArray<V>) => ?V;
+  declare function findLast<V>(fn: UnaryPredicateFn<V>): <T extends V>(xs: ReadonlyArray<T>) => ?T;
   declare function findLast<V>(fn: UnaryPredicateFn<V>, xs: ReadonlyArray<V>): ?V;
 
-  declare function findIndex<K, V, T extends Array<V> | { [key: K]: V, ...}>(
+  declare function findIndex<V>(
     fn: UnaryPredicateFn<V>,
-  ): (xs: T) => number;
-  declare function findIndex<K, V, T extends Array<V> | { [key: K]: V, ... }>(
+  ): (xs: ReadonlyArray<V> | { readonly [key: string]: V, ... }) => number;
+  declare function findIndex<V>(
     fn: UnaryPredicateFn<V>,
-    xs: T
+    xs: ReadonlyArray<V> | { readonly [key: string]: V, ... }
   ): number;
 
   declare function findLastIndex<K, V>(fn: UnaryPredicateFn<V>): (xs: ReadonlyArray<V>) => number;
@@ -726,27 +732,27 @@ declare module ramda {
   declare function forEach<T, V>(fn: (x: T) => unknown, xs: ReadonlyArray<T>): Array<T>;
   declare function forEach<T, V>(fn: (x: T) => unknown): (xs: ReadonlyArray<T>) => Array<T>;
 
-  declare function forEachObjIndexed<O, K extends keyof O, V extends Values<O>>(
-    fn: (val: V, key: K, o: O) => unknown,
+  declare function forEachObjIndexed<O>(
+    fn: (val: Values<O>, key: keyof O, o: O) => unknown,
     o: O
   ): O;
-  declare function forEachObjIndexed<O, K extends keyof O, V extends Values<O>>(
-    fn: (val: V, key: K, o: O) => unknown,
+  declare function forEachObjIndexed<O>(
+    fn: (val: Values<O>, key: keyof O, o: O) => unknown,
   ): (x: O) => O;
 
   declare function lastIndexOf<E>(x: E, xs: ReadonlyArray<E>): number;
   declare function lastIndexOf<E>(x: E): (xs: ReadonlyArray<E>) => number;
 
   declare var map: {
-    <T, R, FN extends (x: T) => R, SR, S extends { readonly map: (x: FN) => SR, ... }>(fn: FN, xs: S): SR,
-
-    <T, R, FN extends (x: T) => R>(fn: FN): (
-      (<SR, S extends { readonly map: (x: FN) => SR, ... }>(xs: S) => SR) &
-      ((xs: { readonly [key: string]: T, ... }) => { [key: string]: R, ... }) &
-      ((xs: ReadonlyArray<T> | Array<T>) => Array<R>)
-    ),
     <T, R>(fn: (x: T) => R, xs: ReadonlyArray<T>): Array<R>,
     <T, R>(fn: (x: T) => R, xs: { readonly [key: string]: T, ... }): { [key: string]: R, ... },
+    // Dispatches to the map method of the second argument, if present.
+    <T, R, SR>(fn: (x: T) => R, xs: interface { map(fn: (x: T) => R): SR }): SR,
+    <T, R>(fn: (x: T) => R): (
+      & ((xs: ReadonlyArray<T>) => Array<R>)
+      & ((xs: { readonly [key: string]: T, ... }) => { [key: string]: R, ... })
+      & (<SR>(xs: interface { map(fn: (x: T) => R): SR }) => SR)
+    ),
     ...
   };
 
@@ -778,39 +784,24 @@ declare module ramda {
   declare function pair<A, B>(a: A): (b: B) => [A, B];
 
   declare function partition<V>(fn: UnaryPredicateFn<V>, xs: ReadonlyArray<V>): [V[], V[]];
-  declare function partition<O, V extends Values<O>>(fn: UnaryPredicateFn<V>, xs: O): [Partial<O>, Partial<O>];
+  declare function partition<V>(fn: UnaryPredicateFn<V>, xs: { readonly [key: string]: V, ... }): [{ [key: string]: V, ... }, { [key: string]: V, ... }];
   declare function partition<V>(fn: UnaryPredicateFn<V>): ((xs: ReadonlyArray<V>) => [V[], V[]]);
-  declare function partition<O, V>(fn: UnaryPredicateFn<V>): ((xs: O) => [Partial<O>, Partial<O>]);
+  declare function partition<V>(fn: UnaryPredicateFn<V>): ((xs: { readonly [key: string]: V, ... }) => [{ [key: string]: V, ... }, { [key: string]: V, ... }]);
 
-  declare function pluck<
-    V,
-    K extends keyof V,
-  >(key: K, list: ReadonlyArray<V>): Array<V[K]>;
-  declare function pluck<
-    V,
-    K extends keyof V,
-  >(key: K): (list: ReadonlyArray<V>) => Array<V[K]>;
-  declare function pluck<
-    T,
-    V extends ReadonlyArray<T>,
-  >(key: number, list: ReadonlyArray<V>): Array<V[number]>;
-  declare function pluck<
-    T,
-    V extends ReadonlyArray<T>,
-  >(key: number): (list: ReadonlyArray<V>) => Array<V[number]>;
+  declare function pluck<V, K extends keyof V>(key: K, list: ReadonlyArray<V>): Array<V[K]>;
+  declare function pluck<K extends string>(key: K): <V>(list: ReadonlyArray<V>) => Array<V[K]>;
+  declare function pluck<T>(key: number, list: ReadonlyArray<ReadonlyArray<T>>): Array<T>;
+  declare function pluck(key: number): <T>(list: ReadonlyArray<ReadonlyArray<T>>) => Array<T>;
 
   declare var range: CurriedFunction2<number, number, Array<number>>;
 
   declare function reduced<T>(x: T): $npm$ramda$Reduced<T>;
 
-  declare function remove<T>(
+  declare function remove(
     from: number,
-  ): ((to: number) => (src: ReadonlyArray<T>) => Array<T>) &
-    ((to: number, src: ReadonlyArray<T>) => Array<T>);
-  declare function remove<T>(
-    from: number,
-    to: number,
-  ): (src: ReadonlyArray<T>) => Array<T>;
+  ): ((to: number) => <T>(src: ReadonlyArray<T>) => Array<T>) &
+    (<T>(to: number, src: ReadonlyArray<T>) => Array<T>);
+  declare function remove(from: number, to: number): <T>(src: ReadonlyArray<T>) => Array<T>;
   declare function remove<T>(from: number, to: number, src: ReadonlyArray<T>): Array<T>;
 
   declare function repeat<T>(x: T, times: number): Array<T>;
@@ -839,18 +830,16 @@ declare module ramda {
     src: string,
   ): string;
 
-  declare function sort<V, T extends Array<V>>(fn: (a: V, b: V) => number, xs: ReadonlyArray<V>): T;
-  declare function sort<V, T extends Array<V>>(
-    fn: (a: V, b: V) => number,
-  ): (xs: ReadonlyArray<V>) => T;
+  declare function sort<V>(fn: (a: V, b: V) => number, xs: ReadonlyArray<V>): Array<V>;
+  declare function sort<V>(fn: (a: V, b: V) => number): (xs: ReadonlyArray<V>) => Array<V>;
 
-  declare function sortWith<V, T extends Array<V>>(
+  declare function sortWith<V>(
     fns: ReadonlyArray<(a: V, b: V) => number>,
     xs: ReadonlyArray<V>
-  ): T;
-  declare function sortWith<V, T extends Array<V>>(
+  ): Array<V>;
+  declare function sortWith<V>(
     fns: ReadonlyArray<(a: V, b: V) => number>,
-  ): (xs: ReadonlyArray<V>) => T;
+  ): (xs: ReadonlyArray<V>) => Array<V>;
 
   /**
    * In the examples for ascend and descend, its result is plugged into sort.
@@ -868,11 +857,13 @@ declare module ramda {
     fn: (i: number) => T,
   ): (n: number) => Array<T>;
 
-  declare function take<V, T extends Array<V> | string>(n: number, xs: T): T;
-  declare function take<V, T extends Array<V> | string>(n: number): (xs: T) => T;
+  declare function take<V>(n: number, xs: ReadonlyArray<V>): Array<V>;
+  declare function take(n: number, xs: string): string;
+  declare function take(n: number): (<V>(xs: ReadonlyArray<V>) => Array<V>) & ((xs: string) => string);
 
-  declare function takeLast<V, T extends Array<V> | string>(n: number, xs: T): T;
-  declare function takeLast<V, T extends Array<V> | string>(n: number): (xs: T) => T;
+  declare function takeLast<V>(n: number, xs: ReadonlyArray<V>): Array<V>;
+  declare function takeLast(n: number, xs: string): string;
+  declare function takeLast(n: number): (<V>(xs: ReadonlyArray<V>) => Array<V>) & ((xs: string) => string);
 
   declare function takeLastWhile<V, T extends Array<V>>(
     fn: UnaryPredicateFn<V>,
@@ -920,17 +911,17 @@ declare module ramda {
 
   // TODO `without` as a transducer
   declare function without<T, E>(a: ReadonlyArray<E>, b: ReadonlyArray<E|T>): Array<E|T>;
-  declare function without<T, E>(x: ReadonlyArray<E>): CurriedFunction1<ReadonlyArray<E|T>, Array<E|T>>;
+  declare function without<E>(x: ReadonlyArray<E>): <T>(xs: ReadonlyArray<E|T>) => Array<E|T>;
 
   declare function xprod<T, S>(xs: ReadonlyArray<T>, ys: ReadonlyArray<S>): Array<[T, S]>;
-  declare function xprod<T, S>(
+  declare function xprod<T>(
     xs: ReadonlyArray<T>,
-  ): (ys: ReadonlyArray<S>) => Array<[T, S]>;
+  ): <S>(ys: ReadonlyArray<S>) => Array<[T, S]>;
 
   declare function zip<T, S>(xs: ReadonlyArray<T>, ys: ReadonlyArray<S>): Array<[T, S]>;
-  declare function zip<T, S>(
+  declare function zip<T>(
     xs: ReadonlyArray<T>,
-  ): (ys: ReadonlyArray<S>) => Array<[T, S]>;
+  ): <S>(ys: ReadonlyArray<S>) => Array<[T, S]>;
 
   declare function zipObj<T extends string, S>(
     xs: ReadonlyArray<T>,
@@ -973,89 +964,89 @@ declare module ramda {
     fn: (acc: B, elem: A) => B,
   ): ((acc: B) => ((
     keyFn: (elem: A) => string,
-  ) => (xs: Array<A>) => { [key: string]: B, ... }) &
-    ((keyFn: (elem: A) => string, xs: Array<A>) => { [key: string]: B, ... })) &
+  ) => (xs: ReadonlyArray<A>) => { [key: string]: B, ... }) &
+    ((keyFn: (elem: A) => string, xs: ReadonlyArray<A>) => { [key: string]: B, ... })) &
     ((
       acc: B,
       keyFn: (elem: A) => string,
-    ) => (xs: Array<A>) => { [key: string]: B, ... }) &
+    ) => (xs: ReadonlyArray<A>) => { [key: string]: B, ... }) &
     ((
       acc: B,
       keyFn: (elem: A) => string,
-      xs: Array<A>
+      xs: ReadonlyArray<A>
     ) => { [key: string]: B, ... });
   declare function reduceBy<A, B>(
     fn: (acc: B, elem: A) => B,
     acc: B,
   ): ((
     keyFn: (elem: A) => string,
-  ) => (xs: Array<A>) => { [key: string]: B, ... }) &
-    ((keyFn: (elem: A) => string, xs: Array<A>) => { [key: string]: B, ... });
+  ) => (xs: ReadonlyArray<A>) => { [key: string]: B, ... }) &
+    ((keyFn: (elem: A) => string, xs: ReadonlyArray<A>) => { [key: string]: B, ... });
   declare function reduceBy<A, B>(
     fn: (acc: B, elem: A) => B,
     acc: B,
     keyFn: (elem: A) => string
-  ): (xs: Array<A>) => { [key: string]: B, ... };
+  ): (xs: ReadonlyArray<A>) => { [key: string]: B, ... };
   declare function reduceBy<A, B>(
     fn: (acc: B, elem: A) => B,
     acc: B,
     keyFn: (elem: A) => string,
-    xs: Array<A>
+    xs: ReadonlyArray<A>
   ): { [key: string]: B, ... };
 
   declare function reduceRight<A, B>(
     fn: (elem: B, acc: A) => A,
-  ): ((init: A, xs: Array<B>) => A) &
-    ((init: A) => (xs: Array<B>) => A);
+  ): ((init: A, xs: ReadonlyArray<B>) => A) &
+    ((init: A) => (xs: ReadonlyArray<B>) => A);
   declare function reduceRight<A, B>(
     fn: (elem: B, acc: A) => A,
     init: A,
-  ): (xs: Array<B>) => A;
+  ): (xs: ReadonlyArray<B>) => A;
   declare function reduceRight<A, B>(
     fn: (elem: B, acc: A) => A,
     init: A,
-    xs: Array<B>
+    xs: ReadonlyArray<B>
   ): A;
 
   declare function reduceWhile<A, B>(pred: (acc: A, curr: B) => boolean): ((
     fn: (a: A, b: B) => A,
   ) => (init: A) => (
-    xs: Array<B>
+    xs: ReadonlyArray<B>
   ) => A &
     ((
       fn: (a: A, b: B) => A,
-    ) => (init: A, xs: Array<B>) => A)) &
+    ) => (init: A, xs: ReadonlyArray<B>) => A)) &
     ((
       fn: (a: A, b: B) => A,
       init: A,
-    ) => (xs: Array<B>) => A) &
-    ((fn: (a: A, b: B) => A, init: A, xs: Array<B>) => A);
+    ) => (xs: ReadonlyArray<B>) => A) &
+    ((fn: (a: A, b: B) => A, init: A, xs: ReadonlyArray<B>) => A);
 
   declare function reduceWhile<A, B>(
     pred: (acc: A, curr: B) => boolean,
     fn: (a: A, b: B) => A,
-  ): ((init: A) => (xs: Array<B>) => A) &
-    ((init: A, xs: Array<B>) => A);
+  ): ((init: A) => (xs: ReadonlyArray<B>) => A) &
+    ((init: A, xs: ReadonlyArray<B>) => A);
 
   declare function reduceWhile<A, B>(
     pred: (acc: A, curr: B) => boolean,
     fn: (a: A, b: B) => A,
     init: A,
-    xs: Array<B>
+    xs: ReadonlyArray<B>
   ): A;
 
   declare function scan<A, B>(
     fn: (acc: A, elem: B) => A,
-  ): ((init: A, xs: Array<B>) => Array<A>) &
-    ((init: A) => (xs: Array<B>) => Array<A>);
+  ): ((init: A, xs: ReadonlyArray<B>) => Array<A>) &
+    ((init: A) => (xs: ReadonlyArray<B>) => Array<A>);
   declare function scan<A, B>(
     fn: (acc: A, elem: B) => A,
     init: A,
-  ): (xs: Array<B>) => Array<A>;
+  ): (xs: ReadonlyArray<B>) => Array<A>;
   declare function scan<A, B>(
     fn: (acc: A, elem: B) => A,
     init: A,
-    xs: Array<B>
+    xs: ReadonlyArray<B>
   ): Array<A>;
 
   declare function splitAt<V>(i: number, xs: ReadonlyArray<V>): [V[], V[]];
@@ -1075,8 +1066,8 @@ declare module ramda {
   declare function splitWhen<V>(fn: UnaryPredicateFn<V>, xs: ReadonlyArray<V>): [V[], V[]];
   declare function splitWhen(fn: UnaryPredicateFn<string>, xs: string): [string, string];
   declare function splitWhen<V>(fn: (x: V) => boolean): (
-  	& ((x: ReadonlyArray<V>) => [V[], V[]])
-  	& ((x: V & string) => [string, string])
+    & ((x: ReadonlyArray<V>) => [V[], V[]])
+    & ((x: V & string) => [string, string])
   );
 
   declare function tail<V>(xs: ReadonlyArray<V>): V[];
@@ -1116,49 +1107,38 @@ declare module ramda {
       ): (y: A) => boolean;
   declare function eqBy<A, B>(fn: (x: A) => B, x: A, y: A): boolean;
 
-  // Flow cares about the order in which these appear. Generally function
-  // siguatures should go from smallest arity to largest arity.
+  // The curried forms can't relate the property name to an object they have not
+  // seen yet, so only the uncurried form checks that the property exists.
   declare type PropEq = (
-    & (
-        <T>(prop: keyof T) => (
-          & ((val: unknown) => (obj: T) => boolean)
-          & ((val: unknown, obj: T) => boolean)
-        )
-    )
-    & (
-      <T>(prop: keyof T, val: unknown) => (obj: T) => boolean
-    )
-    & (
-      <T>(prop: keyof T, val: unknown, obj: T) => boolean
-    )
+    & ((prop: string) => (
+      & ((val: unknown) => (obj: interface {}) => boolean)
+      & ((val: unknown, obj: interface {}) => boolean)
+    ))
+    & ((prop: string, val: unknown) => (obj: interface {}) => boolean)
+    & (<T>(prop: keyof T, val: unknown, obj: T) => boolean)
     // Array variants.
-    & (
-      <T>(prop: number) => (
-        & ((val: unknown) => (obj: ReadonlyArray<T>) => boolean)
-        & ((val: unknown, obj: ReadonlyArray<T>) => boolean)
-      )
-    )
-    & (
-      <T>(prop: number, val: unknown) => (obj: ReadonlyArray<T>) => boolean
-    )
-    & (
-      <T>(prop: number, val: unknown, obj: ReadonlyArray<T>) => boolean
-    )
+    & ((prop: number) => (
+      & ((val: unknown) => (obj: ReadonlyArray<unknown>) => boolean)
+      & ((val: unknown, obj: ReadonlyArray<unknown>) => boolean)
+    ))
+    & ((prop: number, val: unknown) => (obj: ReadonlyArray<unknown>) => boolean)
+    & ((prop: number, val: unknown, obj: ReadonlyArray<unknown>) => boolean)
   );
   declare var propEq: PropEq;
 
-  declare function pathEq<
-    T extends string | number, E, O extends { ... } | ReadonlyArray<E>
-  >(path: ReadonlyArray<T>): (
-    & ((val: unknown) => (o: O) => boolean)
-    & ((val: unknown, o: O) => boolean)
+  declare function pathEq(path: ReadonlyArray<string | number>): (
+    & ((val: unknown) => (o: { ... } | ReadonlyArray<unknown>) => boolean)
+    & ((val: unknown, o: { ... } | ReadonlyArray<unknown>) => boolean)
   );
-  declare function pathEq<
-    T extends string | number, E, O extends { ... } | ReadonlyArray<E>
-  >(path: ReadonlyArray<T>, val: unknown): (o: O) => boolean;
-  declare function pathEq<
-    T extends string | number, E, O extends { ... } | ReadonlyArray<E>
-  >(path: ReadonlyArray<T>, val: unknown, a: O): boolean;
+  declare function pathEq(
+    path: ReadonlyArray<string | number>,
+    val: unknown,
+  ): (o: { ... } | ReadonlyArray<unknown>) => boolean;
+  declare function pathEq(
+    path: ReadonlyArray<string | number>,
+    val: unknown,
+    o: { ... } | ReadonlyArray<unknown>
+  ): boolean;
 
   declare function clamp<T extends number | string | Date>(
     min: T,
@@ -1335,28 +1315,27 @@ declare module ramda {
     src: S
   ): { [k: string]: V, ... } & S;
 
-  declare function clone<T>(src: T): Partial<T>;
+  declare function clone<T>(src: T): T;
 
-  declare function dissoc<T>(
+  declare function dissoc(
     key: string,
     ...args: Array<void>
-  ): (src: { [k: string]: T, ... }) => { [k: string]: T, ... };
+  ): <T>(src: { [k: string]: T, ... }) => { [k: string]: T, ... };
   declare function dissoc<T>(
     key: string,
     src: { [k: string]: T, ... }
   ): { [k: string]: T, ... };
 
-  declare function dissocPath<T extends string | number, U>(
-    key: ReadonlyArray<T>,
-    ...args: Array<void>
-  ): (src: { [k: string]: U, ... }) => { [k: string]: U, ... };
+  declare function dissocPath(
+    key: ReadonlyArray<string | number>,
+  ): <U>(src: { [k: string]: U, ... }) => { [k: string]: U, ... };
   declare function dissocPath<T extends string | number, U>(
     key: ReadonlyArray<T>,
     src: { [k: string]: U, ... }
   ): { [k: string]: U, ... };
 
-  declare function evolve(x: NestedObject<Function>): (x: { ... }) => { ... };
-  declare function evolve(a: NestedObject<Function>, b: { ... }): { ... };
+  declare function evolve(x: NestedObject<(...args: any) => any>): (x: { ... }) => { ... };
+  declare function evolve(a: NestedObject<(...args: any) => any>, b: { ... }): { ... };
 
   declare function eqProps(
     key: string,
@@ -1376,8 +1355,8 @@ declare module ramda {
   declare function hasPath<T extends string | number>(path: ReadonlyArray<T>): (o: { ... }) => boolean;
   declare function hasPath<T extends string | number>(path: ReadonlyArray<T>, o: { ... }): boolean;
 
-  declare function hasIn(key: string, o: { ... }): boolean;
-  declare function hasIn(key: string): (o: { ... }) => boolean;
+  declare function hasIn(key: string, o: interface {}): boolean;
+  declare function hasIn(key: string): (o: interface {}) => boolean;
 
   declare function invert(o: { ... }): { [k: string]: Array<string>, ... };
   declare function invertObj(o: { ... }): { [k: string]: string, ... };
@@ -1392,61 +1371,38 @@ declare module ramda {
    */
   declare type LensObj<F, A, O> = (x: (x: A) => O) => O;
 
-  declare var lens:
-    & (<A, B, Fa, Fb>(
-      getter: (f: Fa) => A) => (
-      setter: (b: B, f: Fa) => Fb
-    ) => LensObj<Fa, A, Fb>)
-    & (<A, B, Fa, Fb>(
-      getter: (f: Fa) => A,
-      setter: (b: B, f: Fa) => Fb
-    ) => LensObj<Fa, A, Fb>)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(
-      getter: (f: Fa) => A) => (
-      setter: (b: B, f: Fa) => Fb
-    ) => Lens<A, B, Fa, Fb>)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(
-      getter: (f: Fa) => A,
-      setter: (b: B, f: Fa) => Fb
-    ) => Lens<A, B, Fa, Fb>)
+  // Lenses that remember what they focus on, so that over, set and view can
+  // look the focused type up once they are given the object or array.
+  declare interface LensProp<K> {
+    <O>(x: (x: any) => O): O;
+    readonly '@@lens/prop': K;
+  }
+  declare interface LensIndex {
+    <O>(x: (x: any) => O): O;
+    readonly '@@lens/index': number;
+  }
+  declare interface LensPath {
+    <O>(x: (x: any) => O): O;
+    readonly '@@lens/path': ReadonlyArray<string | number>;
+  }
+  declare type AssocProp<S, K, B> = { [P in keyof S]: P extends K ? B : S[P] };
 
-  declare function lensIndex<A, B, Fa extends Functor<A>, Fb extends Functor<B>, N extends number>(x: N): Lens<A, B, Fa, Fb>;
+  // Focuses on an A in an S. Setting a B gives back a T.
+  declare interface LensGetSet<S, A, B, T> {
+    <O>(x: (x: any) => O): O;
+    readonly '@@lens/get': (s: S) => A;
+    readonly '@@lens/set': (b: B, s: S) => T;
+  }
 
-  /**
-   * lensPath requires a tuple rather than an Array for its parameter. This
-   * allows us to make nested indexed access types in order to walk down the object
-   * hierarchy. This remains something TODO.
-   */
-  declare function lensPath<O, F, K extends keyof F>(p: [K]): LensObj<F, F[K], O>;
-  declare function lensPath<
-    O, F,
-    K0 extends keyof F, E0 extends F[K0],
-    K1 extends keyof E0
-  >(p: [K0, K1]): LensObj<F, E0[K1], O>;
-  declare function lensPath<
-    O, F,
-    K0 extends keyof F, E0 extends F[K0],
-    K1 extends keyof E0, E1 extends E0[K1],
-    K2 extends keyof E1
-  >(p: [K0, K1, K2]): LensObj<F, E1[K2], O>;
-  declare function lensPath<
-    O, F,
-    K0 extends keyof F, E0 extends F[K0],
-    K1 extends keyof E0, E1 extends E0[K1],
-    K2 extends keyof E1, E2 extends E1[K2],
-    K3 extends keyof E2
-  >(p: [K0, K1, K2, K3]): LensObj<F, E2[K3], O>;
-  declare function lensPath<
-    O, F,
-    K0 extends keyof F, E0 extends F[K0],
-    K1 extends keyof E0, E1 extends E0[K1],
-    K2 extends keyof E1, E2 extends E1[K2],
-    K3 extends keyof E2, E3 extends E2[K3],
-    K4 extends keyof E3
-  >(p: [K0, K1, K2, K3, K4]): LensObj<F, E3[K4], O>;
+  declare function lens<S, A, B, T>(getter: (s: S) => A): (setter: (b: B, s: S) => T) => LensGetSet<S, A, B, T>;
+  declare function lens<S, A, B, T>(getter: (s: S) => A, setter: (b: B, s: S) => T): LensGetSet<S, A, B, T>;
 
-  // declare function lensProp(str: string): Lens;
-  declare function lensProp<O, F, K extends keyof F>(x: K): LensObj<F, F[K], O>;
+  declare function lensIndex(index: number): LensIndex;
+
+  // The type at the end of the path is not tracked, view returns any.
+  declare function lensPath(path: ReadonlyArray<string | number>): LensPath;
+
+  declare function lensProp<const K extends string>(key: K): LensProp<K>;
 
   declare function mapObjIndexed<A, B>(
     fn: (val: A, key: string, o: { ... }) => B,
@@ -1457,58 +1413,39 @@ declare module ramda {
     ...args: Array<void>
   ): (o: { [key: string]: A, ... }) => { [key: string]: B, ... };
 
-  declare type Merge =
-    (<A, B>(a: A) => (b: B) => A & B) &
-    (<A, B>(a: A, b: B) => A & B);
+  declare type MergeLeft =
+    (<A extends { ... }>(a: A) => <B extends { ... }>(b: B) => { ...B, ...A }) &
+    (<A extends { ... }, B extends { ... }>(a: A, b: B) => { ...B, ...A });
+  declare type MergeRight =
+    (<A extends { ... }>(a: A) => <B extends { ... }>(b: B) => { ...A, ...B }) &
+    (<A extends { ... }, B extends { ... }>(a: A, b: B) => { ...A, ...B });
 
-  declare var merge: Merge;
-  declare var mergeLeft: Merge;
-  declare var mergeDeepLeft: Merge;
-  declare var mergeRight: Merge;
+  declare var merge: MergeRight;
+  declare var mergeLeft: MergeLeft;
+  declare var mergeRight: MergeRight;
+  declare var mergeDeepLeft: (<A, B>(a: A, b: B) => A & B) &
+    (<A>(a: A) => <B>(b: B) => A & B);
 
   declare function mergeAll<T>(
     os: ReadonlyArray<{ [k: string]: T, ... }>
   ): { [k: string]: T, ... };
 
   declare var mergeDeepRight: (<A, B>(a: A, b: B) => B & A) &
-    (<A, B>(a: A) => (b: B) => B & A);
+    (<A>(a: A) => <B>(b: B) => B & A);
 
-  declare type MergeWith = (<A, B, T extends Values<A> & Values<B>>(
-    fn: (a: T, b: T) => T,
-    a: A,
-    b: B
-  ) => A & B) &
-    (<A, B, T>(
-      fn: (a: T, b: T) => T,
-    ) => (a: A) => (b: B) => A & B) &
-    (<A, B, T>(
-      fn: (a: T, b: T) => T,
-    ) => (a: A, b: B) => A & B) &
-    (<A, B, T>(
-      fn: (a: T, b: T) => T,
-      a: A,
-    ) => (b: B) => A & B);
+  declare type MergeWith = (<A, B>(fn: (a: any, b: any) => unknown, a: A, b: B) => A & B) &
+    ((fn: (a: any, b: any) => unknown) => (
+      & (<A>(a: A) => <B>(b: B) => A & B)
+      & (<A, B>(a: A, b: B) => A & B)
+    )) &
+    (<A>(fn: (a: any, b: any) => unknown, a: A) => <B>(b: B) => A & B);
 
-  declare type MergeWithKey = (<
-    A,
-    B,
-    S extends keyof A & keyof B,
-    T extends A[keyof A] & B[keyof B],
-  >(
-    fn: (s: S, a: T, b: T) => T,
-    a: A,
-    b: B
-  ) => A & B) &
-    (<S, T, A, B>(
-      fn: (s: S, a: T, b: T) => T,
-    ) => (a: A, b: B) => A & B) &
-    (<S, T, A, B>(
-      fn: (s: S, a: T, b: T) => T,
-    ) => (a: A) => (b: B) => A & B) &
-    (<S, T, A, B>(
-      fn: (s: S, a: T, b: T) => T,
-      a: A,
-    ) => (b: B) => A & B);
+  declare type MergeWithKey = (<A, B>(fn: (key: string, a: any, b: any) => unknown, a: A, b: B) => A & B) &
+    ((fn: (key: string, a: any, b: any) => unknown) => (
+      & (<A>(a: A) => <B>(b: B) => A & B)
+      & (<A, B>(a: A, b: B) => A & B)
+    )) &
+    (<A>(fn: (key: string, a: any, b: any) => unknown, a: A) => <B>(b: B) => A & B);
 
   declare var mergeDeepWith: MergeWith;
 
@@ -1523,9 +1460,9 @@ declare module ramda {
   ): (val: T) => { [key: string]: T, ... };
   declare function objOf<T>(key: string, val: T): { [key: string]: T, ... };
 
-  declare function omit<T extends { ... }>(
+  declare function omit(
     keys: ReadonlyArray<string>,
-  ): (val: T) => Partial<T>;
+  ): <T extends { ... }>(val: T) => Partial<T>;
   declare function omit<T extends { ... }>(keys: ReadonlyArray<string>, val: T): Partial<T>;
 
   declare type Functor<A> =
@@ -1536,12 +1473,20 @@ declare module ramda {
     | ReadonlyArray<A>
 
   declare var over:
-    & (<A, B, Oa, Ob>(lens: LensObj<Oa, A, B>) => CurriedFunction2<(x: A) => B, Oa, Ob>)
-    & (<A, B, Oa, Ob>(lens: LensObj<Oa, A, B>, a: (x: A) => B) => CurriedFunction1<Oa, Ob>)
-    & (<A, B, Oa, Ob>(lens: LensObj<Oa, A, B>, a: (x: A) => B, b: Oa) => Ob)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(lens: Lens<A, B, Fa, Fb>) => CurriedFunction2<(x: A) => B, Fa, Fb>)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(lens: Lens<A, B, Fa, Fb>, a: (x: A) => B) => CurriedFunction1<Fa, Fb>)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(lens: Lens<A, B, Fa, Fb>, a: (x: A) => B, b: Fa) => Fb)
+    & (<K extends string, S extends { ... }>(lens: LensProp<K>, fn: (x: S[K]) => S[K], obj: S) => S)
+    & (<K extends string, S extends { ... }, B>(lens: LensProp<K>, fn: (x: S[K]) => B, obj: S) => AssocProp<S, K, B>)
+    & (<K extends string, B>(lens: LensProp<K>, fn: (x: any) => B) => <S extends { ... }>(obj: S) => AssocProp<S, K, B>)
+    & (<K extends string>(lens: LensProp<K>) => (
+      & (<B>(fn: (x: any) => B) => <S extends { ... }>(obj: S) => AssocProp<S, K, B>)
+      & (<S extends { ... }>(fn: (x: S[K]) => S[K], obj: S) => S)
+      & (<S extends { ... }, B>(fn: (x: S[K]) => B, obj: S) => AssocProp<S, K, B>)
+    ))
+    & (<A, B>(lens: LensIndex, fn: (x: A) => B, xs: ReadonlyArray<A>) => Array<A | B>)
+    & (<A, B>(lens: LensIndex, fn: (x: A) => B) => (xs: ReadonlyArray<A>) => Array<A | B>)
+    & (<S>(lens: LensPath, fn: (x: any) => unknown, obj: S) => S)
+    & ((lens: LensPath, fn: (x: any) => unknown) => <S>(obj: S) => S)
+    & (<S, A, B, T>(lens: LensGetSet<S, A, B, T>, fn: (x: A) => B, obj: S) => T)
+    & (<S, A, B, T>(lens: LensGetSet<S, A, B, T>, fn: (x: A) => B) => (obj: S) => T);
 
   declare function path<T extends string | number, V>(
     p: ReadonlyArray<T>,
@@ -1615,90 +1560,81 @@ declare module ramda {
     val: ReadonlyArray<{ [key: string]: T, ... }>
   ): Array<{ [key: string]: T, ... }>;
 
-  declare function prop<T extends string, O>(
-    key: T,
-  ): (o: O) => O[T];
-  declare function prop<T extends string, O>(
+  // The second signature is for passing prop to other functions, e.g.
+  // map(prop('x')), where Flow doesn't know the object type yet.
+  declare function prop<T extends string>(key: T): (<O>(o: O) => O[T]) & ((o: any) => any);
+  declare function prop<O>(
     __: $npm$ramda$Placeholder,
     o: O
-  ): (key: T) => O[T];
+  ): <T extends keyof O>(key: T) => O[T];
   declare function prop<T extends string, O>(key: T, o: O): O[T];
 
-  declare function propOr<T, V, A extends { [k: string]: V, ... }>(
+  declare function propOr<T>(
     or: T,
-  ): ((p: string) => (o: A) => V | T) &
-    ((p: string, o: A) => V | T);
-  declare function propOr<T, V, A extends { [k: string]: V, ... }>(
-    or: T,
-    p: string,
-  ): (o: A) => V | T;
-  declare function propOr<T, V, A extends { [k: string]: V, ... }>(
+  ): ((p: string) => <V>(o: { readonly [k: string]: V, ... }) => V | T) &
+    (<V>(p: string, o: { readonly [k: string]: V, ... }) => V | T);
+  declare function propOr<T>(
     or: T,
     p: string,
-    o: A
+  ): <V>(o: { readonly [k: string]: V, ... }) => V | T;
+  declare function propOr<T, V>(
+    or: T,
+    p: string,
+    o: { readonly [k: string]: V, ... }
   ): V | T;
 
-  declare function keysIn(o: { ... }): Array<string>;
+  declare function keysIn(o: interface {}): Array<string>;
 
-  declare function props<T extends string, O>(
+  declare function props<T extends string>(
     keys: ReadonlyArray<T>,
-  ): (o: O) => Array<O[T]>;
+  ): <O>(o: O) => Array<O[T]>;
   declare function props<T extends string, O>(
     keys: ReadonlyArray<T>,
     o: O
   ): Array<O[T]>;
 
   declare var set:
-    & (<A, B, Oa, Ob>(lens: LensObj<Oa, A, B>) => (
-      & ((x: B) => (x: Oa) => Ob)
-      & ((a: B, b: Oa) => Ob)
-    ))
-    & (<A, B, Oa, Ob>(lens: LensObj<Oa, A, B>, a: B, b: Oa) => Ob)
-    // NOTE: Other functor types might need to be directly supported here.
-    & (<A, B, Fa extends Array<A>>(lens: Lens<A, B, Fa, Array<B>>) => (
-      & ((x: B) => (x: Fa) => Array<B>)
-      & ((a: B, b: Fa) => Array<B>)
-    ))
-    & (<A, B, Fa extends Array<A>>(lens: Lens<A, B, Fa, Array<B>>, a: B, b: Fa) => Array<B>)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(lens: Lens<A, B, Fa, Fb>) => (
-      & ((x: B) => (x: Fa) => Fb)
-      & ((a: B, b: Fa) => Fb)
-    ))
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(lens: Lens<A, B, Fa, Fb>, a: B, b: Fa) => Fb)
+    & (<S extends { ... }, K extends keyof S>(lens: LensProp<K>, val: S[K], obj: S) => S)
+    & (<S extends { ... }, K extends keyof S, B>(lens: LensProp<K>, val: B, obj: S) => AssocProp<S, K, B>)
+    & (<K extends string, B>(lens: LensProp<K>, val: B) => <S extends { ... }>(obj: S) => AssocProp<S, K, B>)
+    & (<A, B>(lens: LensIndex, val: B, xs: ReadonlyArray<A>) => Array<A | B>)
+    & (<B>(lens: LensIndex, val: B) => <A>(xs: ReadonlyArray<A>) => Array<A | B>)
+    & (<S>(lens: LensPath, val: unknown, obj: S) => S)
+    & ((lens: LensPath, val: unknown) => <S>(obj: S) => S)
+    & (<S, A, B, T>(lens: LensGetSet<S, A, B, T>, val: B, obj: S) => T)
+    & (<S, A, B, T>(lens: LensGetSet<S, A, B, T>, val: B) => (obj: S) => T);
 
   declare function toPairs<T, O extends { [k: string]: T, ... }>(
     o: O
   ): Array<[keyof O, T]>;
 
-  declare function toPairsIn<T, O extends { [k: string]: T, ... }>(
-    o: O
-  ): Array<[string, T]>;
+  declare function toPairsIn<T>(o: { readonly [k: string]: T, ... }): Array<[string, T]>;
+  declare function toPairsIn(o: interface {}): Array<[string, unknown]>;
 
   declare function values<T>(o: T): Array<Values<T>>;
 
   declare function valuesIn<T, O>(o: O): Array<Values<T> | unknown>;
 
-  declare function where<O>(
-    predObj: { [K in keyof O]: UnaryPredicateFn<O[K]> },
-    o: O
+  declare function where(
+    predObj: { readonly [key: string]: (x: any) => boolean, ... },
+    o: { ... }
   ): boolean;
-  declare function where<O>(
-    predObj: { [K in keyof O]: UnaryPredicateFn<O[K]> }
-  ): (x: O) => boolean;
+  declare function where(
+    predObj: { readonly [key: string]: (x: any) => boolean, ... },
+  ): (o: { ... }) => boolean;
 
-  declare function whereEq<T, S, O extends { [k: string]: T, ... }, Q extends { [k: string]: S, ... }>(
-    predObj: O,
-  ): (o: Partial<O & Q>) => boolean;
-  declare function whereEq<T, S, O extends { [k: string]: T, ... }, Q extends { [k: string]: S, ... }>(
-    predObj: O,
-    o: Partial<O & Q>
-  ): boolean;
+  declare function whereEq(predObj: { ... }): (o: { ... }) => boolean;
+  declare function whereEq(predObj: { ... }, o: { ... }): boolean;
 
   declare var view:
-    & (<A, B, Oa, Ob>(x: LensObj<Oa, A, B>) => (x: Oa) => A)
-    & (<A, B, Oa, Ob>(a: LensObj<Oa, A, B>, b: Oa) => A)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(x: Lens<A, B, Fa, Fb>) => (x: Fa) => A)
-    & (<A, B, Fa extends Functor<A>, Fb extends Functor<B>>(a: Lens<A, B, Fa, Fb>, b: Fa) => A)
+    & (<S extends { ... }, K extends keyof S>(lens: LensProp<K>, obj: S) => S[K])
+    & (<K extends string>(lens: LensProp<K>) => <S extends { ... }>(obj: S) => S[K])
+    & (<A>(lens: LensIndex, xs: ReadonlyArray<A>) => A)
+    & ((lens: LensIndex) => <A>(xs: ReadonlyArray<A>) => A)
+    & ((lens: LensPath, obj: { ... }) => any)
+    & ((lens: LensPath) => (obj: { ... }) => any)
+    & (<S, A, B, T>(lens: LensGetSet<S, A, B, T>, obj: S) => A)
+    & (<S, A, B, T>(lens: LensGetSet<S, A, B, T>) => (obj: S) => A);
 
   // *Function
   declare var __: $npm$ramda$Placeholder;
@@ -1722,16 +1658,12 @@ declare module ramda {
   ): (xs: ReadonlyArray<T>) => V;
   declare function apply<T, V>(fn: (...args: Array<T>) => V, xs: ReadonlyArray<T>): V;
 
-  declare function applySpec<
-    V,
-    S,
-    A extends ReadonlyArray<V>,
-    T extends NestedObject<(...args: A) => S>
-  >(
-    spec: T
-  ): (...args: A) => NestedObject<S>;
+  // Keeps the keys of the spec. The values are any because the final return
+  // type can't be read out of the overloads of a curried function.
+  declare type AppliedSpec<S> = { [K in keyof S]: any };
+  declare function applySpec<S extends { ... }>(spec: S): (...args: any) => AppliedSpec<S>;
 
-  declare function applyTo<A, B>(a: A): (fn: (x: A) => B) => B;
+  declare function applyTo<A>(a: A): <B>(fn: (x: A) => B) => B;
   declare function applyTo<A, B>(a: A, fn: (x: A) => B): B;
 
   declare function binary<T, A, B>(
@@ -1764,7 +1696,7 @@ declare module ramda {
   ): (...args: Array<T>) => GenericContructorMulti<T>;
 
   // TODO make less generic
-  declare function converge(after: Function, fns: ReadonlyArray<Function>): Function;
+  declare function converge(after: (...args: any) => any, fns: ReadonlyArray<(...args: any) => any>): (...args: any) => any;
 
   declare function empty<T>(x: T): T;
 
@@ -1792,12 +1724,12 @@ declare module ramda {
 
   declare function identity<T>(x: T): T;
 
-  declare function invoker<A, B, C, D, O extends { [k: string]: Function, ... }>(
-    arity: number,
-    name: keyof O
-  ): CurriedFunction2<A, O, D> &
-    CurriedFunction3<A, B, O, D> &
-    CurriedFunction4<A, B, C, O, D>;
+  declare function invoker<O, R>(arity: 0, name: keyof O): (obj: O) => R;
+  declare function invoker<A, O, R>(arity: 1, name: keyof O): CurriedFunction2<A, O, R>;
+  declare function invoker<A, B, O, R>(arity: 2, name: keyof O): CurriedFunction3<A, B, O, R>;
+  declare function invoker<A, B, C, O, R>(arity: 3, name: keyof O): CurriedFunction4<A, B, C, O, R>;
+  declare function invoker<A, B, C, D, O, R>(arity: 4, name: keyof O): CurriedFunction5<A, B, C, D, O, R>;
+  declare function invoker<A, B, C, D, E, O, R>(arity: 5, name: keyof O): CurriedFunction6<A, B, C, D, E, O, R>;
 
   declare function juxt<T, S>(
     fns: ReadonlyArray<(...args: Array<S>) => T>
@@ -1820,7 +1752,7 @@ declare module ramda {
     fn: (...args: Array<V>) => T
   ): (...args: Array<V>) => T;
 
-  declare function nthArg<T>(n: number): (...args: Array<T>) => T;
+  declare function nthArg(n: number): (...args: any) => any;
 
   declare var o: (<A, B, C>(
     fn1: (b: B) => C,
@@ -1921,10 +1853,10 @@ declare module ramda {
   declare function tap<T>(fn: (x: T) => unknown): (x: T) => T;
   declare function tap<T>(fn: (x: T) => unknown, x: T): T;
 
-  declare function tryCatch<A, B, E>(
+  declare function tryCatch<A, B>(
     tryer: (a: A) => B
-  ): ((catcher: (e: E, a: A) => B) => (a: A) => B) &
-    ((catcher: (e: E, a: A) => B, a: A) => B);
+  ): (<E>(catcher: (e: E, a: A) => B) => (a: A) => B) &
+    (<E>(catcher: (e: E, a: A) => B, a: A) => B);
   declare function tryCatch<A, B, E>(
     tryer: (a: A) => B,
     catcher: (e: E, a: A) => B
@@ -1965,16 +1897,12 @@ declare module ramda {
 
   // *Logic
 
-  declare function allPass<T>(
-    fns: ReadonlyArray<(...args: Array<T>) => boolean>
-  ): (...args: Array<T>) => boolean;
+  declare function allPass<F extends (...args: any) => any>(fns: ReadonlyArray<F>): F;
 
   declare function and<X, Y>(x: X): (y: Y) => X | Y;
   declare function and<X, Y>(x: X, y: Y): X | Y;
 
-  declare function anyPass<T>(
-    fns: ReadonlyArray<(...args: Array<T>) => boolean>
-  ): (...args: Array<T>) => boolean;
+  declare function anyPass<F extends (...args: any) => any>(fns: ReadonlyArray<F>): F;
 
   declare function both<T, F extends (...args: Array<T>) => boolean>(x: F): (y: F) => F;
   declare function both<T, F extends (...args: Array<T>) => boolean>(x: F, y: F): F;
@@ -2037,13 +1965,18 @@ declare module ramda {
     ]>
   ): (...r: Array<A>) => B;
 
-  declare function defaultTo<T, V>(d: T): (x: ?V) => V | T;
+  declare function defaultTo<T>(d: T): <V>(x: ?V) => V | T;
   declare function defaultTo<T, V>(d: T, x: ?V): V | T;
 
   declare function either<A, F extends (...args: Array<A>) => boolean>(x: F): (y: F) => F;
   declare function either<A, F extends (...args: Array<A>) => boolean>(x: F, y: F): F;
 
-  declare function ifElse<Args, B, C>(
+  declare function ifElse<A, B, C>(
+    cond: (a: A) => boolean,
+    f1: (a: A) => B,
+    f2: (a: A) => C
+  ): (a: A) => B | C;
+  declare function ifElse<Args extends ReadonlyArray<unknown>, B, C>(
     cond: (...args: Args) => boolean
   ): ((
     f1: (...args: Args) => B
@@ -2052,7 +1985,7 @@ declare module ramda {
       f1: (...args: Args) => B,
       f2: (...args: Args) => C
     ) => (...args: Args) => B | C);
-  declare function ifElse<Args, B, C>(
+  declare function ifElse<Args extends ReadonlyArray<unknown>, B, C>(
     cond: (...args: Args) => boolean,
     f1: (...args: Args) => B,
     f2: (...args: Args) => C
@@ -2072,33 +2005,27 @@ declare module ramda {
     boolean
   >;
 
-  declare function propSatisfies<T, K>(
-    cond: (x: T[K]) => boolean,
-  ): ((prop:  K) => (o: T) => boolean) &
-    ((prop:  K, o: T) => boolean);
-  declare function propSatisfies<T, K>(
-    cond: (x: T[K]) => boolean,
+  declare type HasProp<K extends string, V> = Readonly<{ ...{ [P in K]: V }, ... }>;
+  declare function propSatisfies<V>(
+    cond: (x: V) => boolean,
+  ): (<const K extends string>(prop: K) => (o: HasProp<K, V>) => boolean) &
+    (<const K extends string>(prop: K, o: HasProp<K, V>) => boolean);
+  declare function propSatisfies<V, const K extends string>(
+    cond: (x: V) => boolean,
     prop: K,
-  ): (o: T) => boolean;
-  declare function propSatisfies<T, K>(
+  ): (o: HasProp<K, V>) => boolean;
+  declare function propSatisfies<T, K extends keyof T>(
     cond: (x: T[K]) => boolean,
     prop: K,
     o: T
   ): boolean;
 
-  declare function unless<T, V, S>(
-    pred: UnaryPredicateFn<T>,
-  ): ((fn: (x: S) => V) => (x: T | S) => T | V) &
-    ((fn: (x: S) => V, x: T | S) => T | V);
-  declare function unless<T, V, S>(
-    pred: UnaryPredicateFn<T>,
-    fn: (x: S) => V,
-  ): (x: T | S) => V | T;
-  declare function unless<T, V, S>(
-    pred: UnaryPredicateFn<T>,
-    fn: (x: S) => V,
-    x: T | S
-  ): T | V;
+  declare function unless<S, V>(
+    pred: UnaryPredicateFn<S>,
+  ): ((fn: (x: S) => V) => (x: S) => S | V) &
+    ((fn: (x: S) => V, x: S) => S | V);
+  declare function unless<S, V>(pred: UnaryPredicateFn<S>, fn: (x: S) => V): (x: S) => S | V;
+  declare function unless<S, V>(pred: UnaryPredicateFn<S>, fn: (x: S) => V, x: S): S | V;
 
   declare function until<T>(
     pred: UnaryPredicateFn<T>,
@@ -2114,14 +2041,12 @@ declare module ramda {
     x: T
   ): T;
 
-  declare function when<T, V, S>(
-    pred: UnaryPredicateFn<T>,
-  ): ((fn: (x: S) => V) => (x: T | S) => T | V) &
-    ((fn: (x: S) => V, x: T | S) => T | V);
-  declare function when<T, V, S>(
-    pred: UnaryPredicateFn<T>,
-    fn: (x: S) => V,
-  ): (x: T | S) => V | T;
+  declare function when<S, V>(
+    pred: UnaryPredicateFn<S>,
+  ): ((fn: (x: S) => V) => (x: S) => S | V) &
+    ((fn: (x: S) => V, x: S) => S | V);
+  declare function when<S, V>(pred: UnaryPredicateFn<S>, fn: (x: S) => V): (x: S) => S | V;
+  declare function when<S, V>(pred: UnaryPredicateFn<S>, fn: (x: S) => V, x: S): S | V;
   declare function when<T, V, S>(
     pred: UnaryPredicateFn<T>,
     fn: (x: S) => V,

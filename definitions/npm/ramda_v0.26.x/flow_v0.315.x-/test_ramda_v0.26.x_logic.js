@@ -21,12 +21,11 @@ const os: Array<{ [k: string]: any, ... }> = [{ a: 1, c: 'd' }, { b: 2 }];
 const str: string = 'hello world';
 
 //Logic
-// TODO: Fix flow issues
-// const isQueen = _.propEq("rank", "Q");
-// const isSpade = _.propEq("suit", "♠︎");
-// const isQueenOfSpades = _.allPass([isQueen, isSpade]);
+const isQueen: (card: { rank: string, suit: string, ... }) => boolean = _.propEq('rank', 'Q');
+const isSpade: (card: { rank: string, suit: string, ... }) => boolean = _.propEq('suit', '♠︎');
+const isQueenOfSpades = _.allPass([isQueen, isSpade]);
 
-//$FlowExpectedError[cannot-resolve-name]
+//$FlowExpectedError[incompatible-type]
 const allp: boolean = isQueenOfSpades(1);
 const allp1: boolean = isQueenOfSpades({ rank: 'Q', suit: '♣︎' });
 
@@ -39,10 +38,8 @@ const nonBooleanAnd_: (nonBooleanAnd: number) => any = _.and(69);
 const gte = _.anyPass([_.gt, _.equals]);
 const ge: boolean = gte(3, 2);
 
-//$FlowExpectedError[missing-local-annot]
-const gt10 = x => x > 10;
-//$FlowExpectedError[missing-local-annot]
-const even = x => x % 2 === 0;
+const gt10 = (x: any) => x > 10;
+const even = (x: any) => x % 2 === 0;
 const f = _.both(gt10, even);
 
 const b: boolean = f('');
@@ -188,14 +185,14 @@ describe('complement', () => {
 
 describe('ifElse', () => {
   it('uses a union of both branches as the return type', () => {
-    const incCount = ifElse(x => x % 2 == 0, x => x + 1, x => x.toString());
+    const incCount = ifElse((x: number) => x % 2 == 0, (x: number) => x + 1, (x: number) => x.toString());
     const ie: number | string = incCount(1);
   })
 
   it('checks the condition input matches the branch inputs', () => {
-    const incCount = ifElse(x => x % 2 == 0, x => x + 1, x => x.toString());
+    const incCount = ifElse((x: number) => x % 2 == 0, (x: number) => x + 1, (x: number) => x.toString());
     // Because the object literal ({}) isn't a number it
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-type]
     const ie: number | string = incCount({});
   })
 
@@ -255,6 +252,7 @@ const nonBooleanOr_: (arg: { key: string, ... }) => string | { key: string, ... 
 // which might be awkward for some
 // but can actually catch some bugs statically
 
+//$FlowExpectedError[invalid-compare]
 const psatE: boolean = _.pathSatisfies(y => y > 0, ['x', 'y', 0], {
   x: { y: [2] },
 });
@@ -289,8 +287,12 @@ describe('propSatisfies', () => {
     it('should error when condition param does not match property type', () => {
       //$FlowExpectedError[invalid-compare]
       const propSat: boolean = _.propSatisfies(x => x > 0, 'str', { x: 1, y: 2, str: 'different type' });
-      //$FlowExpectedError[underconstrained-implicit-instantiation]
-      const propSatCurry: boolean = _.propSatisfies((x: number) => x > 0, 'str')({ x: 1, y: 2, str: 'different type' });
+      const propSatCurry: boolean = _.propSatisfies((x: number) => x > 0, 'str')({
+        x: 1,
+        y: 2,
+        //$FlowExpectedError[incompatible-type]
+        str: 'different type',
+      });
     });
   });
   describe('with object as maps', () => {
@@ -306,15 +308,15 @@ describe('propSatisfies', () => {
   });
 });
 
-const coerceArray = _.unless(_.is(Array), _.of);
-const coer: Array<number | Array<number>> | number = coerceArray([1, 2, 3]);
-const coer1: Array<number | Array<number>> | number = coerceArray(1);
+const coerceArray = _.unless(_.is(Array), (x: Array<number> | number) => _.of(x));
+const coer: ReadonlyArray<number | Array<number>> | number = coerceArray([1, 2, 3]);
+const coer1: ReadonlyArray<number | Array<number>> | number = coerceArray(1);
 
-const coerceString = _.unless(_.is(String), _.toString);
+const coerceString = _.unless(_.is(String), (x: Array<number> | string) => _.toString(x));
 const coer2: string | Array<number> = coerceString([1, 2, 3]);
 const coer3: string | Array<number> = coerceString('s');
 
-const unlPrt = _.unless(_.is(Number), _.T);
+const unlPrt = _.unless(_.is(Number), (x: Array<number> | number) => _.T(x));
 const unl: number | boolean | Array<number> = unlPrt([1, 2, 3]);
 const unl2: number | boolean | Array<number> = unlPrt(1);
 
