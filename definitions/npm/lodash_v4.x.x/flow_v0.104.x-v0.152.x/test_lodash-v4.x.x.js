@@ -739,6 +739,24 @@ describe('Function', () => {
     // $FlowExpectedError[incompatible-call] memoize retains type information
     memoized = memoize(() => {});
   });
+
+  it('memoize cache', () => {
+    const memoized = memoize((a: number) => "foo");
+    memoized.cache.set(1, "bar");
+    memoized.cache.clear();
+    const cacheHas: boolean = memoized.cache.has(1);
+    const cacheDeleted: boolean = memoized.cache.delete(1);
+    const cacheValue: string | void = memoized.cache.get(1);
+    const cachePlain: (a: number) => string = memoized;
+    memoized.cache = new Map<number, string>();
+    [1, 2].map(memoize((n: number) => n * 2));
+    // $FlowExpectedError[prop-missing] the cache only has the methods lodash needs
+    memoize((a: number) => "foo").cache.missing;
+    // $FlowExpectedError[incompatible-call] cached values have the return type of the function
+    const cacheWrongValue: number | void = memoize((a: number) => "foo").cache.get(1);
+    // $FlowExpectedError[incompatible-call] the result keeps its return type
+    const cacheWrongPlain: (a: number) => number = memoize((a: number) => "foo");
+  });
 });
 
 describe('Lang', () => {

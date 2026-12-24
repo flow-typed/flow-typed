@@ -39,6 +39,7 @@ import noop from "lodash/fp/noop";
 import pipe from "lodash/fp/pipe";
 import compose from "lodash/fp/compose";
 import includes from "lodash/fp/includes";
+import memoize from "lodash/fp/memoize";
 import pick from "lodash/fp/pick";
 
 /**
@@ -497,3 +498,20 @@ pick(['a', 'b'])
 
 // $FlowExpectedError[incompatible-call]
 pick(1)({ a: 1});
+
+/**
+ * memoize
+ */
+const memoized = memoize((a: number) => "foo");
+memoized.cache.set(1, "bar");
+memoized.cache.clear();
+const cacheHas: boolean = memoized.cache.has(1);
+const cacheDeleted: boolean = memoized.cache.delete(1);
+const cacheValue: string | void = memoized.cache.get(1);
+const cachePlain: (a: number) => string = memoized;
+memoized.cache = new Map<number, string>();
+[1, 2].map(memoize((n: number) => n * 2));
+// $FlowExpectedError[prop-missing] the cache only has the methods lodash needs
+memoize((a: number) => "foo").cache.missing;
+// $FlowExpectedError[incompatible-type] the result keeps its return type
+const cacheWrongPlain: (a: number) => number = memoize((a: number) => "foo");

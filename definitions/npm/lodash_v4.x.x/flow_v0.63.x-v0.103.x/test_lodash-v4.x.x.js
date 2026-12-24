@@ -476,6 +476,21 @@ noop("a", 2, [], null);
 var memoized: (a: number) => string = memoize((a: number) => "foo");
 // $FlowExpectedError memoize retains type information
 memoized = memoize(() => {});
+const memoizedWithCache = memoize((a: number) => "foo");
+memoizedWithCache.cache.set(1, "bar");
+memoizedWithCache.cache.clear();
+const cacheHas: boolean = memoizedWithCache.cache.has(1);
+const cacheDeleted: boolean = memoizedWithCache.cache.delete(1);
+const cacheValue: string | void = memoizedWithCache.cache.get(1);
+const cachePlain: (a: number) => string = memoizedWithCache;
+memoizedWithCache.cache = new Map();
+[1, 2].map(memoize((n: number) => n * 2));
+// $FlowExpectedError the cache only has the methods lodash needs
+memoize((a: number) => "foo").cache.missing;
+// $FlowExpectedError cached values have the return type of the function
+const cacheWrongValue: number | void = memoize((a: number) => "foo").cache.get(1);
+// $FlowExpectedError the result keeps its return type
+const cacheWrongPlain: (a: number) => number = memoize((a: number) => "foo");
 
 /**
  * _.debounce
