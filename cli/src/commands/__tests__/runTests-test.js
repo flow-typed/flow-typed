@@ -282,6 +282,15 @@ describe('run-tests (command)', () => {
       expect(flowConfigSplit[13]).toMatch(/.*\/cli\/node_modules$/);
     });
 
+    it('only writes the heap size for flow versions that accept it', async () => {
+      const heapSize = 'sharedmemory.heap_size=3221225472';
+
+      expect(await createFlowConfig('0.85.0')).not.toContain(heapSize);
+      expect(await createFlowConfig('0.86.0')).toContain(heapSize);
+      expect(await createFlowConfig('0.325.0')).toContain(heapSize);
+      expect(await createFlowConfig('0.326.0')).not.toContain(heapSize);
+    });
+
     it('writes the dependency definitions correctly', async () => {
       const flowConfigSplit = await createFlowConfig('0.183.0', [
         'dep-1',
