@@ -450,8 +450,11 @@ export async function writeFlowConfig(
       ? 'exact_by_default=true'
       : '',
     // Fixes out of shared memory error for Mac Rosetta 2, see https://github.com/facebook/flow/issues/8538
-    // The option was removed in 0.326.0 and is rejected from then on.
-    semver.lt(version, '0.326.0') ? 'sharedmemory.heap_size=3221225472' : '',
+    // The option was added in 0.86.0 and removed in 0.326.0. Versions outside of
+    // that range reject it.
+    semver.gte(version, '0.86.0') && semver.lt(version, '0.326.0')
+      ? 'sharedmemory.heap_size=3221225472'
+      : '',
     semver.lt(version, '0.125.0')
       ? 'suppress_comment=\\\\(.\\\\|\\n\\\\)*\\\\$FlowExpectedError'
       : '',
@@ -647,6 +650,7 @@ async function removeTrashFromBinDir() {
 // sure that the flowconfig file is rewritten when reaching these versions.
 // MAKE SURE TO PREPEND THE VERSION WITH "v".
 const CONFIGURATION_CHANGE_VERSIONS = [
+  'v0.86.0', // sharedmemory.heap_size added
   'v0.104.0', // Adding lint
   'v0.125.0', // Remove suppress_comments
   'v0.200.0', // exact_by_default become required
