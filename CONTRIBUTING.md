@@ -159,7 +159,7 @@ reasonable degree. At minimum your tests should:
 is an example of a nice and thorough test file. You don't necessarily have to be
 this thorough, but the more thorough you are the better!
 
-Sometimes you may want to break down your test suite instead of having one gigantic file. In that case you can actually write as many test files as you like as long as their names start with `test_`. [Redux](https://github.com/flow-typed/flow-typed/tree/main/definitions/npm/redux_v4.x.x/flow_v0.134.x-) followed this pattern.
+Sometimes you may want to break down your test suite instead of having one gigantic file. In that case you can actually write as many test files as you like as long as their names start with `test_`. [Redux](https://github.com/flow-typed/flow-typed/tree/main/definitions/npm/redux_v4.x.x/flow_v0.201.x-) followed this pattern.
 
 Alternatively you can add test files in the **package version directory** which will be run by
 the test-runner for *all* versions of flow the package version supports. Though general best practice as outlined above is using the **flow version directory**.
