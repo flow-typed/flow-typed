@@ -15,7 +15,12 @@ import {determineFlowSpecificVersion} from '../lib/flowVersion';
 import {signCodeStream} from '../lib/codeSign';
 import {CACHE_REPO_EXPIRY, getCacheRepoDir} from '../lib/cacheRepoUtils';
 import {getFtConfig} from '../lib/ftConfig';
-import {findEnvDef, getEnvDefVersionHash, getEnvDefs} from '../lib/envDefs';
+import {
+  findEnvDef,
+  getEnvDefVersionHash,
+  getEnvDefs,
+  withEnvDeps,
+} from '../lib/envDefs';
 
 const pullSignature = (v: string) => v.split('\n').slice(0, 2);
 
@@ -189,7 +194,7 @@ export async function run(args: Args): Promise<number> {
   if (Array.isArray(env)) {
     const envDefs = await getEnvDefs();
     await Promise.all(
-      env.map(async en => {
+      withEnvDeps(env, flowVersion, useCacheUntil, envDefs).map(async en => {
         if (typeof en !== 'string') return;
 
         const def = await findEnvDef(en, flowVersion, useCacheUntil, envDefs);

@@ -9,7 +9,12 @@ import {
   CACHE_REPO_EXPIRY,
 } from '../lib/cacheRepoUtils';
 import {signCodeStream, verifySignedCode} from '../lib/codeSign';
-import {getEnvDefs, findEnvDef, getEnvDefVersionHash} from '../lib/envDefs';
+import {
+  getEnvDefs,
+  findEnvDef,
+  getEnvDefVersionHash,
+  withEnvDeps,
+} from '../lib/envDefs';
 import {copyFile, mkdirp} from '../lib/fileUtils';
 import {findFlowRoot} from '../lib/flowProjectUtils';
 import {
@@ -263,7 +268,7 @@ async function installEnvLibDefs(
     // for the given flow version,
     // if none is found throw a warning and continue. We shouldn't block the user.
     await Promise.all(
-      env.map(async en => {
+      withEnvDeps(env, flowVersion, useCacheUntil, envDefs).map(async en => {
         if (typeof en === 'string') {
           const def = await findEnvDef(en, flowVersion, useCacheUntil, envDefs);
 

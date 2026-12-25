@@ -16,6 +16,8 @@ If you're on version `>=3.8.0` you can make use of the `env` property in [flow-t
 
 A full list of environments can be found in the [definitions](https://github.com/flow-typed/flow-typed/tree/master/definitions/environments) project directory.
 
+Some environments use types from others, for example `node` needs `URL` from `dom`. With a Flow version below 0.333.0, `flow-typed install` adds those for you. From 0.333.0 Flow includes the DOM types itself, so only the environments you list are installed.
+
 ## Examples
 
 To make it more concrete, lets take a look at some examples of when you might want to use an environment definition.

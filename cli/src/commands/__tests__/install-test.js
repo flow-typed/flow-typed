@@ -1618,6 +1618,51 @@ declare type jsx$HTMLElementProps = {||}`;
           ).toEqual(true);
         });
       });
+
+      // In the fixtures `node` needs `streams`, which needs `dom` and `node`.
+      const installNodeEnv = async (
+        FLOWPROJ_DIR: string,
+        flowVersion: string,
+      ) => {
+        await Promise.all([
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': flowVersion,
+            },
+          }),
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          fs.writeJson(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'), {
+            env: ['node'],
+          }),
+        ]);
+
+        await run({...defaultRunProps, rootDir: FLOWPROJ_DIR});
+
+        return (
+          await fs.readdir(
+            path.join(FLOWPROJ_DIR, 'flow-typed', 'environments'),
+          )
+        ).sort();
+      };
+
+      it('installs the envs that an env definition depends on', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          expect(await installNodeEnv(FLOWPROJ_DIR, '^0.293.0')).toEqual([
+            'dom.js',
+            'node.js',
+            'streams.js',
+          ]);
+        });
+      });
+
+      it('does not install dependent envs once flow ships the DOM types itself', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          expect(await installNodeEnv(FLOWPROJ_DIR, '^0.333.0')).toEqual([
+            'node.js',
+          ]);
+        });
+      });
     });
 
     describe('definitions with dependencies', () => {

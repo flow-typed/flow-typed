@@ -20,7 +20,15 @@ type EnvLibDef = {
   flowVersion: FlowVersion,
   path: string,
   testFilePaths: Array<string>,
+  // Names of the other env definitions this one needs, see `envDeps` in the
+  // `config.json` next to it.
+  envDeps: Array<string>,
 };
+
+// From 0.333.0 Flow ships its own DOM types again. The globals that env
+// definitions take from each other come with it, and installing the browser
+// envs on top redeclares them.
+const FLOW_VERSIONS_NEEDING_ENV_DEPS = '<0.333.0';
 
 export const getEnvDefs = async (): Promise<Array<EnvLibDef>> => {
   const definitionsDir = path.join(getCacheRepoDir(), 'definitions');
@@ -95,6 +103,7 @@ async function extractEnvDefs(
     parsedFlowDirs.map(async ([flowDirPath, flowVersion]) => {
       const testFilePaths = [...commonTestFiles];
       let libDefFilePath: null | string = null;
+      let envDeps: Array<string> = [];
       (await fs.readdir(flowDirPath)).forEach(flowDirItem => {
         const flowDirItemPath = path.join(flowDirPath, flowDirItem);
         const flowDirItemStat = fs.statSync(flowDirItemPath);
@@ -105,6 +114,10 @@ async function extractEnvDefs(
 
           // Is this the config file?
           if (flowDirItem === 'config.json') {
+            const config = JSON.parse(
+              fs.readFileSync(flowDirItemPath, 'utf-8'),
+            );
+            envDeps = Object.keys(config.envDeps ?? {});
             return;
           }
 
@@ -146,6 +159,7 @@ async function extractEnvDefs(
         flowVersion,
         path: libDefFilePath,
         testFilePaths,
+        envDeps,
       });
     }),
   );
@@ -179,6 +193,34 @@ export const findEnvDef = (
         return true;
     }
   })[0];
+};
+
+/**
+ * Add the env definitions that the given ones depend on, directly or through
+ * another env.
+ */
+export const withEnvDeps = (
+  envs: Array<string>,
+  flowVersion: FlowVersion,
+  useCacheUntil: number,
+  envDefs: Array<EnvLibDef>,
+): Array<string> => {
+  if (
+    !semver.satisfies(
+      flowVersionToSemver(flowVersion),
+      FLOW_VERSIONS_NEEDING_ENV_DEPS,
+    )
+  ) {
+    return envs;
+  }
+
+  // A Set also visits the values that are added while looping over it.
+  const allEnvs = new Set(envs);
+  for (const env of allEnvs) {
+    const def = findEnvDef(env, flowVersion, useCacheUntil, envDefs);
+    def?.envDeps.forEach(dep => allEnvs.add(dep));
+  }
+  return [...allEnvs];
 };
 
 export async function getEnvDefVersionHash(

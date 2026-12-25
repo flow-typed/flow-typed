@@ -371,5 +371,34 @@ declare module 'foo' {}`;
         );
       });
     });
+
+    it('reports envs that a listed env definition depends on', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await Promise.all([
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.293.0',
+            },
+          }),
+          fs.writeJson(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'), {
+            env: ['node'],
+          }),
+        ]);
+
+        await run({});
+
+        const notInstalled =
+          'This env def has not yet been installed try running `flow-typed install`';
+        expect(console.log).toHaveBeenCalledWith(
+          table([
+            ['Name', 'Details'],
+            ['node', notInstalled],
+            ['dom', notInstalled],
+          ]),
+        );
+      });
+    });
   });
 });
