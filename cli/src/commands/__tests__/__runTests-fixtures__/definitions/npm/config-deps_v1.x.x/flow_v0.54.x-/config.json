@@ -1,0 +1,5 @@
+{
+  "deps": {
+    "config-deps-base": ["v1.x.x"]
+  }
+}

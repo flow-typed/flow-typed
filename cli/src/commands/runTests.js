@@ -162,11 +162,9 @@ async function getTestGroups(
   return libDefs.map(libDef => {
     const groupID = `${libDef.pkgName}_${libDef.pkgVersionStr}/${libDef.flowVersionStr}`;
 
-    const deps = libDef.configPath
-      ? JSON.parse(fs.readFileSync(libDef.configPath, 'utf-8')).deps
-      : {};
-    const envDeps = libDef.configPath
-      ? JSON.parse(fs.readFileSync(libDef.configPath, 'utf-8')).envDeps
+    // Both keys are optional in `config.json`
+    const {deps = {}, envDeps = {}} = libDef.configPath
+      ? JSON.parse(fs.readFileSync(libDef.configPath, 'utf-8'))
       : {};
 
     return {
