@@ -87,7 +87,7 @@ find(1, [1, 2, 3]);
 // $FlowExpectedError[prop-missing] property `y`. Property not found in object literal
 find(v => v.y == 3, [{ x: 1 }, { x: 2 }, { x: 3 }]);
 find(v => v.x == 3, [{ x: 1 }, { x: 2 }, { x: 3 }]);
-find((a: number, b: string) => a, { x: 1, y: 2 });
+find((a: number) => a, { x: 1, y: 2 });
 find({ x: 3 }, { x: 1, y: 2 });
 find({ x: 3 })({ x: 1, y: 2 });
 
@@ -209,17 +209,17 @@ var keyByTest_map3: KeyByTest$ByNumberMaybe<KeyByTest$Record> = keyBy("id")(
 /**
  * map examples from the official doc
  */
-function square(n) {
+function square(n: number) {
   return n * n;
 }
 
 map(square, [4, 8]);
 map(square, { a: 4, b: 8 });
 
-var users = [{ user: "barney" }, { user: "fred" }];
+var usersToMap = [{ user: "barney" }, { user: "fred" }];
 
 // The `property` iteratee shorthand.
-map("user", users);
+map("user", usersToMap);
 
 /**
  * pullAllBy

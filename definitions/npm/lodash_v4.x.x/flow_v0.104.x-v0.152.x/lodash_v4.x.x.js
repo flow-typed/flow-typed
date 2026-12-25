@@ -559,7 +559,7 @@ declare module "lodash" {
 
     // Collection
     countBy<T>(array: $ReadOnlyArray<T>, iteratee?: ?ValueOnlyIteratee<T>): { [string]: number, ... };
-    countBy<T>(array: void | null, iteratee?: ?ValueOnlyIteratee<T>): {...};
+    countBy<T>(array: void | null, iteratee?: ?ValueOnlyIteratee<T>): { [string]: number, ... };
     countBy(string: string, iteratee?: ?ValueOnlyIteratee<string>): { [string]: number, ... };
     countBy<T>(object: ReadOnlyIndexerObject<T>, iteratee?: ?ValueOnlyIteratee<T>): { [string]: number, ... };
     // alias of _.forEach
@@ -570,7 +570,7 @@ declare module "lodash" {
     every(str: string, iteratee?: ?Iteratee<string>): boolean;
     every<A, T: ReadOnlyIndexerObject<A>>(object: T, iteratee?: OIterateeWithResult<A, string, T, any>): boolean;
     filter<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>): Array<T>;
-    filter<A, T: ReadOnlyIndexerObject<A>>(
+    filter<A, T: ?ReadOnlyIndexerObject<A>>(
       object: T,
       predicate?: OPredicate<A, T>
     ): Array<A>;
@@ -584,7 +584,7 @@ declare module "lodash" {
       predicate?: ?Predicate<T>,
       fromIndex?: ?number
     ): void;
-    find<R, A, T: ReadOnlyIndexerObject<A>>(
+    find<R, A, T: ?ReadOnlyIndexerObject<A>>(
       object: T,
       predicate?: ?OPredicate<A, T>,
       fromIndex?: ?number
@@ -599,7 +599,7 @@ declare module "lodash" {
       predicate?: ?Predicate<T>,
       fromIndex?: ?number
     ): void;
-    findLast<R, A, T: ReadOnlyIndexerObject<A>>(
+    findLast<R, A, T: ?ReadOnlyIndexerObject<A>>(
       object: T,
       predicate?: ?OPredicate<A, T>,
       fromIndex?: ?number
@@ -754,7 +754,7 @@ declare module "lodash" {
       accumulator?: ?U
     ): U;
     reject<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>): Array<T>;
-    reject<A, T: ReadOnlyIndexerObject<A>>(
+    reject<A, T: ?ReadOnlyIndexerObject<A>>(
       object?: ?T,
       predicate?: ?OPredicate<A, T>
     ): Array<A>;

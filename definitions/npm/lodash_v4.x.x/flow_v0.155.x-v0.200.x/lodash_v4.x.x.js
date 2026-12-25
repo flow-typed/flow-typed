@@ -598,7 +598,7 @@ declare module "lodash" {
       & (<A, T: ReadOnlyIndexerObject<A>>(object: T, iteratee?: OIterateeWithResult<A, string, T, any>) => boolean);
     filter:
       & (<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>) => Array<T>)
-      & (<A, T: ReadOnlyIndexerObject<A>>(
+      & (<A, T: ?ReadOnlyIndexerObject<A>>(
         object: T,
         predicate?: OPredicate<A, T>
       ) => Array<A>);
@@ -613,7 +613,7 @@ declare module "lodash" {
         predicate?: ?Predicate<T>,
         fromIndex?: ?number
       ) => void)
-      & (<R, A, T: ReadOnlyIndexerObject<A>>(
+      & (<R, A, T: ?ReadOnlyIndexerObject<A>>(
         object: T,
         predicate?: ?OPredicate<A, T>,
         fromIndex?: ?number
@@ -629,7 +629,7 @@ declare module "lodash" {
         predicate?: ?Predicate<T>,
         fromIndex?: ?number
       ) => void)
-      & (<R, A, T: ReadOnlyIndexerObject<A>>(
+      & (<R, A, T: ?ReadOnlyIndexerObject<A>>(
         object: T,
         predicate?: ?OPredicate<A, T>,
         fromIndex?: ?number
@@ -797,7 +797,7 @@ declare module "lodash" {
       ) => U);
     reject:
       & (<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>) => Array<T>)
-      & (<A, T: ReadOnlyIndexerObject<A>>(
+      & (<A, T: ?ReadOnlyIndexerObject<A>>(
         object?: ?T,
         predicate?: ?OPredicate<A, T>
       ) => Array<A>);

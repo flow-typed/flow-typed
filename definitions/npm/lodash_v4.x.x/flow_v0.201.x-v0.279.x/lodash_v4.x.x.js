@@ -1,4 +1,101 @@
 declare module "lodash" {
+  // `Object` and `Function` are interfaces on recent versions of Flow, which
+  // object and function types are not compatible with. Older versions treat them
+  // as `any`.
+  declare type AnyObject = any;
+  declare type AnyFunction = any;
+  declare type TimerID = TimeoutID;
+
+  declare type Pipe =
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G, H>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E,
+      ef: (this: any, x: E) => F,
+      fg: (this: any, x: F) => G,
+      gh: (this: any, x: G) => H
+    ) => (...args: Args) => H)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E,
+      ef: (this: any, x: E) => F,
+      fg: (this: any, x: F) => G
+    ) => (...args: Args) => G)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E,
+      ef: (this: any, x: E) => F
+    ) => (...args: Args) => F)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E
+    ) => (...args: Args) => E)
+    & (<Args: $ReadOnlyArray<any>, B, C, D>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D
+    ) => (...args: Args) => D)
+    & (<Args: $ReadOnlyArray<any>, B, C>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C
+    ) => (...args: Args) => C)
+    & (<Args: $ReadOnlyArray<any>, B>(
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => B)
+    & ((...funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+
+  declare type Compose =
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G, H>(
+      gh: (this: any, x: G) => H,
+      fg: (this: any, x: F) => G,
+      ef: (this: any, x: E) => F,
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => H)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G>(
+      fg: (this: any, x: F) => G,
+      ef: (this: any, x: E) => F,
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => G)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F>(
+      ef: (this: any, x: E) => F,
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => F)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E>(
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => E)
+    & (<Args: $ReadOnlyArray<any>, B, C, D>(
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => D)
+    & (<Args: $ReadOnlyArray<any>, B, C>(
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => C)
+    & (<Args: $ReadOnlyArray<any>, B>(
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => B)
+    & ((...funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+
   declare type Path = $ReadOnlyArray<string | number> | string | number;
   declare type __CurriedFunction1<A, R, AA: A> = (...r: [AA]) => R;
   declare type CurriedFunction1<A, R> = __CurriedFunction1<A, R, any>;
@@ -73,17 +170,17 @@ declare module "lodash" {
     ((...r: [AA, BB, CC, DD, EE, FF]) => R);
   declare type CurriedFunction6<A, B, C, D, E, F, R> = __CurriedFunction6<A, B, C, D, E, F, R, any, any, any, any, any, any>;
 
-  declare type Curry = (<A, R>((...r: [A]) => R) => CurriedFunction1<A, R>) &
-    (<A, B, R>((...r: [A, B]) => R) => CurriedFunction2<A, B, R>) &
-    (<A, B, C, R>((...r: [A, B, C]) => R) => CurriedFunction3<A, B, C, R>) &
+  declare type Curry = (<A, R>(x: (this: any, ...r: [A]) => R) => CurriedFunction1<A, R>) &
+    (<A, B, R>(x: (this: any, ...r: [A, B]) => R) => CurriedFunction2<A, B, R>) &
+    (<A, B, C, R>(x: (this: any, ...r: [A, B, C]) => R) => CurriedFunction3<A, B, C, R>) &
     (<A, B, C, D, R>(
-      (...r: [A, B, C, D]) => R
+      x: (this: any, ...r: [A, B, C, D]) => R
     ) => CurriedFunction4<A, B, C, D, R>) &
     (<A, B, C, D, E, R>(
-      (...r: [A, B, C, D, E]) => R
+      x: (this: any, ...r: [A, B, C, D, E]) => R
     ) => CurriedFunction5<A, B, C, D, E, R>) &
     (<A, B, C, D, E, F, R>(
-      (...r: [A, B, C, D, E, F]) => R
+      x: (this: any, ...r: [A, B, C, D, E, F]) => R
     ) => CurriedFunction6<A, B, C, D, E, F, R>);
 
   declare type UnaryFn<A, R> = (a: A) => R;
@@ -91,7 +188,7 @@ declare module "lodash" {
   declare type TemplateSettings = {
     escape?: RegExp,
     evaluate?: RegExp,
-    imports?: Object,
+    imports?: AnyObject,
     interpolate?: RegExp,
     variable?: string,
     ...
@@ -143,13 +240,13 @@ declare module "lodash" {
   declare type propertyIterateeShorthand = string;
 
   declare type OPredicate<A, O> =
-    | ((value: A, key: string, object: O) => any)
+    | ((this: any, value: A, key: string, object: O) => any)
     | matchesIterateeShorthand
     | matchesPropertyIterateeShorthand
     | propertyIterateeShorthand;
 
   declare type IterateeWithResult<V, K, O, R> =
-    | ((value: V, key: K, object: O) => R)
+    | ((this: any, value: V, key: K, object: O) => R)
     | string;
 
   declare type OIterateeWithResult<V, K, O, R> =
@@ -158,38 +255,39 @@ declare module "lodash" {
   declare type OIteratee<O> = OIterateeWithResult<any, any, O, any>;
 
   declare type AFlatMapIteratee<V, O, R> =
-    | ((item: V, index: number, array: O) => $ReadOnlyArray<R> | R)
+    | ((this: any, item: V, index: number, array: O) => $ReadOnlyArray<R> | R)
     | string
   declare type OFlatMapIteratee<V, K, O, R> = IterateeWithResult<V, K, O, $ReadOnlyArray<R> | R>;
 
   declare type Predicate<T> =
-    | ((value: T, index: number, array: Array<T>) => any)
+    | ((this: any, value: T, index: number, array: Array<T>) => any)
     | matchesIterateeShorthand
     | matchesPropertyIterateeShorthand
     | propertyIterateeShorthand;
 
-  declare type _ValueOnlyIteratee<T> = (value: T) => mixed;
+  declare type _ValueOnlyIteratee<T> = (this: any, value: T) => mixed;
   declare type ValueOnlyIteratee<T> = _ValueOnlyIteratee<T> | string;
   declare type _Iteratee<T> = (
+          this: any,
     item: T,
     index: number,
     array: ?Array<T>
   ) => mixed;
-  declare type Iteratee<T> = _Iteratee<T> | Object | string;
-  declare type Comparator<T> = (item: T, item2: T) => boolean;
+  declare type Iteratee<T> = _Iteratee<T> | AnyObject | string;
+  declare type Comparator<T> = (this: any, item: T, item2: T) => boolean;
 
   declare type ReadOnlyMapIterator<T, U> =
-    | ((item: T, index: number, array: $ReadOnlyArray<T>) => U)
+    | ((this: any, item: T, index: number, array: $ReadOnlyArray<T>) => U)
     | propertyIterateeShorthand;
 
   declare type OMapIterator<T, O, U> =
-    | ((item: T, key: string, object: O) => U)
+    | ((this: any, item: T, key: string, object: O) => U)
     | propertyIterateeShorthand;
 
   declare type Lodash = {|
     // Array
     chunk<T>(array?: ?$ReadOnlyArray<T>, size?: ?number): Array<Array<T>>;
-    compact<T, N = ?T | boolean>(array?: ?$ReadOnlyArray<N>): Array<T>;
+    compact<T>(array?: ?$ReadOnlyArray<T | null | void | false>): Array<T>;
     concat<T>(
       base?: ?$ReadOnlyArray<T>,
       ...elements: $ReadOnlyArray<any>
@@ -206,7 +304,7 @@ declare module "lodash" {
     differenceWith<T, U>(
       array?: ?$ReadOnlyArray<T>,
       values?: ?$ReadOnlyArray<U>,
-      comparator?: ?(item: T, item2: U) => boolean
+      comparator?: ?((this: any, item: T, item2: U) => boolean)
     ): Array<T>;
     drop<T>(array?: ?$ReadOnlyArray<T>, n?: ?number): Array<T>;
     dropRight<T>(array?: ?$ReadOnlyArray<T>, n?: ?number): Array<T>;
@@ -243,7 +341,7 @@ declare module "lodash" {
     // alias of _.head
     first<T>(array: ?$ReadOnlyArray<T>): T;
     flatten<T, X>(array?: ?$ReadOnlyArray<$ReadOnlyArray<T> | X>): Array<T | X>;
-    flattenDeep<T>(array?: ?$ReadOnlyArray<any>): Array<T>;
+    flattenDeep<T = any>(array?: ?$ReadOnlyArray<any>): Array<T>;
     flattenDepth(array?: ?$ReadOnlyArray<any>, depth?: ?number): Array<any>;
     fromPairs<A, B>(pairs?: ?$ReadOnlyArray<[A, B]>): {| [key: A]: B |};
     head<T>(array: ?$ReadOnlyArray<T>): T;
@@ -331,9 +429,9 @@ declare module "lodash" {
       & (<T: void | null>(
         array: T,
         values?: ?$ReadOnlyArray<any>,
-        comparator?: ?Function
+        comparator?: ?AnyFunction
       ) => T)
-      & (<T>(array: Array<T>, values?: ?($ReadOnlyArray<T>), comparator?: ?Function) => Array<T>);
+      & (<T>(array: Array<T>, values?: ?$ReadOnlyArray<T>, comparator?: ?AnyFunction) => Array<T>);
     pullAt:
       & (<T>(array?: ?Array<T>, ...indexed?: $ReadOnlyArray<?number>) => Array<T>)
       & (<T>(array?: ?Array<T>, indexed?: ?$ReadOnlyArray<number>) => Array<T>);
@@ -486,7 +584,7 @@ declare module "lodash" {
         comparator?: Comparator<T>
       ) => Array<T>);
     zip:
-      & (<A, B>(a1?: ?($ReadOnlyArray<A>), a2?: ?($ReadOnlyArray<B>)) => Array<[A, B]>)
+      & (<A, B>(a1?: ?$ReadOnlyArray<A>, a2?: ?$ReadOnlyArray<B>) => Array<[A, B]>)
       & (<A, B, C>(a1: $ReadOnlyArray<A>, a2: $ReadOnlyArray<B>, a3: $ReadOnlyArray<C>) => Array<[A, B, C]>)
       & (<A, B, C, D>(a1: $ReadOnlyArray<A>, a2: $ReadOnlyArray<B>, a3: $ReadOnlyArray<C>, a4: $ReadOnlyArray<D>) => Array<[A, B, C, D]>)
       & (<A, B, C, D, E>(
@@ -501,17 +599,17 @@ declare module "lodash" {
       & (<K, V>(props: $ReadOnlyArray<K>, values?: ?$ReadOnlyArray<V>) => { [key: K]: V, ... })
       & (<K, V>(props: void | null, values?: ?$ReadOnlyArray<V>) => {...});
     zipObjectDeep:
-      & ((props: $ReadOnlyArray<any>, values?: ?any) => Object)
+      & ((props: $ReadOnlyArray<any>, values?: ?any) => AnyObject)
       & ((props: void | null, values?: ?any) => {...});
 
     zipWith:
       & (<A>(a1?: ?$ReadOnlyArray<A>) => Array<[A]>)
-      & (<T, A>(a1: $ReadOnlyArray<A>, iteratee: (A) => T) => Array<T>)
+      & (<T, A>(a1: $ReadOnlyArray<A>, iteratee: (this: any, a: A) => T) => Array<T>)
       & (<A, B>(a1: $ReadOnlyArray<A>, a2: $ReadOnlyArray<B>) => Array<[A, B]>)
       & (<T, A, B>(
       a1: $ReadOnlyArray<A>,
       a2: $ReadOnlyArray<B>,
-      iteratee: (A, B) => T
+      iteratee: (this: any, a: A, b: B) => T
     ) => Array<T>)
     & (<A, B, C>(
       a1: $ReadOnlyArray<A>,
@@ -522,7 +620,7 @@ declare module "lodash" {
       a1: $ReadOnlyArray<A>,
       a2: $ReadOnlyArray<B>,
       a3: $ReadOnlyArray<C>,
-      iteratee: (A, B, C) => T
+      iteratee: (this: any, a: A, b: B, c: C) => T
     ) => Array<T>)
     & (<A, B, C, D>(
       a1: $ReadOnlyArray<A>,
@@ -535,99 +633,113 @@ declare module "lodash" {
       a2: $ReadOnlyArray<B>,
       a3: $ReadOnlyArray<C>,
       a4: $ReadOnlyArray<D>,
-      iteratee: (A, B, C, D) => T
+      iteratee: (this: any, a: A, b: B, c: C, d: D) => T
     ) => Array<T>);
 
     // Collection
     countBy:
-      & (<T>(array: $ReadOnlyArray<T>, iteratee?: ?ValueOnlyIteratee<T>) => { [key: string]: number, ... })
-      & (<T>(array: void | null, iteratee?: ?ValueOnlyIteratee<T>) => { [key: string]: number, ... })
-      & ((string: string, iteratee?: ?ValueOnlyIteratee<string>) => { [key: string]: number, ... })
-      & (<T>(object: ReadOnlyIndexerObject<T>, iteratee?: ?ValueOnlyIteratee<T>) => { [key: string]: number, ... });
+      & (<T>(collection: ?$ReadOnlyArray<T>, iteratee?: ?ValueOnlyIteratee<T>) => { [key: string]: number, ... })
+      & ((collection: string, iteratee?: ?ValueOnlyIteratee<string>) => { [key: string]: number, ... })
+      & (<T>(collection: ?ReadOnlyIndexerObject<T>, iteratee?: ?ValueOnlyIteratee<T>) => { [key: string]: number, ... })
+      & (<T>(collection: ?(Collection<T> | string), iteratee?: ?ValueOnlyIteratee<T | string>) => { [key: string]: number, ... });
     // alias of _.forEach
-    each<A, K, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
+    each<A, K = any, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null = any>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
     // alias of _.forEachRight
-    eachRight<A, K, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
+    eachRight<A, K = any, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null = any>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
     every:
       & (<T>(array?: ?$ReadOnlyArray<T>, iteratee?: ?Iteratee<T>) => boolean)
       & ((str: string, iteratee?: ?Iteratee<string>) => boolean)
-      & (<A, T: ReadOnlyIndexerObject<A>>(object: T, iteratee?: OIterateeWithResult<A, string, T, any>) => boolean);
+      & (<A, T: ?ReadOnlyIndexerObject<A>>(object: T, iteratee?: OIterateeWithResult<A, string, T, any>) => boolean)
+      & (<A, K, T: ?(Collection<A> | string)>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, any>) => boolean);
     filter:
       & (<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>) => Array<T>)
-      & (<A, T: ReadOnlyIndexerObject<A>>(
+      & (<A, T: ?ReadOnlyIndexerObject<A>>(
         object: T,
-        predicate?: OPredicate<A, T>
+        predicate?: ?OPredicate<A, T>
       ) => Array<A>);
     find:
-      & (<T>(
-        array: $ReadOnlyArray<T>,
-        predicate?: ?Predicate<T>,
-        fromIndex?: ?number
-      ) => T | void)
       & (<T>(
         array: void | null,
         predicate?: ?Predicate<T>,
         fromIndex?: ?number
       ) => void)
-      & (<R, A, T: ReadOnlyIndexerObject<A>>(
+      & (<T>(
+        array: ?$ReadOnlyArray<T>,
+        predicate?: ?Predicate<T>,
+        fromIndex?: ?number
+      ) => T | void)
+      & (<R = any, A = any, T: ?ReadOnlyIndexerObject<A> = any>(
         object: T,
         predicate?: ?OPredicate<A, T>,
         fromIndex?: ?number
       ) => R);
     findLast:
       & (<T>(
-        array: $ReadOnlyArray<T>,
-        predicate?: ?Predicate<T>,
-        fromIndex?: ?number
-      ) => T | void)
-      & (<T>(
         array: void | null,
         predicate?: ?Predicate<T>,
         fromIndex?: ?number
       ) => void)
-      & (<R, A, T: ReadOnlyIndexerObject<A>>(
+      & (<T>(
+        array: ?$ReadOnlyArray<T>,
+        predicate?: ?Predicate<T>,
+        fromIndex?: ?number
+      ) => T | void)
+      & (<R = any, A = any, T: ?ReadOnlyIndexerObject<A> = any>(
         object: T,
         predicate?: ?OPredicate<A, T>,
         fromIndex?: ?number
       ) => R);
     flatMap:
-      & (<A, U, T: $ReadOnlyArray<A> = Array<A>>(
+      & (<A, U = any, T: ?$ReadOnlyArray<A> = Array<A>>(
         array: T,
         iteratee?: ?AFlatMapIteratee<A, T, U>
       ) => Array<U>)
-      & (<A, K, U, T: ?ReadOnlyIndexerObject<A, K> | string = IndexerObject<A, K>>(
+      & (<A, K, U = any, T: ?(ReadOnlyIndexerObject<A, K> | string) = IndexerObject<A, K>>(
         object: T,
         iteratee?: ?OFlatMapIteratee<A, K, T, U>
+      ) => Array<U>)
+      & (<A, U = any, T: ?(Collection<A> | string) = Collection<A>>(
+        collection: T,
+        iteratee?: ?OFlatMapIteratee<A, Key, T, U>
       ) => Array<U>);
     flatMapDeep:
-      & (<A, U, T: $ReadOnlyArray<A> = Array<A>>(
+      & (<A, U = any, T: ?$ReadOnlyArray<A> = Array<A>>(
         array: T,
         iteratee?: ?AFlatMapIteratee<A, T, any>
       ) => Array<U>)
-      & (<A, K, U, T: ?ReadOnlyIndexerObject<A, K> | string = IndexerObject<A, K>>(
+      & (<A, K, U = any, T: ?(ReadOnlyIndexerObject<A, K> | string) = IndexerObject<A, K>>(
         object: T,
         iteratee?: ?OFlatMapIteratee<A, K, T, any>
+      ) => Array<U>)
+      & (<A, U = any, T: ?(Collection<A> | string) = Collection<A>>(
+        collection: T,
+        iteratee?: ?OFlatMapIteratee<A, Key, T, any>
       ) => Array<U>);
     flatMapDepth:
-      & (<A, U, T: $ReadOnlyArray<A> = Array<A>>(
+      & (<A, U = any, T: ?$ReadOnlyArray<A> = Array<A>>(
         array: T,
         iteratee?: ?AFlatMapIteratee<A, T, any>,
         depth?: ?number
       ) => Array<U>)
-      & (<A, K, U, T: ?ReadOnlyIndexerObject<A, K> | string = IndexerObject<A, K>>(
+      & (<A, K, U = any, T: ?(ReadOnlyIndexerObject<A, K> | string) = IndexerObject<A, K>>(
         object: T,
         iteratee?: ?OFlatMapIteratee<A, K, T, any>,
         depth?: ?number
+      ) => Array<U>)
+      & (<A, U = any, T: ?(Collection<A> | string) = Collection<A>>(
+        collection: T,
+        iteratee?: ?OFlatMapIteratee<A, Key, T, any>,
+        depth?: ?number
       ) => Array<U>);
-    forEach<A, K, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
-    forEachRight<A, K, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
+    forEach<A, K = any, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null = any>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
+    forEachRight<A, K = any, T: ReadOnlyIndexerObject<A, K> | $ReadOnlyArray<A> | string | void | null = any>(collection: T, iteratee?: ?IterateeWithResult<A, K, T, boolean | void>): T;
     groupBy:
-      & (<V, T>(
+      & (<V = any, T = any>(
         array: $ReadOnlyArray<T>,
         iteratee?: ?ValueOnlyIteratee<T>
       ) => { [key: V]: Array<T>, ... })
       & ((array: void | null, iteratee?: ?ValueOnlyIteratee<any>) => {...})
-      & (<V, A, T: ReadOnlyIndexerObject<A>>(
+      & (<V = any, A = any, T: ReadOnlyIndexerObject<A> = any>(
         object: T,
         iteratee?: ValueOnlyIteratee<A>
       ) => { [key: V]: Array<A>, ... });
@@ -643,36 +755,36 @@ declare module "lodash" {
     invokeMap:
       & (<T>(
         array?: ?$ReadOnlyArray<T>,
-        path?: ?((value: T) => Path) | Path,
+        path?: ?((this: any, value: T) => Path) | Path,
         ...args?: $ReadOnlyArray<any>
       ) => Array<any>)
       & (<A>(
         object: ReadOnlyIndexerObject<A>,
-        path: ((value: any) => Path) | Path,
+        path: ((this: any, value: any) => Path) | Path,
         ...args?: $ReadOnlyArray<any>
       ) => Array<any>);
     keyBy:
-      & (<T, V>(
+      & (<T, V = any>(
         array: $ReadOnlyArray<T>,
         iteratee?: ?ValueOnlyIteratee<T>
       ) => { [key: V]: T, ... })
       & ((array: void | null, iteratee?: ?ValueOnlyIteratee<any>) => {...})
-      & (<V, A, K, T: ReadOnlyIndexerObject<A, K>>(
+      & (<V = any, A = any, K = any, T: ReadOnlyIndexerObject<A, K> = any>(
         object: T,
         iteratee?: ?ValueOnlyIteratee<A>
       ) => { [key: V]: A, ... });
     map:
-      & (<T, U>(
+      & (<T, U = any>(
         array?: ?$ReadOnlyArray<T>,
         iteratee?: ?ReadOnlyMapIterator<T, U>
       ) => Array<U>)
-      & (<V, T: ReadOnlyIndexerObject<V>, U>(
+      & (<V, T: ReadOnlyIndexerObject<V>, U = any>(
         object: ?T,
         iteratee?: OMapIterator<V, T, U>
       ) => Array<U>)
       & ((
         str: ?string,
-        iteratee?: (char: string, index: number, str: string) => any
+        iteratee?: (this: any, char: string, index: number, str: string) => any
       ) => string);
     orderBy:
       & (<T>(
@@ -695,14 +807,15 @@ declare module "lodash" {
         array?: ?$ReadOnlyArray<T>,
         predicate?: ?Predicate<T>
       ) => [Array<T>, Array<T>])
-      & (<V, A, T: ReadOnlyIndexerObject<A>>(
+      & (<A, T: ReadOnlyIndexerObject<A>>(
         object: T,
         predicate?: OPredicate<A, T>
-      ) => [Array<V>, Array<V>]);
+      ) => [Array<A>, Array<A>]);
     reduce:
       & (<T, U>(
         array: $ReadOnlyArray<T>,
         iteratee?: (
+          this: any,
           accumulator: U,
           value: T,
           index: number,
@@ -711,50 +824,53 @@ declare module "lodash" {
         accumulator?: U
       ) => U)
       & (<T, U>(
-        array: void | null,
-        iteratee?: ?(
+        array: ?$ReadOnlyArray<T>,
+        iteratee?: ?((
+          this: any,
           accumulator: U,
           value: T,
           index: any,
           array: ?Array<T>
-        ) => U,
+        ) => U),
         accumulator?: U
       ) => U)
-      & (<A, T: ReadOnlyIndexerObject<A>, U>(
+      & (<A, T: ?ReadOnlyIndexerObject<A>, U>(
         object: T,
-        iteratee?: (accumulator: U, value: any, key: string, object: T) => U,
+        iteratee?: (this: any, accumulator: U, value: any, key: string, object: T) => U,
         accumulator?: U
       ) => U);
     reduceRight:
       & (<T, U>(
-        array: void | null,
-        iteratee?: ?(
+        array: ?$ReadOnlyArray<T>,
+        iteratee?: ?((
+          this: any,
           accumulator: U,
           value: T,
           index: any,
           array: ?Array<T>
-        ) => U,
+        ) => U),
         accumulator?: U
       ) => U)
       & (<T, U>(
         array: $ReadOnlyArray<T>,
-        iteratee?: ?(
+        iteratee?: ?((
+          this: any,
           accumulator: U,
           value: T,
           index: number,
           array: ?Array<T>
-        ) => U,
+        ) => U),
         accumulator?: ?U
       ) => U)
-      & (<A, T: ReadOnlyIndexerObject<A>, U>(
+      & (<A, T: ?ReadOnlyIndexerObject<A>, U>(
         object: T,
-        iteratee?: ?(accumulator: U, value: any, key: string, object: T) => U,
+        iteratee?: ?((this: any, accumulator: U, value: any, key: string, object: T) => U),
         accumulator?: ?U
       ) => U);
     reject:
       & (<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>) => Array<T>)
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        object?: ?T,
+      & (<A, T: ?ReadOnlyIndexerObject<A>>(
+        object?: T,
         predicate?: ?OPredicate<A, T>
       ) => Array<A>);
     sample<T>(collection: ?Collection<T>): T;
@@ -790,48 +906,48 @@ declare module "lodash" {
     now(): number;
 
     // Function
-    after(n: number, fn: Function): Function;
-    ary(func: Function, n?: number): Function;
-    before(n: number, fn: Function): Function;
-    bind<F:(...$ReadOnlyArray<any>) => any>(func: F, thisArg: any, ...partials: $ReadOnlyArray<any>): F;
-    bindKey(obj?: ?Object, key?: ?string, ...partials?: $ReadOnlyArray<?any>): Function;
+    after(n: number, fn: AnyFunction): AnyFunction;
+    ary(func: AnyFunction, n?: number): AnyFunction;
+    before(n: number, fn: AnyFunction): AnyFunction;
+    bind<F:(...args: $ReadOnlyArray<any>) => any>(func: F, thisArg: any, ...partials: $ReadOnlyArray<any>): F;
+    bindKey(obj?: ?AnyObject, key?: ?string, ...partials?: $ReadOnlyArray<?any>): AnyFunction;
     curry:
       & Curry
-      & ((func: Function, arity?: number) => Function);
-    curryRight(func: Function, arity?: number): Function;
-    debounce<F: (...$ReadOnlyArray<any>) => any>(
+      & ((func: AnyFunction, arity?: number) => AnyFunction);
+    curryRight(func: AnyFunction, arity?: number): AnyFunction;
+    debounce<F: (...args: $ReadOnlyArray<any>) => any>(
       func: F,
       wait?: number,
       options?: DebounceOptions
     ): F & Cancelable;
-    defer(func: (...$ReadOnlyArray<any>) => any, ...args?: $ReadOnlyArray<any>): TimeoutID;
-    delay(func: Function, wait: number, ...args?: $ReadOnlyArray<any>): TimeoutID;
-    flip<R>(func: (...$ReadOnlyArray<any>) => R): (...Array<any>) => R;
+    defer(func: (this: any, ...args: $ReadOnlyArray<any>) => any, ...args?: $ReadOnlyArray<any>): TimerID;
+    delay(func: AnyFunction, wait: number, ...args?: $ReadOnlyArray<any>): TimerID;
+    flip<R>(func: (this: any, ...args: $ReadOnlyArray<any>) => R): (...args: Array<any>) => R;
     memoize<A, R>(
-      func: (...A) => R,
-      resolver?: (...A) => any
-    ): { (...A): R, cache: MemoizeCache<R>, ... };
-    negate<A, R>(predicate: (...A) => R): (...A) => boolean;
-    once<F: (...$ReadOnlyArray<any>) => any>(func: F): F;
+      func: (this: any, ...args: A) => R,
+      resolver?: (this: any, ...args: A) => any
+    ): { (...args: A): R, cache: MemoizeCache<R>, ... };
+    negate<A, R>(predicate: (this: any, ...args: A) => R): (...args: A) => boolean;
+    once<F: (...args: $ReadOnlyArray<any>) => any>(func: F): F;
     overArgs:
-      & ((func?: ?Function, ...transforms?: $ReadOnlyArray<Function>) => Function)
-      & ((func?: ?Function, transforms?: ?$ReadOnlyArray<Function>) => Function);
-    partial<R>(func: (...$ReadOnlyArray<any>) => R, ...partials: $ReadOnlyArray<any>): (...Array<any>) => R;
+      & ((func?: ?AnyFunction, ...transforms?: $ReadOnlyArray<AnyFunction>) => AnyFunction)
+      & ((func?: ?AnyFunction, transforms?: ?$ReadOnlyArray<AnyFunction>) => AnyFunction);
+    partial<R>(func: (this: any, ...args: $ReadOnlyArray<any>) => R, ...partials: $ReadOnlyArray<any>): (...args: Array<any>) => R;
     partialRight:
-      & (<R>(func: (...$ReadOnlyArray<any>) => R, ...partials: $ReadOnlyArray<any>) => ((...Array<any>) => R))
-      & (<R>(func: (...$ReadOnlyArray<any>) => R, partials: $ReadOnlyArray<any>) => ((...Array<any>) => R));
+      & (<R>(func: (this: any, ...args: $ReadOnlyArray<any>) => R, ...partials: $ReadOnlyArray<any>) => ((...args: Array<any>) => R))
+      & (<R>(func: (this: any, ...args: $ReadOnlyArray<any>) => R, partials: $ReadOnlyArray<any>) => ((...args: Array<any>) => R));
     rearg:
-      & ((func: Function, ...indexes: $ReadOnlyArray<number>) => Function)
-      & ((func: Function, indexes: $ReadOnlyArray<number>) => Function);
-    rest(func: Function, start?: number): Function;
-    spread(func: Function): Function;
-    throttle<F: (...$ReadOnlyArray<any>) => any>(
+      & ((func: AnyFunction, ...indexes: $ReadOnlyArray<number>) => AnyFunction)
+      & ((func: AnyFunction, indexes: $ReadOnlyArray<number>) => AnyFunction);
+    rest(func: AnyFunction, start?: number): AnyFunction;
+    spread(func: AnyFunction): AnyFunction;
+    throttle<F: (...args: $ReadOnlyArray<any>) => any>(
       func: F,
       wait?: number,
       options?: ThrottleOptions
     ): F & Cancelable;
-    unary<F: (...$ReadOnlyArray<any>) => any>(func: F): F;
-    wrap(value?: any, wrapper?: ?Function): Function;
+    unary<F: (...args: $ReadOnlyArray<any>) => any>(func: F): F;
+    wrap(value?: any, wrapper?: ?AnyFunction): AnyFunction;
 
     // Lang
     castArray:
@@ -842,11 +958,11 @@ declare module "lodash" {
     cloneDeep<T>(value: T): T;
     cloneDeepWith<T, U>(
       value: T,
-      customizer?: ?(value: T, key: number | string, object: T, stack: any) => U
+      customizer?: ?((this: any, value: T, key: number | string, object: T, stack: any) => U)
     ): U;
     cloneWith<T, U>(
       value: T,
-      customizer?: ?(value: T, key: number | string, object: T, stack: any) => U
+      customizer?: ?((this: any, value: T, key: number | string, object: T, stack: any) => U)
     ): U;
     conformsTo<T: ReadOnlyIndexerObject<mixed>>(
       source: T,
@@ -880,7 +996,7 @@ declare module "lodash" {
       & ((value: Date) => true)
       & ((value: any) => false);
     isElement:
-      & ((value: Element) => true)
+      & ((value: interface { +tagName: string }) => true)
       & ((value: any) => false);
     isEmpty:
       & ((value: void | null | "" | {...} | [] | number | boolean) => true)
@@ -889,14 +1005,15 @@ declare module "lodash" {
     isEqualWith<T, U>(
       value?: ?T,
       other?: ?U,
-      customizer?: ?(
+      customizer?: ?((
+          this: any,
         objValue: any,
         otherValue: any,
         key: number | string,
         object: T,
         other: U,
         stack: any
-      ) => boolean | void
+      ) => boolean | void)
     ): boolean;
     isError:
       & ((value: Error) => true)
@@ -914,23 +1031,24 @@ declare module "lodash" {
     isMap:
       & ((value: Map<any, any>) => true)
       & ((value: any) => false);
-    isMatch(object?: ?Object, source?: ?Object): boolean;
-    isMatchWith<T: Object, U: Object>(
+    isMatch(object?: ?AnyObject, source?: ?AnyObject): boolean;
+    isMatchWith<T: AnyObject, U: AnyObject>(
       object?: ?T,
       source?: ?U,
-      customizer?: ?(
+      customizer?: ?((
+          this: any,
         objValue: any,
         srcValue: any,
         key: number | string,
         object: T,
         source: U
-      ) => boolean | void
+      ) => boolean | void)
     ): boolean;
     isNaN:
       & ((value: number) => boolean)
       & ((value: any) => false);
     isNative:
-      & ((value: number | string | void | null | Object) => false)
+      & ((value: number | string | void | null | AnyObject) => false)
       & ((value: any) => boolean);
     isNil:
       & ((value: void | null) => true)
@@ -988,7 +1106,7 @@ declare module "lodash" {
     toNumber:
       & ((value: void | null) => 0)
       & ((value: any) => number);
-    toPlainObject(value: any): Object;
+    toPlainObject(value: any): AnyObject;
     toSafeInteger:
       & ((value: void | null) => 0)
       & ((value: any) => number);
@@ -1021,7 +1139,7 @@ declare module "lodash" {
     random(lower?: number, upper?: number, floating?: boolean): number;
 
     // Object
-    assign(object?: ?Object, ...sources?: $ReadOnlyArray<?Object>): Object;
+    assign(object?: ?AnyObject, ...sources?: $ReadOnlyArray<?AnyObject>): AnyObject;
     assignIn:
       & (() => {...})
       & (<A, B>(a: A, b: B) => A & B)
@@ -1030,322 +1148,339 @@ declare module "lodash" {
       & (<A, B, C, D, E>(a: A, b: B, c: C, d: D, e: E) => A & B & C & D & E);
     assignInWith:
       & (() => {...})
-      & (<T: Object, A: Object>(
+      & (<T: AnyObject, A: AnyObject>(
         object: T,
         s1: A,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object, D: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject, D: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         s4: D,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C | D
         ) => any | void
-      ) => Object);
+      ) => AnyObject);
     assignWith:
       & (() => {...})
-      & (<T: Object, A: Object>(
+      & (<T: AnyObject, A: AnyObject>(
         object: T,
         s1: A,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object, D: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject, D: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         s4: D,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C | D
         ) => any | void
-      ) => Object);
+      ) => AnyObject);
     at:
-      & ((object?: ?Object, ...paths: $ReadOnlyArray<string>) => Array<any>)
-      & ((object?: ?Object, paths: $ReadOnlyArray<string>) => Array<any>);
+      & ((object?: ?AnyObject, ...paths: $ReadOnlyArray<string>) => Array<any>)
+      & ((object?: ?AnyObject, paths: $ReadOnlyArray<string>) => Array<any>);
     create:
       & ((prototype: void | null, properties: void | null) => {...})
-      & (<T>(prototype: T, properties: Object) => T)
+      & (<T>(prototype: T, properties: AnyObject) => T)
       & ((prototype: any, properties: void | null) => {...});
-    defaults(object?: ?Object, ...sources?: $ReadOnlyArray<?Object>): Object;
-    defaultsDeep(object?: ?Object, ...sources?: $ReadOnlyArray<?Object>): Object;
+    defaults(object?: ?AnyObject, ...sources?: $ReadOnlyArray<?AnyObject>): AnyObject;
+    defaultsDeep(object?: ?AnyObject, ...sources?: $ReadOnlyArray<?AnyObject>): AnyObject;
     // alias for _.toPairs
-    entries(object?: ?Object): Array<[string, any]>;
+    entries(object?: ?AnyObject): Array<[string, any]>;
     // alias for _.toPairsIn
-    entriesIn(object?: ?Object): Array<[string, any]>;
+    entriesIn(object?: ?AnyObject): Array<[string, any]>;
     // alias for _.assignIn
     extend:
+      & (() => AnyObject)
       & (<A, B>(a?: ?A, b?: ?B) => A & B)
       & (<A, B, C>(a: A, b: B, c: C) => A & B & C)
       & (<A, B, C, D>(a: A, b: B, c: C, d: D) => A & B & C & D)
       & (<A, B, C, D, E>(a: A, b: B, c: C, d: D, e: E) => A & B & C & D & E);
     // alias for _.assignInWith
     extendWith:
-      & (<T: Object, A: Object>(
+      & (<T: AnyObject, A: AnyObject>(
         object?: ?T,
         s1?: ?A,
-        customizer?: ?(
+        customizer?: ?((
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A
-        ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object>(
+        ) => any | void)
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object, D: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject, D: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         s4: D,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C | D
         ) => any | void
-      ) => Object);
+      ) => AnyObject);
     findKey:
+      & ((
+        object: void | null,
+        predicate?: ?OPredicate<any, any>
+      ) => void)
       & (<A, T: ReadOnlyIndexerObject<A>>(
         object: T,
         predicate?: ?OPredicate<A, T>
-      ) => string | void)
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        object: void | null,
-        predicate?: ?OPredicate<A, T>
-      ) => void);
+      ) => string | void);
     findLastKey:
+      & ((
+        object: void | null,
+        predicate?: ?OPredicate<any, any>
+      ) => void)
       & (<A, T: ReadOnlyIndexerObject<A>>(
         object: T,
         predicate?: ?OPredicate<A, T>
-      ) => string | void)
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        object: void | null,
-        predicate?: ?OPredicate<A, T>
-      ) => void);
+      ) => string | void);
     forIn:
-      & ((object: Object, iteratee?: ?OIteratee<any>) => Object)
+      & ((object: AnyObject, iteratee?: ?OIteratee<any>) => AnyObject)
       & ((object: void | null, iteratee?: ?OIteratee<any>) => null);
     forInRight:
-      & ((object: Object, iteratee?: ?OIteratee<any>) => Object)
+      & ((object: AnyObject, iteratee?: ?OIteratee<any>) => AnyObject)
       & ((object: void | null, iteratee?: ?OIteratee<any>) => null);
     forOwn:
-      & ((object: Object, iteratee?: ?OIteratee<any>) => Object)
+      & ((object: AnyObject, iteratee?: ?OIteratee<any>) => AnyObject)
       & ((object: void | null, iteratee?: ?OIteratee<any>) => null);
     forOwnRight:
-      & ((object: Object, iteratee?: ?OIteratee<any>) => Object)
+      & ((object: AnyObject, iteratee?: ?OIteratee<any>) => AnyObject)
       & ((object: void | null, iteratee?: ?OIteratee<any>) => null);
-    functions(object?: ?Object): Array<string>;
-    functionsIn(object?: ?Object): Array<string>;
+    functions(object?: ?AnyObject): Array<string>;
+    functionsIn(object?: ?AnyObject): Array<string>;
     get(
-      object?: ?Object | ?$ReadOnlyArray<any> | void | null,
+      object?: ?AnyObject | ?$ReadOnlyArray<any> | void | null,
       path?: ?Path,
       defaultValue?: any
     ): any;
     has:
-      & ((object: Object, path: Path) => boolean)
-      & ((object: Object, path: void | null) => false)
+      & ((object: AnyObject, path: Path) => boolean)
+      & ((object: AnyObject, path: void | null) => false)
       & ((object: void | null, path?: ?Path) => false);
     hasIn:
-      & ((object: Object, path: Path) => boolean)
-      & ((object: Object, path: void | null) => false)
+      & ((object: AnyObject, path: Path) => boolean)
+      & ((object: AnyObject, path: void | null) => false)
       & ((object: void | null, path?: ?Path) => false);
     invert:
-      & ((object: Object, multiVal?: ?boolean) => Object)
+      & ((object: AnyObject, multiVal?: ?boolean) => AnyObject)
       & ((object: void | null, multiVal?: ?boolean) => {...});
     invertBy:
-      & ((object: Object, iteratee?: ?Function) => Object)
-      & ((object: void | null, iteratee?: ?Function) => {...});
+      & ((object: AnyObject, iteratee?: ?AnyFunction) => AnyObject)
+      & ((object: void | null, iteratee?: ?AnyFunction) => {...});
     invoke(
-      object?: ?Object,
+      object?: ?AnyObject,
       path?: ?Path,
       ...args?: $ReadOnlyArray<any>
     ): any;
     keys:
       & (<K>(object?: ?ReadOnlyIndexerObject<any, K>) => Array<K>)
-      & ((object?: ?Object) => Array<string>);
-    keysIn(object?: ?Object): Array<string>;
+      & ((object?: ?AnyObject) => Array<string>);
+    keysIn(object?: ?AnyObject): Array<string>;
     mapKeys:
-      & ((object: Object, iteratee?: ?OIteratee<any>) => Object)
+      & ((object: AnyObject, iteratee?: ?OIteratee<any>) => AnyObject)
       & ((object: void | null, iteratee?: ?OIteratee<any>) => {...});
     mapValues:
-      & ((object: Object, iteratee?: ?OIteratee<any>) => Object)
+      & ((object: AnyObject, iteratee?: ?OIteratee<any>) => AnyObject)
       & ((object: void | null, iteratee?: ?OIteratee<any>) => {...});
-    merge(object?: ?Object, ...sources?: $ReadOnlyArray<?Object>): Object;
+    merge(object?: ?AnyObject, ...sources?: $ReadOnlyArray<?AnyObject>): AnyObject;
     mergeWith:
       & (() => {...})
-      & (<T: Object, A: Object>(
+      & (<T: AnyObject, A: AnyObject>(
         object: T,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C
         ) => any | void
-      ) => Object)
-      & (<T: Object, A: Object, B: Object, C: Object, D: Object>(
+      ) => AnyObject)
+      & (<T: AnyObject, A: AnyObject, B: AnyObject, C: AnyObject, D: AnyObject>(
         object: T,
         s1: A,
         s2: B,
         s3: C,
         s4: D,
         customizer?: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B | C | D
         ) => any | void
-      ) => Object);
+      ) => AnyObject);
     omit:
-      & ((object?: ?Object, ...props: $ReadOnlyArray<string>) => Object)
-      & ((object?: ?Object, props: $ReadOnlyArray<string>) => Object);
+      & ((object?: ?AnyObject, ...props: $ReadOnlyArray<string>) => AnyObject)
+      & ((object?: ?AnyObject, props: $ReadOnlyArray<string>) => AnyObject);
     omitBy:
       & (<A, T: ReadOnlyIndexerObject<A>>(
         object: $ReadOnly<T>,
         predicate?: ?OPredicate<A, T>
-      ) => Object)
-      & (<A, T>(object: void | null, predicate?: ?OPredicate<A, T>) => {...});
+      ) => AnyObject)
+      & ((object: void | null, predicate?: ?OPredicate<any, any>) => {...});
     pick:
-      & ((object?: ?Object, ...props: $ReadOnlyArray<string>) => Object)
-      & ((object?: ?Object, props: $ReadOnlyArray<string>) => Object);
+      & ((object?: ?AnyObject, ...props: $ReadOnlyArray<string>) => AnyObject)
+      & ((object?: ?AnyObject, props: $ReadOnlyArray<string>) => AnyObject);
     pickBy:
       & (<A, T: ReadOnlyIndexerObject<A>>(
         object: $ReadOnly<T>,
         predicate?: ?OPredicate<A, T>
-      ) => Object)
-      & (<A, T>(object: void | null, predicate?: ?OPredicate<A, T>) => {...});
+      ) => AnyObject)
+      & ((object: void | null, predicate?: ?OPredicate<any, any>) => {...});
     result(
-      object?: ?Object,
+      object?: ?AnyObject,
       path?: ?Path,
       defaultValue?: any
     ): any;
     set:
-      & ((object: Object, path?: ?Path, value: any) => Object)
+      & ((object: AnyObject, path?: ?Path, value: any) => AnyObject)
       & (<T: void | null>(
         object: T,
         path?: ?Path,
@@ -1356,19 +1491,19 @@ declare module "lodash" {
         object: T,
         path?: ?Path,
         value: any,
-        customizer?: (nsValue: any, key: string, nsObject: T) => any
-      ) => Object)
+        customizer?: (this: any, nsValue: any, key: string, nsObject: T) => any
+      ) => AnyObject)
       & (<T: void | null>(
         object: T,
         path?: ?Path,
         value?: ?any,
-        customizer?: ?(nsValue: any, key: string, nsObject: T) => any
+        customizer?: ?((this: any, nsValue: any, key: string, nsObject: T) => any)
       ) => T);
-    toPairs(object?: ?Object | $ReadOnlyArray<any>): Array<[string, any]>;
-    toPairsIn(object?: ?Object): Array<[string, any]>;
+    toPairs(object?: ?AnyObject | $ReadOnlyArray<any>): Array<[string, any]>;
+    toPairsIn(object?: ?AnyObject): Array<[string, any]>;
     transform:
       & ((
-        collection: Object | $ReadOnlyArray<any>,
+        collection: AnyObject | $ReadOnlyArray<any>,
         iteratee?: ?OIteratee<any>,
         accumulator?: any
       ) => any)
@@ -1379,36 +1514,36 @@ declare module "lodash" {
       ) => {...});
     unset:
       & ((object: void | null, path?: ?Path) => true)
-      & ((object: Object, path?: ?Path) => boolean);
+      & ((object: AnyObject, path?: ?Path) => boolean);
     update:
-      & ((object: Object, path: Path, updater: Function) => Object)
+      & ((object: AnyObject, path: Path, updater: AnyFunction) => AnyObject)
       & (<T: void | null>(
         object: T,
         path?: ?Path,
-        updater?: ?Function
+        updater?: ?AnyFunction
       ) => T);
     updateWith:
       & ((
-        object: Object,
+        object: AnyObject,
         path?: ?Path,
-        updater?: ?Function,
-        customizer?: ?Function
-      ) => Object)
+        updater?: ?AnyFunction,
+        customizer?: ?AnyFunction
+      ) => AnyObject)
       & (<T: void | null>(
         object: T,
         path?: ?Path,
-        updater?: ?Function,
-        customizer?: ?Function
+        updater?: ?AnyFunction,
+        customizer?: ?AnyFunction
       ) => T);
-    values(object?: ?Object): Array<any>;
-    valuesIn(object?: ?Object): Array<any>;
+    values(object?: ?AnyObject): Array<any>;
+    valuesIn(object?: ?AnyObject): Array<any>;
 
     // Seq
     // harder to read, but this is _()
     (value: any): any;
     chain<T>(value: T): any;
-    tap<T>(value: T, interceptor: (value: T) => any): T;
-    thru<T1, T2>(value: T1, interceptor: (value: T1) => T2): T2;
+    tap<T>(value: T, interceptor: (this: any, value: T) => any): T;
+    thru<T1, T2>(value: T1, interceptor: (this: any, value: T1) => T2): T2;
     // TODO: _.prototype.*
 
     // String
@@ -1450,12 +1585,12 @@ declare module "lodash" {
       & ((
         string: string,
         pattern: RegExp | string,
-        replacement: ((string: string) => string) | string
+        replacement: ((this: any, string: string) => string) | string
       ) => string)
       & ((
         string: void | null,
         pattern?: ?RegExp | ?string,
-        replacement: ?((string: string) => string) | ?string
+        replacement: ?((this: any, string: string) => string) | ?string
       ) => "");
     snakeCase:
       & ((string: string) => string)
@@ -1475,7 +1610,7 @@ declare module "lodash" {
         target?: ?string,
         position?: ?number
       ) => false);
-    template(string?: ?string, options?: ?TemplateSettings): Function;
+    template(string?: ?string, options?: ?TemplateSettings): AnyFunction;
     toLower:
       & ((string: string) => string)
       & ((string: void | null) => "");
@@ -1506,13 +1641,13 @@ declare module "lodash" {
     words(string?: ?string, pattern?: ?RegExp | ?string): Array<string>;
 
     // Util
-    attempt(func: Function, ...args: $ReadOnlyArray<any>): any;
+    attempt(func: AnyFunction, ...args: $ReadOnlyArray<any>): any;
     bindAll:
-      & ((object: Object, methodNames?: ?$ReadOnlyArray<string>) => Object)
+      & ((object: AnyObject, methodNames?: ?$ReadOnlyArray<string>) => AnyObject)
       & (<T: void | null>(object: T, methodNames?: ?$ReadOnlyArray<string>) => T)
-      & ((object: Object, ...methodNames: $ReadOnlyArray<string>) => Object);
-    cond(pairs?: ?NestedArray<Function>): Function;
-    conforms(source?: ?Object): Function;
+      & ((object: AnyObject, ...methodNames: $ReadOnlyArray<string>) => AnyObject);
+    cond(pairs?: ?NestedArray<AnyFunction>): AnyFunction;
+    conforms(source?: ?AnyObject): AnyFunction;
     constant<T>(value: T): () => T;
     defaultTo:
       & (<T1: void | null, T2>(value: T1, defaultValue: T2) => T2)
@@ -1522,40 +1657,40 @@ declare module "lodash" {
       ) => T1)
       // NaN is a number instead of its own type, otherwise it would behave like null/void
       & (<T1: number, T2>(value: T1, defaultValue: T2) => T1 | T2);
-    flow: $ComposeReverse & ((funcs: $ReadOnlyArray<Function>) => Function);
-    flowRight: $Compose & ((funcs: $ReadOnlyArray<Function>) => Function);
+    flow: Pipe & ((funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+    flowRight: Compose & ((funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
     identity<T>(value: T): T;
-    iteratee(func?: any): Function;
-    matches(source?: ?Object): Function;
-    matchesProperty(path?: ?Path, srcValue: any): Function;
-    method(path?: ?Path, ...args?: $ReadOnlyArray<any>): Function;
-    methodOf(object?: ?Object, ...args?: $ReadOnlyArray<any>): Function;
-    mixin<T: Function | Object>(
+    iteratee(func?: any): AnyFunction;
+    matches(source?: ?AnyObject): AnyFunction;
+    matchesProperty(path?: ?Path, srcValue: any): AnyFunction;
+    method(path?: ?Path, ...args?: $ReadOnlyArray<any>): AnyFunction;
+    methodOf(object?: ?AnyObject, ...args?: $ReadOnlyArray<any>): AnyFunction;
+    mixin<T: AnyFunction | AnyObject>(
       object?: T,
-      source: Object,
+      source: AnyObject,
       options?: { chain: boolean, ... }
     ): T;
     noConflict(): Lodash;
     noop(...args: $ReadOnlyArray<mixed>): void;
-    nthArg(n?: ?number): Function;
+    nthArg(n?: ?number): AnyFunction;
     over:
-      & ((...iteratees: $ReadOnlyArray<Function>) => Function)
-      & ((iteratees: $ReadOnlyArray<Function>) => Function);
+      & ((...iteratees: $ReadOnlyArray<AnyFunction>) => AnyFunction)
+      & ((iteratees: $ReadOnlyArray<AnyFunction>) => AnyFunction);
     overEvery:
-      & ((...predicates: $ReadOnlyArray<Function>) => Function)
-      & ((predicates: $ReadOnlyArray<Function>) => Function);
+      & ((...predicates: $ReadOnlyArray<AnyFunction>) => AnyFunction)
+      & ((predicates: $ReadOnlyArray<AnyFunction>) => AnyFunction);
     overSome:
-      & ((...predicates: $ReadOnlyArray<Function>) => Function)
-      & ((predicates: $ReadOnlyArray<Function>) => Function);
-    property(path?: ?Path): Function;
-    propertyOf(object?: ?Object): Function;
+      & ((...predicates: $ReadOnlyArray<AnyFunction>) => AnyFunction)
+      & ((predicates: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+    property(path?: ?Path): AnyFunction;
+    propertyOf(object?: ?AnyObject): AnyFunction;
     range:
       & ((start: number, end: number, step?: number) => Array<number>)
       & ((end: number, step?: number) => Array<number>);
     rangeRight:
       & ((start?: ?number, end?: ?number, step?: ?number) => Array<number>)
-      & (end?: ?number, step?: ?number) => Array<number>;
-    runInContext(context?: ?Object): Function;
+      & ((end?: ?number, step?: ?number) => Array<number>);
+    runInContext(context?: ?AnyObject): AnyFunction;
 
     stubArray(): Array<any>;
     stubFalse(): false;
@@ -1564,7 +1699,7 @@ declare module "lodash" {
     stubTrue(): true;
     times:
       & ((n?: ?number, ...rest?: $ReadOnlyArray<void | null>) => Array<number>)
-      & (<T>(n: number, iteratee: (i: number) => T) => Array<T>);
+      & (<T>(n: number, iteratee: (this: any, i: number) => T) => Array<T>);
     toPath(value: any): Array<string>;
     uniqueId(prefix?: ?string): string;
 
@@ -1577,6 +1712,103 @@ declare module "lodash" {
 }
 
 declare module "lodash/fp" {
+  // `Object` and `Function` are interfaces on recent versions of Flow, which
+  // object and function types are not compatible with. Older versions treat them
+  // as `any`.
+  declare type AnyObject = any;
+  declare type AnyFunction = any;
+  declare type TimerID = TimeoutID;
+
+  declare type Pipe =
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G, H>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E,
+      ef: (this: any, x: E) => F,
+      fg: (this: any, x: F) => G,
+      gh: (this: any, x: G) => H
+    ) => (...args: Args) => H)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E,
+      ef: (this: any, x: E) => F,
+      fg: (this: any, x: F) => G
+    ) => (...args: Args) => G)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E,
+      ef: (this: any, x: E) => F
+    ) => (...args: Args) => F)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D,
+      de: (this: any, x: D) => E
+    ) => (...args: Args) => E)
+    & (<Args: $ReadOnlyArray<any>, B, C, D>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C,
+      cd: (this: any, x: C) => D
+    ) => (...args: Args) => D)
+    & (<Args: $ReadOnlyArray<any>, B, C>(
+      ab: (this: any, ...args: Args) => B,
+      bc: (this: any, x: B) => C
+    ) => (...args: Args) => C)
+    & (<Args: $ReadOnlyArray<any>, B>(
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => B)
+    & ((...funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+
+  declare type Compose =
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G, H>(
+      gh: (this: any, x: G) => H,
+      fg: (this: any, x: F) => G,
+      ef: (this: any, x: E) => F,
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => H)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F, G>(
+      fg: (this: any, x: F) => G,
+      ef: (this: any, x: E) => F,
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => G)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E, F>(
+      ef: (this: any, x: E) => F,
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => F)
+    & (<Args: $ReadOnlyArray<any>, B, C, D, E>(
+      de: (this: any, x: D) => E,
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => E)
+    & (<Args: $ReadOnlyArray<any>, B, C, D>(
+      cd: (this: any, x: C) => D,
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => D)
+    & (<Args: $ReadOnlyArray<any>, B, C>(
+      bc: (this: any, x: B) => C,
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => C)
+    & (<Args: $ReadOnlyArray<any>, B>(
+      ab: (this: any, ...args: Args) => B
+    ) => (...args: Args) => B)
+    & ((...funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+
   declare type Path = $ReadOnlyArray<string | number> | string | number;
   declare type __CurriedFunction1<A, R, AA: A> = (...r: [AA]) => R;
   declare type CurriedFunction1<A, R> = __CurriedFunction1<A, R, any>;
@@ -1651,17 +1883,17 @@ declare module "lodash/fp" {
     ((...r: [AA, BB, CC, DD, EE, FF]) => R);
   declare type CurriedFunction6<A, B, C, D, E, F, R> = __CurriedFunction6<A, B, C, D, E, F, R, any, any, any, any, any, any>;
 
-  declare type Curry = (<A, R>((...r: [A]) => R) => CurriedFunction1<A, R>) &
-    (<A, B, R>((...r: [A, B]) => R) => CurriedFunction2<A, B, R>) &
-    (<A, B, C, R>((...r: [A, B, C]) => R) => CurriedFunction3<A, B, C, R>) &
+  declare type Curry = (<A, R>(x: (this: any, ...r: [A]) => R) => CurriedFunction1<A, R>) &
+    (<A, B, R>(x: (this: any, ...r: [A, B]) => R) => CurriedFunction2<A, B, R>) &
+    (<A, B, C, R>(x: (this: any, ...r: [A, B, C]) => R) => CurriedFunction3<A, B, C, R>) &
     (<A, B, C, D, R>(
-      (...r: [A, B, C, D]) => R
+      x: (this: any, ...r: [A, B, C, D]) => R
     ) => CurriedFunction4<A, B, C, D, R>) &
     (<A, B, C, D, E, R>(
-      (...r: [A, B, C, D, E]) => R
+      x: (this: any, ...r: [A, B, C, D, E]) => R
     ) => CurriedFunction5<A, B, C, D, E, R>) &
     (<A, B, C, D, E, F, R>(
-      (...r: [A, B, C, D, E, F]) => R
+      x: (this: any, ...r: [A, B, C, D, E, F]) => R
     ) => CurriedFunction6<A, B, C, D, E, F, R>);
 
   declare type UnaryFn<A, R> = (a: A) => R;
@@ -1669,7 +1901,7 @@ declare module "lodash/fp" {
   declare type TemplateSettings = {
     escape?: RegExp,
     evaluate?: RegExp,
-    imports?: Object,
+    imports?: AnyObject,
     interpolate?: RegExp,
     variable?: string,
     ...
@@ -1708,18 +1940,23 @@ declare module "lodash/fp" {
   declare type NestedArray<V> = Array<Array<V>>;
   declare type Collection<V, K = Key> = $ReadOnlyArray<V> | ReadOnlyIndexerObject<V, K>;
 
-  declare type matchesIterateeShorthand = { [Key]: any, ... };
+  declare type matchesIterateeShorthand = { [key: Key]: any, ... };
   declare type matchesPropertyIterateeShorthand = [string, any];
   declare type propertyIterateeShorthand = string;
 
+  declare type IterateeShorthand =
+    | matchesIterateeShorthand
+    | matchesPropertyIterateeShorthand
+    | propertyIterateeShorthand;
+
   declare type OPredicate<A> =
-    | ((value: A) => any)
+    | ((this: any, value: A) => any)
     | matchesIterateeShorthand
     | matchesPropertyIterateeShorthand
     | propertyIterateeShorthand;
 
   declare type IterateeWithResult<V, R> =
-    | ((value: V) => R)
+    | ((this: any, value: V) => R)
     | string;
 
   declare type OIterateeWithResult<V, R> =
@@ -1728,25 +1965,25 @@ declare module "lodash/fp" {
   declare type OIteratee<O> = OIterateeWithResult<any, any>;
 
   declare type Predicate<T> =
-    | ((value: T) => any)
+    | ((this: any, value: T) => any)
     | matchesIterateeShorthand
     | matchesPropertyIterateeShorthand
     | propertyIterateeShorthand;
 
-  declare type _ValueOnlyIteratee<T> = (value: T) => mixed;
+  declare type _ValueOnlyIteratee<T> = (this: any, value: T) => mixed;
   declare type ValueOnlyIteratee<T> = _ValueOnlyIteratee<T> | string;
-  declare type _Iteratee<T> = (item: T) => mixed;
-  declare type Iteratee<T> = _Iteratee<T> | Object | string;
+  declare type _Iteratee<T> = (this: any, item: T) => mixed;
+  declare type Iteratee<T> = _Iteratee<T> | AnyObject | string;
   declare type AFlatMapIteratee<T, U> =
-    | ((item: T) => Array<U>)
+    | ((this: any, item: T) => Array<U>)
     | string;
   declare type OFlatMapIteratee<T, U> = IterateeWithResult<T, Array<U>>;
-  declare type Comparator<T> = (item: T, item2: T) => boolean;
+  declare type Comparator<T> = (this: any, item: T, item2: T) => boolean;
 
-  declare type MapIterator<T, U> = ((item: T) => U) | propertyIterateeShorthand;
+  declare type MapIterator<T, U> = ((this: any, item: T) => U) | propertyIterateeShorthand;
 
   declare type OMapIterator<T, U> =
-    | ((item: T) => U)
+    | ((this: any, item: T) => U)
     | propertyIterateeShorthand;
 
   declare type Lodash = {|
@@ -1754,32 +1991,39 @@ declare module "lodash/fp" {
     chunk:
       & (<T>(array: $ReadOnlyArray<T>, size?: number) => Array<Array<T>>)
       & (<T>(array: void | null, size?: number) => Array<[]>);
-    compact<T, N: ?T>(array?: ?$ReadOnlyArray<N>): Array<T>;
+    compact<T>(array?: ?$ReadOnlyArray<T | null | void | false>): Array<T>;
     concat:
-      & (<T, U, A: Array<T> | T, B: Array<U> | U>(
-        base: A
-      ) => (elements: B) => Array<T | U>)
-      & (<T, U, A: Array<T> | T, B: Array<U> | U>(
-        base: A,
-        elements: B
-      ) => Array<T | U>);
+      & (<T>(base: $ReadOnlyArray<T>) => (
+          & (<U>(elements: $ReadOnlyArray<U>) => Array<T | U>)
+          & (<U>(elements: U) => Array<T | U>)
+        ))
+      & (<T>(base: T) => (
+          & (<U>(elements: $ReadOnlyArray<U>) => Array<T | U>)
+          & (<U>(elements: U) => Array<T | U>)
+        ))
+      & (<T>(base: $ReadOnlyArray<T>, elements: $ReadOnlyArray<T>) => Array<T>)
+      & (<T>(base: $ReadOnlyArray<T>, elements: T) => Array<T>)
+      & (<T>(base: T, elements: $ReadOnlyArray<T>) => Array<T>)
+      & (<T>(base: T, elements: T) => Array<T>);
     difference:
       & (<T>(values: $ReadOnlyArray<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(values: $ReadOnlyArray<T>, array: $ReadOnlyArray<T>) => Array<T>);
     differenceBy:
+      & ((iteratee: string) => (
+          & (<T>(values: $ReadOnlyArray<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
+          & (<T>(values: $ReadOnlyArray<T>, array: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((values: $ReadOnlyArray<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
+          & ((values: $ReadOnlyArray<T>, array: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: string, values: $ReadOnlyArray<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, values: $ReadOnlyArray<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => (((values: $ReadOnlyArray<T>) => (array: $ReadOnlyArray<T>) => Array<T>) &
-        ((values: $ReadOnlyArray<T>, array: $ReadOnlyArray<T>) => Array<T>)))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        values: $ReadOnlyArray<T>
-      ) => ((array: $ReadOnlyArray<T>) => Array<T>))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        values: $ReadOnlyArray<T>,
-        array: $ReadOnlyArray<T>
-      ) => Array<T>);
+          iteratee: ValueOnlyIteratee<T>,
+          values: $ReadOnlyArray<T>,
+          array: $ReadOnlyArray<T>
+        ) => Array<T>);
     differenceWith:
       & (<T>(
         comparator: Comparator<T>
@@ -1795,89 +2039,78 @@ declare module "lodash/fp" {
         second: $ReadOnlyArray<T>
       ) => Array<T>);
     drop:
-      & (<T>(n: number) => ((array: $ReadOnlyArray<T>) => Array<T>))
+      & ((n: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(n: number, array: $ReadOnlyArray<T>) => Array<T>);
     dropLast:
-      & (<T>(n: number) => ((array: $ReadOnlyArray<T>) => Array<T>))
+      & ((n: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(n: number, array: $ReadOnlyArray<T>) => Array<T>);
     dropRight:
-      & (<T>(n: number) => ((array: $ReadOnlyArray<T>) => Array<T>))
+      & ((n: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(n: number, array: $ReadOnlyArray<T>) => Array<T>);
     dropRightWhile:
-      & (<T>(predicate: Predicate<T>) => (array: $ReadOnlyArray<T>) => Array<T>)
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
+      & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => Array<T>);
     dropWhile:
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => Array<T>);
     dropLastWhile:
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => Array<T>);
     fill:
-      & (<T, U>(
-        start: number
-      ) => (((
-        end: number
-      ) => ((value: U) => (array: Array<T>) => Array<T | U>) &
-        ((value: U, array: Array<T>) => Array<T | U>)) &
-        ((end: number, value: U) => (array: Array<T>) => Array<T | U>) &
-        ((end: number, value: U, array: Array<T>) => Array<T | U>)))
-      & (<T, U>(
-        start: number,
-        end: number
-      ) => (((value: U) => (array: Array<T>) => Array<T | U>) &
-        ((value: U, array: Array<T>) => Array<T | U>)))
-      & (<T, U>(
-        start: number,
-        end: number,
-        value: U
-      ) => ((array: Array<T>) => Array<T | U>))
-      & (<T, U>(
-        start: number,
-        end: number,
-        value: U,
-        array: Array<T>
-      ) => Array<T | U>);
+      & ((start: number) => (
+          & ((end: number) => (
+            & (<U>(value: U) => (<T>(array: Array<T>) => Array<T | U>))
+            & (<T, U>(value: U, array: Array<T>) => Array<T | U>)
+          ))
+          & (<U>(end: number, value: U) => (<T>(array: Array<T>) => Array<T | U>))
+          & (<T, U>(end: number, value: U, array: Array<T>) => Array<T | U>)
+        ))
+      & ((start: number, end: number) => (
+          & (<U>(value: U) => (<T>(array: Array<T>) => Array<T | U>))
+          & (<T, U>(value: U, array: Array<T>) => Array<T | U>)
+        ))
+      & (<U>(start: number, end: number, value: U) => (<T>(array: Array<T>) => Array<T | U>))
+      & (<T, U>(start: number, end: number, value: U, array: Array<T>) => Array<T | U>);
     findIndex:
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => number))
       & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => number))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => number);
     findIndexFrom:
-      & (<T>(
-      predicate: Predicate<T>
-    ) => (((fromIndex: number) => (array: $ReadOnlyArray<T>) => number) &
-      ((fromIndex: number, array: $ReadOnlyArray<T>) => number)))
-    & (<T>(
-      predicate: Predicate<T>,
-      fromIndex: number
-    ) => ((array: $ReadOnlyArray<T>) => number))
-    & (<T>(
-      predicate: Predicate<T>,
-      fromIndex: number,
-      array: $ReadOnlyArray<T>
-    ) => number);
+      & ((predicate: IterateeShorthand) => (
+          & ((fromIndex: number) => (<T>(array: $ReadOnlyArray<T>) => number))
+          & (<T>(fromIndex: number, array: $ReadOnlyArray<T>) => number)
+        ))
+      & (<T>(predicate: Predicate<T>) => (
+          & ((fromIndex: number) => ((array: $ReadOnlyArray<T>) => number))
+          & ((fromIndex: number, array: $ReadOnlyArray<T>) => number)
+        ))
+      & ((predicate: IterateeShorthand, fromIndex: number) => (<T>(array: $ReadOnlyArray<T>) => number))
+      & (<T>(predicate: Predicate<T>, fromIndex: number) => ((array: $ReadOnlyArray<T>) => number))
+      & (<T>(predicate: Predicate<T>, fromIndex: number, array: $ReadOnlyArray<T>) => number);
     findLastIndex:
-      & (<T>(
-        predicate: Predicate<T>
-      ) => ((array: $ReadOnlyArray<T>) => number))
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => number))
+      & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => number))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => number);
     findLastIndexFrom:
-      & (<T>(
-        predicate: Predicate<T>
-      ) => (((fromIndex: number) => (array: $ReadOnlyArray<T>) => number) &
-        ((fromIndex: number, array: $ReadOnlyArray<T>) => number)))
-      & (<T>(
-        predicate: Predicate<T>,
-        fromIndex: number
-      ) => ((array: $ReadOnlyArray<T>) => number))
-      & (<T>(
-        predicate: Predicate<T>,
-        fromIndex: number,
-        array: $ReadOnlyArray<T>
-      ) => number);
+      & ((predicate: IterateeShorthand) => (
+          & ((fromIndex: number) => (<T>(array: $ReadOnlyArray<T>) => number))
+          & (<T>(fromIndex: number, array: $ReadOnlyArray<T>) => number)
+        ))
+      & (<T>(predicate: Predicate<T>) => (
+          & ((fromIndex: number) => ((array: $ReadOnlyArray<T>) => number))
+          & ((fromIndex: number, array: $ReadOnlyArray<T>) => number)
+        ))
+      & ((predicate: IterateeShorthand, fromIndex: number) => (<T>(array: $ReadOnlyArray<T>) => number))
+      & (<T>(predicate: Predicate<T>, fromIndex: number) => ((array: $ReadOnlyArray<T>) => number))
+      & (<T>(predicate: Predicate<T>, fromIndex: number, array: $ReadOnlyArray<T>) => number);
     // alias of _.head
     first<T>(array: $ReadOnlyArray<T>): T;
     flatten<T, X>(array: $ReadOnlyArray<$ReadOnlyArray<T> | X>): Array<T | X>;
     unnest<T, X>(array: $ReadOnlyArray<$ReadOnlyArray<T> | X>): Array<T | X>;
-    flattenDeep<T>(array: $ReadOnlyArray<any>): Array<T>;
+    flattenDeep<T = any>(array: $ReadOnlyArray<any>): Array<T>;
     flattenDepth:
       & ((depth: number) => ((array: $ReadOnlyArray<any>) => Array<any>))
       & ((depth: number, array: $ReadOnlyArray<any>) => Array<any>);
@@ -1899,19 +2132,21 @@ declare module "lodash/fp" {
       & (<T>(a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>);
     intersectionBy:
+      & ((iteratee: string) => (
+          & (<T>(a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & (<T>(a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: string, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => (((a1: $ReadOnlyArray<T>) => (a2: $ReadOnlyArray<T>) => Array<T>) &
-        ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        a1: $ReadOnlyArray<T>
-      ) => ((a2: $ReadOnlyArray<T>) => Array<T>))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        a1: $ReadOnlyArray<T>,
-        a2: $ReadOnlyArray<T>
-      ) => Array<T>);
+          iteratee: ValueOnlyIteratee<T>,
+          a1: $ReadOnlyArray<T>,
+          a2: $ReadOnlyArray<T>
+        ) => Array<T>);
     intersectionWith:
       & (<T>(
         comparator: Comparator<T>
@@ -1927,7 +2162,8 @@ declare module "lodash/fp" {
         a2: $ReadOnlyArray<T>
       ) => Array<T>);
     join:
-      & (<T>(separator: string) => ((array: $ReadOnlyArray<T>) => string))
+      & ((separator: string) => (<T>(array: $ReadOnlyArray<T>) => string))
+      & ((separator: string) => (<T>(array: $ReadOnlyArray<T>) => string))
       & (<T>(separator: string, array: $ReadOnlyArray<T>) => string);
     last<T>(array: $ReadOnlyArray<T>): T;
     lastIndexOf:
@@ -1944,7 +2180,7 @@ declare module "lodash/fp" {
       ) => ((array: $ReadOnlyArray<T>) => number))
       & (<T>(value: T, fromIndex: number, array: $ReadOnlyArray<T>) => number);
     nth:
-      & (<T>(n: number) => ((array: $ReadOnlyArray<T>) => T))
+      & ((n: number) => (<T>(array: $ReadOnlyArray<T>) => T))
       & (<T>(n: number, array: $ReadOnlyArray<T>) => T);
     pull:
       & (<T>(value: T) => ((array: Array<T>) => Array<T>))
@@ -1953,57 +2189,58 @@ declare module "lodash/fp" {
       & (<T>(values: $ReadOnlyArray<T>) => ((array: Array<T>) => Array<T>))
       & (<T>(values: $ReadOnlyArray<T>, array: Array<T>) => Array<T>);
     pullAllBy:
+      & ((iteratee: string) => (
+          & (<T>(values: $ReadOnlyArray<T>) => ((array: Array<T>) => Array<T>))
+          & (<T>(values: $ReadOnlyArray<T>, array: Array<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((values: $ReadOnlyArray<T>) => ((array: Array<T>) => Array<T>))
+          & ((values: $ReadOnlyArray<T>, array: Array<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: string, values: $ReadOnlyArray<T>) => ((array: Array<T>) => Array<T>))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, values: $ReadOnlyArray<T>) => ((array: Array<T>) => Array<T>))
       & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => (((values: $ReadOnlyArray<T>) => (array: Array<T>) => Array<T>) &
-        ((values: $ReadOnlyArray<T>, array: Array<T>) => Array<T>)))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        values: $ReadOnlyArray<T>
-      ) => ((array: Array<T>) => Array<T>))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        values: $ReadOnlyArray<T>,
-        array: Array<T>
-      ) => Array<T>);
+          iteratee: ValueOnlyIteratee<T>,
+          values: $ReadOnlyArray<T>,
+          array: Array<T>
+        ) => Array<T>);
     pullAllWith:
-      & (<T>(
-        comparator: Function
-      ) => (((values: Array<T>) => (array: Array<T>) => Array<T>) &
-        ((values: Array<T>, array: Array<T>) => Array<T>)))
-      & (<T>(comparator: Function, values: Array<T>) => ((array: Array<T>) => Array<T>))
-      & (<T>(comparator: Function, values: Array<T>, array: Array<T>) => Array<T>);
+      & ((comparator: AnyFunction) => (
+          & (<T>(values: Array<T>) => ((array: Array<T>) => Array<T>))
+          & (<T>(values: Array<T>, array: Array<T>) => Array<T>)
+        ))
+      & (<T>(comparator: AnyFunction, values: Array<T>) => ((array: Array<T>) => Array<T>))
+      & (<T>(comparator: AnyFunction, values: Array<T>, array: Array<T>) => Array<T>);
     pullAt:
-      & (<T>(indexed: Array<number>) => ((array: Array<T>) => Array<T>))
+      & ((indexed: Array<number>) => (<T>(array: Array<T>) => Array<T>))
       & (<T>(indexed: Array<number>, array: Array<T>) => Array<T>);
     remove:
+      & ((predicate: IterateeShorthand) => (<T>(array: Array<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>) => ((array: Array<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>, array: Array<T>) => Array<T>);
     reverse<T>(array: Array<T>): Array<T>;
     slice:
-      & (<T>(
-        start: number
-      ) => (((end: number) => (array: $ReadOnlyArray<T>) => Array<T>) &
-        ((end: number, array: $ReadOnlyArray<T>) => Array<T>)))
-      & (<T>(start: number, end: number) => ((array: $ReadOnlyArray<T>) => Array<T>))
+      & ((start: number) => (
+          & ((end: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
+          & (<T>(end: number, array: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & ((start: number, end: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(start: number, end: number, array: $ReadOnlyArray<T>) => Array<T>);
     sortedIndex:
       & (<T>(value: T) => ((array: $ReadOnlyArray<T>) => number))
       & (<T>(value: T, array: $ReadOnlyArray<T>) => number);
     sortedIndexBy:
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => (((value: T) => (array: $ReadOnlyArray<T>) => number) &
-        ((value: T, array: $ReadOnlyArray<T>) => number)))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        value: T
-      ) => ((array: $ReadOnlyArray<T>) => number))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        value: T,
-        array: $ReadOnlyArray<T>
-      ) => number);
+      & ((iteratee: string) => (
+          & (<T>(value: T) => ((array: $ReadOnlyArray<T>) => number))
+          & (<T>(value: T, array: $ReadOnlyArray<T>) => number)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((value: T) => ((array: $ReadOnlyArray<T>) => number))
+          & ((value: T, array: $ReadOnlyArray<T>) => number)
+        ))
+      & (<T>(iteratee: string, value: T) => ((array: $ReadOnlyArray<T>) => number))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, value: T) => ((array: $ReadOnlyArray<T>) => number))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, value: T, array: $ReadOnlyArray<T>) => number);
     sortedIndexOf:
       & (<T>(value: T) => ((array: $ReadOnlyArray<T>) => number))
       & (<T>(value: T, array: $ReadOnlyArray<T>) => number);
@@ -2011,19 +2248,17 @@ declare module "lodash/fp" {
       & (<T>(value: T) => ((array: $ReadOnlyArray<T>) => number))
       & (<T>(value: T, array: $ReadOnlyArray<T>) => number);
     sortedLastIndexBy:
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => (((value: T) => (array: $ReadOnlyArray<T>) => number) &
-        ((value: T, array: $ReadOnlyArray<T>) => number)))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        value: T
-      ) => ((array: $ReadOnlyArray<T>) => number))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        value: T,
-        array: $ReadOnlyArray<T>
-      ) => number);
+      & ((iteratee: string) => (
+          & (<T>(value: T) => ((array: $ReadOnlyArray<T>) => number))
+          & (<T>(value: T, array: $ReadOnlyArray<T>) => number)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((value: T) => ((array: $ReadOnlyArray<T>) => number))
+          & ((value: T, array: $ReadOnlyArray<T>) => number)
+        ))
+      & (<T>(iteratee: string, value: T) => ((array: $ReadOnlyArray<T>) => number))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, value: T) => ((array: $ReadOnlyArray<T>) => number))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, value: T, array: $ReadOnlyArray<T>) => number);
     sortedLastIndexOf:
       & (<T>(value: T) => ((array: $ReadOnlyArray<T>) => number))
       & (<T>(value: T, array: $ReadOnlyArray<T>) => number);
@@ -2031,40 +2266,45 @@ declare module "lodash/fp" {
     sortedUniqBy<T>(iteratee: ValueOnlyIteratee<T>, array: $ReadOnlyArray<T>): Array<T>;
     tail<T>(array: $ReadOnlyArray<T>): Array<T>;
     take:
-      & (<T>(n: number) => ((array: $ReadOnlyArray<T>) => Array<T>))
+      & ((n: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(n: number, array: $ReadOnlyArray<T>) => Array<T>);
     takeRight:
-      & (<T>(n: number) => ((array: $ReadOnlyArray<T>) => Array<T>))
+      & ((n: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(n: number, array: $ReadOnlyArray<T>) => Array<T>);
     takeLast:
-      & (<T>(n: number) => (array: $ReadOnlyArray<T>) => Array<T>)
+      & ((n: number) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(n: number, array: $ReadOnlyArray<T>) => Array<T>);
     takeRightWhile:
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => Array<T>);
     takeLastWhile:
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => Array<T>);
     takeWhile:
+      & ((predicate: IterateeShorthand) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(predicate: Predicate<T>, array: $ReadOnlyArray<T>) => Array<T>);
     union:
       & (<T>(a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>);
     unionBy:
+      & ((iteratee: string) => (
+          & (<T>(a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & (<T>(a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: string, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(
-      iteratee: ValueOnlyIteratee<T>
-    ) => (((a1: $ReadOnlyArray<T>) => (a2: $ReadOnlyArray<T>) => Array<T>) &
-      ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)))
-    & (<T>(
-      iteratee: ValueOnlyIteratee<T>,
-      a1: $ReadOnlyArray<T>
-    ) => ((a2: $ReadOnlyArray<T>) => Array<T>))
-    & (<T>(
-      iteratee: ValueOnlyIteratee<T>,
-      a1: $ReadOnlyArray<T>,
-      a2: $ReadOnlyArray<T>
-    ) => Array<T>);
+          iteratee: ValueOnlyIteratee<T>,
+          a1: $ReadOnlyArray<T>,
+          a2: $ReadOnlyArray<T>
+        ) => Array<T>);
     unionWith:
       & (<T>(
         comparator: Comparator<T>
@@ -2081,6 +2321,7 @@ declare module "lodash/fp" {
       ) => Array<T>);
     uniq<T>(array: $ReadOnlyArray<T>): Array<T>;
     uniqBy:
+      & ((iteratee: string) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(iteratee: ValueOnlyIteratee<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(iteratee: ValueOnlyIteratee<T>, array: $ReadOnlyArray<T>) => Array<T>);
     uniqWith:
@@ -2088,6 +2329,7 @@ declare module "lodash/fp" {
       & (<T>(comparator: Comparator<T>, array: $ReadOnlyArray<T>) => Array<T>);
     unzip<T>(array: $ReadOnlyArray<T>): Array<T>;
     unzipWith:
+      & ((iteratee: string | AnyObject) => (<T>(array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(iteratee: Iteratee<T>) => ((array: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(iteratee: Iteratee<T>, array: $ReadOnlyArray<T>) => Array<T>);
     without:
@@ -2100,33 +2342,37 @@ declare module "lodash/fp" {
       & (<T>(a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>);
     xorBy:
+      & ((iteratee: string) => (
+          & (<T>(a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & (<T>(a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: string, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => (((a1: $ReadOnlyArray<T>) => (a2: $ReadOnlyArray<T>) => Array<T>) &
-        ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        a1: $ReadOnlyArray<T>
-      ) => ((a2: $ReadOnlyArray<T>) => Array<T>))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        a1: $ReadOnlyArray<T>,
-        a2: $ReadOnlyArray<T>
-      ) => Array<T>);
+          iteratee: ValueOnlyIteratee<T>,
+          a1: $ReadOnlyArray<T>,
+          a2: $ReadOnlyArray<T>
+        ) => Array<T>);
     symmetricDifferenceBy:
+      & ((iteratee: string) => (
+          & (<T>(a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & (<T>(a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (
+          & ((a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+          & ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: string, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, a1: $ReadOnlyArray<T>) => ((a2: $ReadOnlyArray<T>) => Array<T>))
       & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => ((a1: $ReadOnlyArray<T>) => (a2: $ReadOnlyArray<T>) => Array<T>) &
-        ((a1: $ReadOnlyArray<T>, a2: $ReadOnlyArray<T>) => Array<T>))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        a1: $ReadOnlyArray<T>
-      ) => (a2: $ReadOnlyArray<T>) => Array<T>)
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        a1: $ReadOnlyArray<T>,
-        a2: $ReadOnlyArray<T>
-      ) => Array<T>);
+          iteratee: ValueOnlyIteratee<T>,
+          a1: $ReadOnlyArray<T>,
+          a2: $ReadOnlyArray<T>
+        ) => Array<T>);
     xorWith:
       & (<T>(
         comparator: Comparator<T>
@@ -2152,233 +2398,184 @@ declare module "lodash/fp" {
         a2: $ReadOnlyArray<T>
       ) => Array<T>);
     zip:
-      & (<A, B>(a1: $ReadOnlyArray<A>) => ((a2: $ReadOnlyArray<B>) => Array<[A, B]>))
+      & (<A>(a1: $ReadOnlyArray<A>) => (<B>(a2: $ReadOnlyArray<B>) => Array<[A, B]>))
       & (<A, B>(a1: $ReadOnlyArray<A>, a2: $ReadOnlyArray<B>) => Array<[A, B]>);
     zipAll(arrays: $ReadOnlyArray<$ReadOnlyArray<any>>): Array<any>;
     zipObject:
-      & (<K, V>(props?: $ReadOnlyArray<K>) => ((values?: $ReadOnlyArray<V>) => { [key: K]: V, ... }))
+      & (<K>(props?: $ReadOnlyArray<K>) => (<V>(values?: $ReadOnlyArray<V>) => { [key: K]: V, ... }))
       & (<K, V>(props?: $ReadOnlyArray<K>, values?: $ReadOnlyArray<V>) => { [key: K]: V, ... });
     zipObj:
-      & ((props: $ReadOnlyArray<any>) => ((values: $ReadOnlyArray<any>) => Object))
-      & ((props: $ReadOnlyArray<any>, values: $ReadOnlyArray<any>) => Object);
+      & ((props: $ReadOnlyArray<any>) => ((values: $ReadOnlyArray<any>) => AnyObject))
+      & ((props: $ReadOnlyArray<any>, values: $ReadOnlyArray<any>) => AnyObject);
     zipObjectDeep:
-      & ((props: $ReadOnlyArray<any>) => ((values: any) => Object))
-      & ((props: $ReadOnlyArray<any>, values: any) => Object);
+      & ((props: $ReadOnlyArray<any>) => ((values: any) => AnyObject))
+      & ((props: $ReadOnlyArray<any>, values: any) => AnyObject);
     zipWith:
-      & (<T>(
-        iteratee: Iteratee<T>
-      ) => (((a1: NestedArray<T>) => (a2: NestedArray<T>) => Array<T>) &
-        ((a1: NestedArray<T>, a2: NestedArray<T>) => Array<T>)))
-      & (<T>(
-        iteratee: Iteratee<T>,
-        a1: NestedArray<T>
-      ) => ((a2: NestedArray<T>) => Array<T>))
-      & (<T>(
-        iteratee: Iteratee<T>,
-        a1: NestedArray<T>,
-        a2: NestedArray<T>
-      ) => Array<T>);
+      & ((iteratee: string | AnyObject) => (
+          & (<T>(a1: NestedArray<T>) => ((a2: NestedArray<T>) => Array<T>))
+          & (<T>(a1: NestedArray<T>, a2: NestedArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: Iteratee<T>) => (
+          & ((a1: NestedArray<T>) => ((a2: NestedArray<T>) => Array<T>))
+          & ((a1: NestedArray<T>, a2: NestedArray<T>) => Array<T>)
+        ))
+      & (<T>(iteratee: string | AnyObject, a1: NestedArray<T>) => ((a2: NestedArray<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T>, a1: NestedArray<T>) => ((a2: NestedArray<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T>, a1: NestedArray<T>, a2: NestedArray<T>) => Array<T>);
 
     // Collection
     countBy:
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => ((collection: Collection<T>) => { [string]: number, ... }))
-      & (<T>(
-        iteratee: ValueOnlyIteratee<T>,
-        collection: Collection<T>
-      ) => { [string]: number, ... });
+      & ((iteratee: string) => (<T>(collection: Collection<T>) => { [key: string]: number, ... }))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => ((collection: Collection<T>) => { [key: string]: number, ... }))
+      & (<T>(iteratee: ValueOnlyIteratee<T>, collection: Collection<T>) => { [key: string]: number, ... });
     // alias of _.forEach
     each:
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>
-      ) => ((collection: Collection<T>) => Array<T>))
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>,
-        collection: Collection<T>
-      ) => Array<T>);
+      & ((iteratee: IterateeShorthand) => (<T>(collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>) => ((collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>, collection: Collection<T>) => Array<T>);
     // alias of _.forEachRight
     eachRight:
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>
-      ) => ((collection: Collection<T>) => Array<T>))
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>,
-        collection: Collection<T>
-      ) => Array<T>);
+      & ((iteratee: IterateeShorthand) => (<T>(collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>) => ((collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>, collection: Collection<T>) => Array<T>);
     every:
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>
-      ) => ((collection: Collection<T>) => boolean))
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>,
-        collection: Collection<T>
-      ) => boolean);
+      & ((iteratee: IterateeShorthand) => (<T>(collection: Collection<T>) => boolean))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>) => ((collection: Collection<T>) => boolean))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>, collection: Collection<T>) => boolean);
     all:
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>
-      ) => ((collection: Collection<T>) => boolean))
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>,
-        collection: Collection<T>
-      ) => boolean);
+      & ((iteratee: IterateeShorthand) => (<T>(collection: Collection<T>) => boolean))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>) => ((collection: Collection<T>) => boolean))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>, collection: Collection<T>) => boolean);
     filter:
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => ((collection: Collection<T>) => Array<T>))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        collection: Collection<T>
-      ) => Array<T>);
+      & ((predicate: IterateeShorthand) => (<T>(collection: Collection<T>) => Array<T>))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => ((collection: Collection<T>) => Array<T>))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, collection: Collection<T>) => Array<T>);
     find:
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => ((collection: Collection<T>) => T | void))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        collection: Collection<T>
-      ) => (T | void));
+      & ((predicate: IterateeShorthand) => (<T>(collection: Collection<T>) => T | void))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => ((collection: Collection<T>) => T | void))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, collection: Collection<T>) => T | void);
     findFrom:
+      & ((predicate: IterateeShorthand) => (
+          & ((fromIndex: number) => (<T>(collection: Collection<T>) => T | void))
+          & (<T>(fromIndex: number, collection: Collection<T>) => T | void)
+        ))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => (
+          & ((fromIndex: number) => ((collection: Collection<T>) => T | void))
+          & ((fromIndex: number, collection: Collection<T>) => T | void)
+        ))
+      & ((predicate: IterateeShorthand, fromIndex: number) => (<T>(collection: Collection<T>) => T | void))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, fromIndex: number) => ((collection: Collection<T>) => T | void))
       & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => (((
-        fromIndex: number
-      ) => (collection: Collection<T>) => T | void) &
-        ((
+          predicate: Predicate<T> | OPredicate<T>,
           fromIndex: number,
           collection: Collection<T>
-        ) => T | void)))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        fromIndex: number
-      ) => ((collection: Collection<T>) => T | void))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        fromIndex: number,
-        collection: Collection<T>
-      ) => (T | void));
+        ) => T | void);
     findLast:
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => ((collection: Collection<T>) => T | void))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        collection: Collection<T>
-      ) => (T | void));
+      & ((predicate: IterateeShorthand) => (<T>(collection: Collection<T>) => T | void))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => ((collection: Collection<T>) => T | void))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, collection: Collection<T>) => T | void);
     findLastFrom:
+      & ((predicate: IterateeShorthand) => (
+          & ((fromIndex: number) => (<T>(collection: Collection<T>) => T | void))
+          & (<T>(fromIndex: number, collection: Collection<T>) => T | void)
+        ))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => (
+          & ((fromIndex: number) => ((collection: Collection<T>) => T | void))
+          & ((fromIndex: number, collection: Collection<T>) => T | void)
+        ))
+      & ((predicate: IterateeShorthand, fromIndex: number) => (<T>(collection: Collection<T>) => T | void))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, fromIndex: number) => ((collection: Collection<T>) => T | void))
       & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => (((
-        fromIndex: number
-      ) => (collection: Collection<T>) => T | void) &
-        ((
+          predicate: Predicate<T> | OPredicate<T>,
           fromIndex: number,
           collection: Collection<T>
-        ) => T | void)))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        fromIndex: number
-      ) => ((collection: Collection<T>) => T | void))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        fromIndex: number,
-        collection: Collection<T>
-      ) => T | void);
+        ) => T | void);
     flatMap:
-      & (<T, U>(
-        iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>
-      ) => ((collection: Collection<T>) => Array<U>))
-      & (<T, U>(
-        iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
-        collection: Collection<T>
-      ) => Array<U>);
+      & ((iteratee: string) => (<T, U = any>(collection: Collection<T>) => Array<U>))
+      & (<T, U = any>(iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>) => ((collection: Collection<T>) => Array<U>))
+      & (<T, U = any>(
+          iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
+          collection: Collection<T>
+        ) => Array<U>);
     flatMapDeep:
+      & ((iteratee: string) => (<T, U>(collection: Collection<T>) => Array<U>))
+      & (<T, U>(iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>) => ((collection: Collection<T>) => Array<U>))
       & (<T, U>(
-        iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>
-      ) => ((collection: Collection<T>) => Array<U>))
-      & (<T, U>(
-        iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
-        collection: Collection<T>
-      ) => Array<U>);
+          iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
+          collection: Collection<T>
+        ) => Array<U>);
     flatMapDepth:
+      & ((iteratee: string) => (
+          & ((depth: number) => (<T, U>(collection: Collection<T>) => Array<U>))
+          & (<T, U>(depth: number, collection: Collection<T>) => Array<U>)
+        ))
+      & (<T, U>(iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>) => (
+          & ((depth: number) => ((collection: Collection<T>) => Array<U>))
+          & ((depth: number, collection: Collection<T>) => Array<U>)
+        ))
+      & ((iteratee: string, depth: number) => (<T, U>(collection: Collection<T>) => Array<U>))
       & (<T, U>(
-      iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>
-    ) => (((
-      depth: number
-    ) => (collection: Collection<T>) => Array<U>) &
-      ((depth: number, collection: Collection<T>) => Array<U>)))
-    & (<T, U>(
-      iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
-      depth: number
-    ) => ((collection: Collection<T>) => Array<U>))
-    & (<T, U>(
-      iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
-      depth: number,
-      collection: Collection<T>
-    ) => Array<U>);
+          iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
+          depth: number
+        ) => ((collection: Collection<T>) => Array<U>))
+      & (<T, U>(
+          iteratee: AFlatMapIteratee<T, U> | OFlatMapIteratee<T, U>,
+          depth: number,
+          collection: Collection<T>
+        ) => Array<U>);
     forEach:
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>
-      ) => ((collection: Collection<T>) => Array<T>))
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>,
-        collection: Collection<T>
-      ) => Array<T>);
+      & ((iteratee: IterateeShorthand) => (<T>(collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>) => ((collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>, collection: Collection<T>) => Array<T>);
     forEachRight:
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>
-      ) => ((collection: Collection<T>) => Array<T>))
-      & (<T>(
-        iteratee: Iteratee<T> | OIteratee<T>,
-        collection: Collection<T>
-      ) => Array<T>);
+      & ((iteratee: IterateeShorthand) => (<T>(collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>) => ((collection: Collection<T>) => Array<T>))
+      & (<T>(iteratee: Iteratee<T> | OIteratee<T>, collection: Collection<T>) => Array<T>);
     groupBy:
-      & (<V, T>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => ((
-        collection: Collection<T>
-      ) => { [key: V]: Array<T>, ... }))
-      & (<V, T>(
-        iteratee: ValueOnlyIteratee<T>,
-        collection: Collection<T>
-      ) => { [key: V]: Array<T>, ... });
+      & ((iteratee: string) => (<V = any, T = any>(collection: Collection<T>) => { [key: V]: Array<T>, ... }))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (<V = any>(collection: Collection<T>) => { [key: V]: Array<T>, ... }))
+      & (<V = any, T = any>(iteratee: ValueOnlyIteratee<T>, collection: Collection<T>) => { [key: V]: Array<T>, ... });
     includes:
       & (<T>(value: T) => ((collection: Collection<T>) => boolean))
       & (<T>(value: T, collection: Collection<T>) => boolean)
       & ((value: string) => ((str: string) => boolean))
+      & ((value: string) => ((str: string) => boolean))
       & ((value: string, str: string) => boolean);
     contains:
+      & ((value: string) => ((str: string) => boolean))
       & ((value: string) => ((str: string) => boolean))
       & ((value: string, str: string) => boolean)
       & (<T>(value: T) => ((collection: Collection<T>) => boolean))
       & (<T>(value: T, collection: Collection<T>) => boolean);
     includesFrom:
-      & ((
-        value: string
-      ) => (((fromIndex: number) => (str: string) => boolean) &
-        ((fromIndex: number, str: string) => boolean)))
+      & ((value: string) => (
+          & ((fromIndex: number) => ((str: string) => boolean))
+          & ((fromIndex: number, str: string) => boolean)
+        ))
+      & ((value: string) => (
+          & ((fromIndex: number) => ((str: string) => boolean))
+          & ((fromIndex: number, str: string) => boolean)
+        ))
+      & ((value: string, fromIndex: number) => ((str: string) => boolean))
       & ((value: string, fromIndex: number) => ((str: string) => boolean))
       & ((value: string, fromIndex: number, str: string) => boolean)
-      & (<T>(
-        value: T
-      ) => (((fromIndex: number) => (collection: $ReadOnlyArray<T>) => boolean) &
-        ((fromIndex: number, collection: $ReadOnlyArray<T>) => boolean)))
-      & (<T>(
-        value: T,
-        fromIndex: number
-      ) => ((collection: $ReadOnlyArray<T>) => boolean))
+      & (<T>(value: T) => (
+          & ((fromIndex: number) => ((collection: $ReadOnlyArray<T>) => boolean))
+          & ((fromIndex: number, collection: $ReadOnlyArray<T>) => boolean)
+        ))
+      & (<T>(value: T, fromIndex: number) => ((collection: $ReadOnlyArray<T>) => boolean))
       & (<T>(value: T, fromIndex: number, collection: $ReadOnlyArray<T>) => boolean);
     invokeMap:
       & (<T>(
-        path: ((value: T) => Path) | Path
+        path: ((this: any, value: T) => Path) | Path
       ) => ((collection: Collection<T>) => Array<any>))
       & (<T>(
-        path: ((value: T) => Path) | Path,
+        path: ((this: any, value: T) => Path) | Path,
         collection: Collection<T>
       ) => Array<any>);
     invokeArgsMap:
       & (<T>(
-        path: ((value: T) => Path) | Path
+        path: ((this: any, value: T) => Path) | Path
       ) => (((
         collection: Collection<T>
       ) => (args: $ReadOnlyArray<any>) => Array<any>) &
@@ -2387,50 +2584,40 @@ declare module "lodash/fp" {
           args: $ReadOnlyArray<any>
         ) => Array<any>)))
       & (<T>(
-        path: ((value: T) => Path) | Path,
+        path: ((this: any, value: T) => Path) | Path,
         collection: Collection<T>
       ) => ((args: $ReadOnlyArray<any>) => Array<any>))
       & (<T>(
-        path: ((value: T) => Path) | Path,
+        path: ((this: any, value: T) => Path) | Path,
         collection: Collection<T>,
         args: $ReadOnlyArray<any>
       ) => Array<any>);
     keyBy:
-      & (<T, V>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => ((collection: Collection<T>) => { [key: V]: T, ... }))
-      & (<T, V>(
-        iteratee: ValueOnlyIteratee<T>,
-        collection: Collection<T>
-      ) => { [key: V]: T, ... });
+      & ((iteratee: string) => (<T, V = any>(collection: Collection<T>) => { [key: V]: T, ... }))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (<V = any>(collection: Collection<T>) => { [key: V]: T, ... }))
+      & (<T, V = any>(iteratee: ValueOnlyIteratee<T>, collection: Collection<T>) => { [key: V]: T, ... });
     indexBy:
-      & (<T, V>(
-        iteratee: ValueOnlyIteratee<T>
-      ) => ((collection: Collection<T>) => { [key: V]: T, ... }))
-      & (<T, V>(
-        iteratee: ValueOnlyIteratee<T>,
-        collection: Collection<T>
-      ) => { [key: V]: T, ... });
+      & ((iteratee: string) => (<T, V = any>(collection: Collection<T>) => { [key: V]: T, ... }))
+      & (<T>(iteratee: ValueOnlyIteratee<T>) => (<V = any>(collection: Collection<T>) => { [key: V]: T, ... }))
+      & (<T, V = any>(iteratee: ValueOnlyIteratee<T>, collection: Collection<T>) => { [key: V]: T, ... });
     map:
-      & (<T, U>(
-        iteratee: MapIterator<T, U> | OMapIterator<T, U>
-      ) => ((collection: Collection<T>) => Array<U>))
-      & (<T, U>(
-        iteratee: MapIterator<T, U> | OMapIterator<T, U>,
-        collection: Collection<T>
-      ) => Array<U>)
-      & ((iteratee: (char: string) => any) => ((str: string) => string))
-      & ((iteratee: (char: string) => any, str: string) => string);
+      & ((iteratee: string) => (<T, U = any>(collection: Collection<T>) => Array<U>))
+      & (<T, U = any>(iteratee: MapIterator<T, U> | OMapIterator<T, U>) => ((collection: Collection<T>) => Array<U>))
+      & (<T, U = any>(
+          iteratee: MapIterator<T, U> | OMapIterator<T, U>,
+          collection: Collection<T>
+        ) => Array<U>)
+      & ((iteratee: (this: any, char: string) => any) => ((str: string) => string))
+      & ((iteratee: (this: any, char: string) => any, str: string) => string);
     pluck:
+      & ((iteratee: string) => (<T, U>(collection: Collection<T>) => Array<U>))
+      & (<T, U>(iteratee: MapIterator<T, U> | OMapIterator<T, U>) => ((collection: Collection<T>) => Array<U>))
       & (<T, U>(
-        iteratee: MapIterator<T, U> | OMapIterator<T, U>
-      ) => ((collection: Collection<T>) => Array<U>))
-      & (<T, U>(
-        iteratee: MapIterator<T, U> | OMapIterator<T, U>,
-        collection: Collection<T>
-      ) => Array<U>)
-      & ((iteratee: (char: string) => any) => ((str: string) => string))
-      & ((iteratee: (char: string) => any, str: string) => string);
+          iteratee: MapIterator<T, U> | OMapIterator<T, U>,
+          collection: Collection<T>
+        ) => Array<U>)
+      & ((iteratee: (this: any, char: string) => any) => ((str: string) => string))
+      & ((iteratee: (this: any, char: string) => any, str: string) => string);
     orderBy:
       & (<T>(
         iteratees: $ReadOnlyArray<Iteratee<T> | OIteratee<any>> | string
@@ -2445,79 +2632,61 @@ declare module "lodash/fp" {
         iteratees: $ReadOnlyArray<Iteratee<T> | OIteratee<any>> | string,
         orders: $ReadOnlyArray<"asc" | "desc"> | string
       ) => ((collection: Collection<T>) => Array<T>))
-      & <T>(
+      & (<T>(
         iteratees: $ReadOnlyArray<Iteratee<T> | OIteratee<any>> | string,
         orders: $ReadOnlyArray<"asc" | "desc"> | string,
         collection: Collection<T>
-      ) => Array<T>;
+      ) => Array<T>);
     partition:
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => ((collection: Collection<T>) => [Array<T>, Array<T>]))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        collection: Collection<T>
-      ) => [Array<T>, Array<T>]);
+      & ((predicate: IterateeShorthand) => (<T>(collection: Collection<T>) => [Array<T>, Array<T>]))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => ((collection: Collection<T>) => [Array<T>, Array<T>]))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, collection: Collection<T>) => [Array<T>, Array<T>]);
     reduce:
       & (<T, U>(
-        iteratee: (accumulator: U, value: T) => U
+        iteratee: (this: any, accumulator: U, value: T) => U
       ) => (((accumulator: U) => (collection: Collection<T>) => U) &
         ((accumulator: U, collection: Collection<T>) => U)))
       & (<T, U>(
-        iteratee: (accumulator: U, value: T) => U,
+        iteratee: (this: any, accumulator: U, value: T) => U,
         accumulator: U
       ) => ((collection: Collection<T>) => U))
       & (<T, U>(
-        iteratee: (accumulator: U, value: T) => U,
+        iteratee: (this: any, accumulator: U, value: T) => U,
         accumulator: U,
         collection: Collection<T>
       ) => U);
     reduceRight:
       & (<T, U>(
-        iteratee: (value: T, accumulator: U) => U
+        iteratee: (this: any, value: T, accumulator: U) => U
       ) => ((accumulator: U) => (collection: Collection<T>) => U) &
          ((accumulator: U, collection: Collection<T>) => U))
       & (<T, U>(
-        iteratee: (value: T, accumulator: U) => U,
+        iteratee: (this: any, value: T, accumulator: U) => U,
         accumulator: U
       ) => (collection: Collection<T>) => U)
       & (<T, U>(
-        iteratee: (value: T, accumulator: U) => U,
+        iteratee: (this: any, value: T, accumulator: U) => U,
         accumulator: U,
         collection: Collection<T>
       ) => U);
     reject:
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => ((collection: Collection<T>) => Array<T>))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        collection: Collection<T>
-      ) => Array<T>);
+      & ((predicate: IterateeShorthand) => (<T>(collection: Collection<T>) => Array<T>))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => ((collection: Collection<T>) => Array<T>))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, collection: Collection<T>) => Array<T>);
     sample<T>(collection: Collection<T>): T;
     sampleSize:
-      & (<T>(
-        n: number
-      ) => ((collection: Collection<T>) => Array<T>))
+      & ((n: number) => (<T>(collection: Collection<T>) => Array<T>))
       & (<T>(n: number, collection: Collection<T>) => Array<T>);
     shuffle<T>(collection: Collection<T>): Array<T>;
-    size(collection: $ReadOnlyArray<any> | Object | string): number;
+    size(collection: $ReadOnlyArray<any> | AnyObject | string): number;
     some:
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => (collection: Collection<T>) => boolean)
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        collection: Collection<T>
-      ) => boolean);
+      & ((predicate: IterateeShorthand) => (<T>(collection: Collection<T>) => boolean))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => ((collection: Collection<T>) => boolean))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, collection: Collection<T>) => boolean);
     any:
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>
-      ) => ((collection: Collection<T>) => boolean))
-      & (<T>(
-        predicate: Predicate<T> | OPredicate<T>,
-        collection: Collection<T>
-      ) => boolean);
+      & ((predicate: IterateeShorthand) => (<T>(collection: Collection<T>) => boolean))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>) => ((collection: Collection<T>) => boolean))
+      & (<T>(predicate: Predicate<T> | OPredicate<T>, collection: Collection<T>) => boolean);
     sortBy:
       & (<T>(
         iteratees:
@@ -2538,73 +2707,73 @@ declare module "lodash/fp" {
 
     // Function
     after:
-      & ((fn: Function) => ((n: number) => Function))
-      & ((fn: Function, n: number) => Function);
-    ary(func: Function): Function;
+      & ((fn: AnyFunction) => ((n: number) => AnyFunction))
+      & ((fn: AnyFunction, n: number) => AnyFunction);
+    ary(func: AnyFunction): AnyFunction;
     nAry:
-      & ((n: number) => ((func: Function) => Function))
-      & ((n: number, func: Function) => Function);
+      & ((n: number) => ((func: AnyFunction) => AnyFunction))
+      & ((n: number, func: AnyFunction) => AnyFunction);
     before:
-      & ((fn: Function) => ((n: number) => Function))
-      & ((fn: Function, n: number) => Function);
+      & ((fn: AnyFunction) => ((n: number) => AnyFunction))
+      & ((fn: AnyFunction, n: number) => AnyFunction);
     bind:
-      & ((func: Function) => ((thisArg: any) => Function))
-      & ((func: Function, thisArg: any) => Function);
+      & ((func: AnyFunction) => ((thisArg: any) => AnyFunction))
+      & ((func: AnyFunction, thisArg: any) => AnyFunction);
     bindKey:
-      & ((obj: Object) => (key: string) => Function)
-      & ((obj: Object, key: string) => Function);
+      & ((obj: AnyObject) => (key: string) => AnyFunction)
+      & ((obj: AnyObject, key: string) => AnyFunction);
     curry: Curry;
     curryN:
-      & ((arity: number) => ((func: Function) => Function))
-      & ((arity: number, func: Function) => Function);
-    curryRight(func: Function): Function;
+      & ((arity: number) => ((func: AnyFunction) => AnyFunction))
+      & ((arity: number, func: AnyFunction) => AnyFunction);
+    curryRight(func: AnyFunction): AnyFunction;
     curryRightN:
-      & ((arity: number) => ((func: Function) => Function))
-      & ((arity: number, func: Function) => Function);
+      & ((arity: number) => ((func: AnyFunction) => AnyFunction))
+      & ((arity: number, func: AnyFunction) => AnyFunction);
     debounce:
-      & ((wait: number) => (<A, R>(func: (...A) => R) => (...A) => R))
-      & (<A, R>(wait: number, func: (...A) => R) => ((...A) => R));
-    defer(func: (...$ReadOnlyArray<any>) => any): TimeoutID;
+      & ((wait: number) => (<A, R>(func: (this: any, ...args: A) => R) => (...args: A) => R))
+      & (<A, R>(wait: number, func: (this: any, ...args: A) => R) => ((...args: A) => R));
+    defer(func: (this: any, ...args: $ReadOnlyArray<any>) => any): TimerID;
     delay:
-      & ((wait: number) => ((func: Function) => TimeoutID))
-      & ((wait: number, func: Function) => TimeoutID);
-    flip(func: Function): Function;
-    memoize<F: Function>(func: F): F & { cache: MemoizeCache<any>, ... };
-    negate<A, R>(predicate: (...A) => R): (...A) => boolean;
-    complement(predicate: Function): Function;
-    once(func: Function): Function;
+      & ((wait: number) => ((func: AnyFunction) => TimerID))
+      & ((wait: number, func: AnyFunction) => TimerID);
+    flip(func: AnyFunction): AnyFunction;
+    memoize<F: AnyFunction>(func: F): F & { cache: MemoizeCache<any>, ... };
+    negate<A, R>(predicate: (this: any, ...args: A) => R): (...args: A) => boolean;
+    complement(predicate: AnyFunction): AnyFunction;
+    once(func: AnyFunction): AnyFunction;
     overArgs:
-      & ((func: Function) => ((transforms: $ReadOnlyArray<Function>) => Function))
-      & ((func: Function, transforms: $ReadOnlyArray<Function>) => Function);
+      & ((func: AnyFunction) => ((transforms: $ReadOnlyArray<AnyFunction>) => AnyFunction))
+      & ((func: AnyFunction, transforms: $ReadOnlyArray<AnyFunction>) => AnyFunction);
     useWith:
-      & ((func: Function) => ((transforms: $ReadOnlyArray<Function>) => Function))
-      & ((func: Function, transforms: $ReadOnlyArray<Function>) => Function);
+      & ((func: AnyFunction) => ((transforms: $ReadOnlyArray<AnyFunction>) => AnyFunction))
+      & ((func: AnyFunction, transforms: $ReadOnlyArray<AnyFunction>) => AnyFunction);
     partial:
-      & ((func: Function) => ((partials: $ReadOnlyArray<any>) => Function))
-      & ((func: Function, partials: $ReadOnlyArray<any>) => Function);
+      & ((func: AnyFunction) => ((partials: $ReadOnlyArray<any>) => AnyFunction))
+      & ((func: AnyFunction, partials: $ReadOnlyArray<any>) => AnyFunction);
     partialRight:
-      & ((func: Function) => (partials: $ReadOnlyArray<any>) => Function)
-      & ((func: Function, partials: $ReadOnlyArray<any>) => Function);
+      & ((func: AnyFunction) => (partials: $ReadOnlyArray<any>) => AnyFunction)
+      & ((func: AnyFunction, partials: $ReadOnlyArray<any>) => AnyFunction);
     rearg:
-      & ((indexes: $ReadOnlyArray<number>) => ((func: Function) => Function))
-      & ((indexes: $ReadOnlyArray<number>, func: Function) => Function);
-    rest(func: Function): Function;
-    unapply(func: Function): Function;
+      & ((indexes: $ReadOnlyArray<number>) => ((func: AnyFunction) => AnyFunction))
+      & ((indexes: $ReadOnlyArray<number>, func: AnyFunction) => AnyFunction);
+    rest(func: AnyFunction): AnyFunction;
+    unapply(func: AnyFunction): AnyFunction;
     restFrom:
-      & ((start: number) => ((func: Function) => Function))
-      & ((start: number, func: Function) => Function);
-    spread(func: Function): Function;
-    apply(func: Function): Function;
+      & ((start: number) => ((func: AnyFunction) => AnyFunction))
+      & ((start: number, func: AnyFunction) => AnyFunction);
+    spread(func: AnyFunction): AnyFunction;
+    apply(func: AnyFunction): AnyFunction;
     spreadFrom:
-      & ((start: number) => ((func: Function) => Function))
-      & ((start: number, func: Function) => Function);
+      & ((start: number) => ((func: AnyFunction) => AnyFunction))
+      & ((start: number, func: AnyFunction) => AnyFunction);
     throttle:
-      & (<A, R>(wait: number) => ((func: (...A) => R) => (...A) => R))
-      & (<A, R>(wait: number, func: (...A) => R) => ((...A) => R));
-    unary<T, R>(func: (T, ...$ReadOnlyArray<any>) => R): (T) => R;
+      & ((wait: number) => (<A, R>(func: (this: any, ...args: A) => R) => ((...args: A) => R)))
+      & (<A, R>(wait: number, func: (this: any, ...args: A) => R) => ((...args: A) => R));
+    unary<T, R>(func: (this: any, t: T, ...args: $ReadOnlyArray<any>) => R): (t: T) => R;
     wrap:
-      & ((wrapper: Function) => ((value: any) => Function))
-      & ((wrapper: Function, value: any) => Function);
+      & ((wrapper: AnyFunction) => ((value: any) => AnyFunction))
+      & ((wrapper: AnyFunction, value: any) => AnyFunction);
 
     // Lang
     castArray:
@@ -2615,18 +2784,18 @@ declare module "lodash/fp" {
     cloneDeep<T>(value: T): T;
     cloneDeepWith:
       & (<T, U>(
-        customizer: (value: T, key: number | string, object: T, stack: any) => U
+        customizer: (this: any, value: T, key: number | string, object: T, stack: any) => U
       ) => ((value: T) => U))
       & (<T, U>(
-        customizer: (value: T, key: number | string, object: T, stack: any) => U,
+        customizer: (this: any, value: T, key: number | string, object: T, stack: any) => U,
         value: T
       ) => U);
     cloneWith:
       & (<T, U>(
-        customizer: (value: T, key: number | string, object: T, stack: any) => U
+        customizer: (this: any, value: T, key: number | string, object: T, stack: any) => U
       ) => ((value: T) => U))
       & (<T, U>(
-        customizer: (value: T, key: number | string, object: T, stack: any) => U,
+        customizer: (this: any, value: T, key: number | string, object: T, stack: any) => U,
         value: T
       ) => U);
     conformsTo:
@@ -2684,6 +2853,7 @@ declare module "lodash/fp" {
     isEqualWith:
       & (<T, U>(
         customizer: (
+          this: any,
           objValue: any,
           otherValue: any,
           key: number | string,
@@ -2695,6 +2865,7 @@ declare module "lodash/fp" {
         ((value: T, other: U) => boolean)))
       & (<T, U>(
         customizer: (
+          this: any,
           objValue: any,
           otherValue: any,
           key: number | string,
@@ -2706,6 +2877,7 @@ declare module "lodash/fp" {
       ) => ((other: U) => boolean))
       & (<T, U>(
         customizer: (
+          this: any,
           objValue: any,
           otherValue: any,
           key: number | string,
@@ -2723,14 +2895,15 @@ declare module "lodash/fp" {
     isLength(value: any): boolean;
     isMap(value: any): boolean;
     isMatch:
-      & ((source: Object) => (object: Object) => boolean)
-      & ((source: Object, object: Object) => boolean);
+      & ((source: AnyObject) => (object: AnyObject) => boolean)
+      & ((source: AnyObject, object: AnyObject) => boolean);
     whereEq:
-      & ((source: Object) => (object: Object) => boolean)
-      & ((source: Object, object: Object) => boolean);
+      & ((source: AnyObject) => (object: AnyObject) => boolean)
+      & ((source: AnyObject, object: AnyObject) => boolean);
     isMatchWith:
-      & (<T: Object, U: Object>(
+      & (<T: AnyObject, U: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: number | string,
@@ -2739,8 +2912,9 @@ declare module "lodash/fp" {
         ) => boolean | void
       ) => (((source: U) => (object: T) => boolean) &
         ((source: U, object: T) => boolean)))
-      & (<T: Object, U: Object>(
+      & (<T: AnyObject, U: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: number | string,
@@ -2749,8 +2923,9 @@ declare module "lodash/fp" {
         ) => boolean | void,
         source: U
       ) => ((object: T) => boolean))
-      & (<T: Object, U: Object>(
+      & (<T: AnyObject, U: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: number | string,
@@ -2790,7 +2965,7 @@ declare module "lodash/fp" {
     toInteger(value: any): number;
     toLength(value: any): number;
     toNumber(value: any): number;
-    toPlainObject(value: any): Object;
+    toPlainObject(value: any): AnyObject;
     toSafeInteger(value: any): number;
     toString(value: any): string;
 
@@ -2802,13 +2977,19 @@ declare module "lodash/fp" {
     divide(dividend: number, divisor: number): number;
     floor(number: number): number;
     max<T>(array: $ReadOnlyArray<T>): T;
-    maxBy<T>(iteratee: Iteratee<T>): (array: $ReadOnlyArray<T>) => T;
+    maxBy:
+      & ((iteratee: string | AnyObject) => (<T>(array: $ReadOnlyArray<T>) => T))
+      & (<T>(iteratee: Iteratee<T>) => ((array: $ReadOnlyArray<T>) => T));
     maxBy<T>(iteratee: Iteratee<T>, array: $ReadOnlyArray<T>): T;
     mean(array: $ReadOnlyArray<any>): number;
-    meanBy<T>(iteratee: Iteratee<T>): (array: $ReadOnlyArray<T>) => number;
+    meanBy:
+      & ((iteratee: string | AnyObject) => (<T>(array: $ReadOnlyArray<T>) => number))
+      & (<T>(iteratee: Iteratee<T>) => ((array: $ReadOnlyArray<T>) => number));
     meanBy<T>(iteratee: Iteratee<T>, array: $ReadOnlyArray<T>): number;
     min<T>(array: $ReadOnlyArray<T>): T;
-    minBy<T>(iteratee: Iteratee<T>): (array: $ReadOnlyArray<T>) => T;
+    minBy:
+      & ((iteratee: string | AnyObject) => (<T>(array: $ReadOnlyArray<T>) => T))
+      & (<T>(iteratee: Iteratee<T>) => ((array: $ReadOnlyArray<T>) => T));
     minBy<T>(iteratee: Iteratee<T>, array: $ReadOnlyArray<T>): T;
     multiply(multiplier: number): (multiplicand: number) => number;
     multiply(multiplier: number, multiplicand: number): number;
@@ -2816,7 +2997,9 @@ declare module "lodash/fp" {
     subtract(minuend: number): (subtrahend: number) => number;
     subtract(minuend: number, subtrahend: number): number;
     sum(array: $ReadOnlyArray<any>): number;
-    sumBy<T>(iteratee: Iteratee<T>): (array: $ReadOnlyArray<T>) => number;
+    sumBy:
+      & ((iteratee: string | AnyObject) => (<T>(array: $ReadOnlyArray<T>) => number))
+      & (<T>(iteratee: Iteratee<T>) => ((array: $ReadOnlyArray<T>) => number));
     sumBy<T>(iteratee: Iteratee<T>, array: $ReadOnlyArray<T>): number;
 
     // number
@@ -2840,26 +3023,28 @@ declare module "lodash/fp" {
 
     // Object
     assign:
-      & ((object: Object) => ((source: Object) => Object))
-      & ((object: Object, source: Object) => Object);
-    assignAll(objects: Array<Object>): Object;
-    assignInAll(objects: Array<Object>): Object;
-    extendAll(objects: Array<Object>): Object;
+      & ((object: AnyObject) => ((source: AnyObject) => AnyObject))
+      & ((object: AnyObject, source: AnyObject) => AnyObject);
+    assignAll(objects: Array<AnyObject>): AnyObject;
+    assignInAll(objects: Array<AnyObject>): AnyObject;
+    extendAll(objects: Array<AnyObject>): AnyObject;
     assignIn:
-      & (<A, B>(a: A) => ((b: B) => A & B))
+      & (<A>(a: A) => (<B>(b: B) => A & B))
       & (<A, B>(a: A, b: B) => A & B);
     assignInWith:
-      & (<T: Object, A: Object>(
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A
         ) => any | void
-      ) => (((object: T) => (s1: A) => Object) & ((object: T, s1: A) => Object)))
-      & (<T: Object, A: Object>(
+      ) => (((object: T) => (s1: A) => AnyObject) & ((object: T, s1: A) => AnyObject)))
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -2867,9 +3052,10 @@ declare module "lodash/fp" {
           source: A
         ) => any | void,
         object: T
-      ) => ((s1: A) => Object))
-      & (<T: Object, A: Object>(
+      ) => ((s1: A) => AnyObject))
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -2878,19 +3064,21 @@ declare module "lodash/fp" {
         ) => any | void,
         object: T,
         s1: A
-      ) => Object);
+      ) => AnyObject);
     assignWith:
-      & (<T: Object, A: Object>(
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A
         ) => any | void
-      ) => (((object: T) => (s1: A) => Object) & ((object: T, s1: A) => Object)))
-      & (<T: Object, A: Object>(
+      ) => (((object: T) => (s1: A) => AnyObject) & ((object: T, s1: A) => AnyObject)))
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -2898,9 +3086,10 @@ declare module "lodash/fp" {
           source: A
         ) => any | void,
         object: T
-      ) => ((s1: A) => Object))
-      & (<T: Object, A: Object>(
+      ) => ((s1: A) => AnyObject))
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -2909,106 +3098,114 @@ declare module "lodash/fp" {
         ) => any | void,
         object: T,
         s1: A
-      ) => Object);
+      ) => AnyObject);
     assignInAllWith:
       & ((
       customizer: (
+          this: any,
         objValue: any,
         srcValue: any,
         key: string,
-        object: Object,
-        source: Object
+        object: AnyObject,
+        source: AnyObject
       ) => any | void
-    ) => ((objects: Array<Object>) => Object))
+    ) => ((objects: Array<AnyObject>) => AnyObject))
     & ((
       customizer: (
+          this: any,
         objValue: any,
         srcValue: any,
         key: string,
-        object: Object,
-        source: Object
+        object: AnyObject,
+        source: AnyObject
       ) => any | void,
-      objects: Array<Object>
-    ) => Object);
+      objects: Array<AnyObject>
+    ) => AnyObject);
     extendAllWith:
       & ((
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
-          object: Object,
-          source: Object
+          object: AnyObject,
+          source: AnyObject
         ) => any | void
-      ) => ((objects: Array<Object>) => Object))
+      ) => ((objects: Array<AnyObject>) => AnyObject))
       & ((
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
-          object: Object,
-          source: Object
+          object: AnyObject,
+          source: AnyObject
         ) => any | void,
-        objects: Array<Object>
-      ) => Object);
+        objects: Array<AnyObject>
+      ) => AnyObject);
     assignAllWith:
       & ((
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
-          object: Object,
-          source: Object
+          object: AnyObject,
+          source: AnyObject
         ) => any | void
-      ) => ((objects: Array<Object>) => Object))
+      ) => ((objects: Array<AnyObject>) => AnyObject))
       & ((
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
-          object: Object,
-          source: Object
+          object: AnyObject,
+          source: AnyObject
         ) => any | void,
-        objects: Array<Object>
-      ) => Object);
+        objects: Array<AnyObject>
+      ) => AnyObject);
     at:
-      & ((paths: $ReadOnlyArray<string>) => ((object: Object) => Array<any>))
-      & ((paths: $ReadOnlyArray<string>, object: Object) => Array<any>);
+      & ((paths: $ReadOnlyArray<string>) => ((object: AnyObject) => Array<any>))
+      & ((paths: $ReadOnlyArray<string>, object: AnyObject) => Array<any>);
     props:
-      & ((paths: $ReadOnlyArray<string>) => ((object: Object) => Array<any>))
-      & ((paths: $ReadOnlyArray<string>, object: Object) => Array<any>);
+      & ((paths: $ReadOnlyArray<string>) => ((object: AnyObject) => Array<any>))
+      & ((paths: $ReadOnlyArray<string>, object: AnyObject) => Array<any>);
     paths:
-      & ((paths: $ReadOnlyArray<string>) => ((object: Object) => Array<any>))
-      & ((paths: $ReadOnlyArray<string>, object: Object) => Array<any>);
+      & ((paths: $ReadOnlyArray<string>) => ((object: AnyObject) => Array<any>))
+      & ((paths: $ReadOnlyArray<string>, object: AnyObject) => Array<any>);
     create<T>(prototype: T): T;
     defaults:
-      & ((source: Object) => ((object: Object) => Object))
-      & ((source: Object, object: Object) => Object);
-    defaultsAll(objects: Array<Object>): Object;
+      & ((source: AnyObject) => ((object: AnyObject) => AnyObject))
+      & ((source: AnyObject, object: AnyObject) => AnyObject);
+    defaultsAll(objects: Array<AnyObject>): AnyObject;
     defaultsDeep:
-      & ((source: Object) => ((object: Object) => Object))
-      & ((source: Object, object: Object) => Object);
-    defaultsDeepAll(objects: Array<Object>): Object;
+      & ((source: AnyObject) => ((object: AnyObject) => AnyObject))
+      & ((source: AnyObject, object: AnyObject) => AnyObject);
+    defaultsDeepAll(objects: Array<AnyObject>): AnyObject;
     // alias for _.toPairs
-    entries(object: Object): Array<[string, any]>;
+    entries(object: AnyObject): Array<[string, any]>;
     // alias for _.toPairsIn
-    entriesIn(object: Object): Array<[string, any]>;
+    entriesIn(object: AnyObject): Array<[string, any]>;
     // alias for _.assignIn
     extend:
-      & (<A, B>(a: A) => ((b: B) => A & B))
+      & (<A>(a: A) => (<B>(b: B) => A & B))
       & (<A, B>(a: A, b: B) => A & B);
     // alias for _.assignInWith
     extendWith:
-      & (<T: Object, A: Object>(
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A
         ) => any | void
-      ) => (((object: T) => (s1: A) => Object) & ((object: T, s1: A) => Object)))
-      & (<T: Object, A: Object>(
+      ) => (((object: T) => (s1: A) => AnyObject) & ((object: T, s1: A) => AnyObject)))
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -3016,9 +3213,10 @@ declare module "lodash/fp" {
           source: A
         ) => any | void,
         object: T
-      ) => ((s1: A) => Object))
-      & (<T: Object, A: Object>(
+      ) => ((s1: A) => AnyObject))
+      & (<T: AnyObject, A: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -3027,156 +3225,156 @@ declare module "lodash/fp" {
         ) => any | void,
         object: T,
         s1: A
-      ) => Object);
+      ) => AnyObject);
     findKey:
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        predicate: OPredicate<A>
-      ) => ((object: T) => string | void))
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        predicate: OPredicate<A>,
-        object: T
-      ) => string | void);
+      & ((predicate: IterateeShorthand) => (<A, T: ReadOnlyIndexerObject<A>>(object: T) => string | void))
+      & (<A>(predicate: OPredicate<A>) => (<T: ReadOnlyIndexerObject<A>>(object: T) => string | void))
+      & (<A, T: ReadOnlyIndexerObject<A>>(predicate: OPredicate<A>, object: T) => string | void);
     findLastKey:
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        predicate: OPredicate<A>
-      ) => ((object: T) => string | void))
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        predicate: OPredicate<A>,
-        object: T
-      ) => string | void);
+      & ((predicate: IterateeShorthand) => (<A, T: ReadOnlyIndexerObject<A>>(object: T) => string | void))
+      & (<A>(predicate: OPredicate<A>) => (<T: ReadOnlyIndexerObject<A>>(object: T) => string | void))
+      & (<A, T: ReadOnlyIndexerObject<A>>(predicate: OPredicate<A>, object: T) => string | void);
     forIn:
-      & ((iteratee: OIteratee<any>) => ((object: Object) => Object))
-      & ((iteratee: OIteratee<any>, object: Object) => Object);
+      & ((iteratee: IterateeShorthand) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>, object: AnyObject) => AnyObject);
     forInRight:
-      & ((iteratee: OIteratee<any>) => ((object: Object) => Object))
-      & ((iteratee: OIteratee<any>, object: Object) => Object);
+      & ((iteratee: IterateeShorthand) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>, object: AnyObject) => AnyObject);
     forOwn:
-      & ((iteratee: OIteratee<any>) => ((object: Object) => Object))
-      & ((iteratee: OIteratee<any>, object: Object) => Object);
+      & ((iteratee: IterateeShorthand) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>, object: AnyObject) => AnyObject);
     forOwnRight:
-      & ((iteratee: OIteratee<any>) => ((object: Object) => Object))
-      & ((iteratee: OIteratee<any>, object: Object) => Object);
-    functions(object: Object): Array<string>;
-    functionsIn(object: Object): Array<string>;
+      & ((iteratee: IterateeShorthand) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>, object: AnyObject) => AnyObject);
+    functions(object: AnyObject): Array<string>;
+    functionsIn(object: AnyObject): Array<string>;
     get:
       & ((
         path: Path
-      ) => ((object: Object | $ReadOnlyArray<any> | void | null) => any))
+      ) => ((object: AnyObject | $ReadOnlyArray<any> | void | null) => any))
       & ((
         path: Path,
-        object: Object | $ReadOnlyArray<any> | void | null
+        object: AnyObject | $ReadOnlyArray<any> | void | null
       ) => any);
     prop:
-      & ((path: Path) => ((object: Object | $ReadOnlyArray<any>) => any))
-      & ((path: Path, object: Object | $ReadOnlyArray<any>) => any);
+      & ((path: Path) => ((object: AnyObject | $ReadOnlyArray<any>) => any))
+      & ((path: Path, object: AnyObject | $ReadOnlyArray<any>) => any);
     path:
-      & ((path: Path) => ((object: Object | $ReadOnlyArray<any>) => any))
-      & ((path: Path, object: Object | $ReadOnlyArray<any>) => any);
+      & ((path: Path) => ((object: AnyObject | $ReadOnlyArray<any>) => any))
+      & ((path: Path, object: AnyObject | $ReadOnlyArray<any>) => any);
     getOr:
       & ((
         defaultValue: any
       ) => (((
         path: Path
-      ) => (object: Object | $ReadOnlyArray<any>) => any) &
+      ) => (object: AnyObject | $ReadOnlyArray<any>) => any) &
         ((
           path: Path,
-          object: Object | $ReadOnlyArray<any> | void | null
+          object: AnyObject | $ReadOnlyArray<any> | void | null
         ) => any)))
       & ((
         defaultValue: any,
         path: Path
-      ) => ((object: Object | $ReadOnlyArray<any> | void | null) => any))
+      ) => ((object: AnyObject | $ReadOnlyArray<any> | void | null) => any))
       & ((
         defaultValue: any,
         path: Path,
-        object: Object | $ReadOnlyArray<any> | void | null
+        object: AnyObject | $ReadOnlyArray<any> | void | null
       ) => any);
     propOr:
       & ((
         defaultValue: any
       ) => (((
         path: Path
-      ) => (object: Object | $ReadOnlyArray<any>) => any) &
-        ((path: Path, object: Object | $ReadOnlyArray<any>) => any)))
+      ) => (object: AnyObject | $ReadOnlyArray<any>) => any) &
+        ((path: Path, object: AnyObject | $ReadOnlyArray<any>) => any)))
       & ((
         defaultValue: any,
         path: Path
-      ) => ((object: Object | $ReadOnlyArray<any>) => any))
+      ) => ((object: AnyObject | $ReadOnlyArray<any>) => any))
       & ((
         defaultValue: any,
         path: Path,
-        object: Object | $ReadOnlyArray<any>
+        object: AnyObject | $ReadOnlyArray<any>
       ) => any);
     pathOr:
       & ((
         defaultValue: any
       ) => (((
         path: Path
-      ) => (object: Object | $ReadOnlyArray<any>) => any) &
-        ((path: Path, object: Object | $ReadOnlyArray<any>) => any)))
+      ) => (object: AnyObject | $ReadOnlyArray<any>) => any) &
+        ((path: Path, object: AnyObject | $ReadOnlyArray<any>) => any)))
       & ((
         defaultValue: any,
         path: Path
-      ) => ((object: Object | $ReadOnlyArray<any>) => any))
+      ) => ((object: AnyObject | $ReadOnlyArray<any>) => any))
       & ((
         defaultValue: any,
         path: Path,
-        object: Object | $ReadOnlyArray<any>
+        object: AnyObject | $ReadOnlyArray<any>
       ) => any);
     has:
-      & ((path: Path) => ((object: Object) => boolean))
-      & ((path: Path, object: Object) => boolean);
+      & ((path: Path) => ((object: AnyObject) => boolean))
+      & ((path: Path, object: AnyObject) => boolean);
     hasIn:
-      & ((path: Path) => ((object: Object) => boolean))
-      & ((path: Path, object: Object) => boolean);
-    invert(object: Object): Object;
-    invertObj(object: Object): Object;
+      & ((path: Path) => ((object: AnyObject) => boolean))
+      & ((path: Path, object: AnyObject) => boolean);
+    invert(object: AnyObject): AnyObject;
+    invertObj(object: AnyObject): AnyObject;
     invertBy:
-      & ((iteratee: Function) => ((object: Object) => Object))
-      & ((iteratee: Function, object: Object) => Object);
+      & ((iteratee: AnyFunction) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: AnyFunction, object: AnyObject) => AnyObject);
     invoke:
-      & ((path: Path) => ((object: Object) => any))
-      & ((path: Path, object: Object) => any);
+      & ((path: Path) => ((object: AnyObject) => any))
+      & ((path: Path, object: AnyObject) => any);
     invokeArgs:
       & ((
         path: Path
-      ) => (((object: Object) => (args: Array<any>) => any) &
-        ((object: Object, args: Array<any>) => any)))
+      ) => (((object: AnyObject) => (args: Array<any>) => any) &
+        ((object: AnyObject, args: Array<any>) => any)))
       & ((
         path: Path,
-        object: Object
+        object: AnyObject
       ) => ((args: Array<any>) => any))
-      & (
+      & ((
         path: Path,
-        object: Object,
+        object: AnyObject,
         args: Array<any>
-      ) => any;
+      ) => any);
     keys:
       & (<K>(object: ReadOnlyIndexerObject<any, K>) => Array<K>)
-      & ((object: Object) => Array<string>);
-    keysIn(object: Object): Array<string>;
+      & ((object: AnyObject) => Array<string>);
+    keysIn(object: AnyObject): Array<string>;
     mapKeys:
-      & ((iteratee: OIteratee<any>) => ((object: Object) => Object))
-      & ((iteratee: OIteratee<any>, object: Object) => Object);
+      & ((iteratee: IterateeShorthand) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>, object: AnyObject) => AnyObject);
     mapValues:
-      & ((iteratee: OIteratee<any>) => ((object: Object) => Object))
-      & ((iteratee: OIteratee<any>, object: Object) => Object);
+      & ((iteratee: IterateeShorthand) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>) => ((object: AnyObject) => AnyObject))
+      & ((iteratee: OIteratee<any>, object: AnyObject) => AnyObject);
     merge:
-      & ((object: Object) => ((source: Object) => Object))
-      & ((object: Object, source: Object) => Object);
-    mergeAll(objects: $ReadOnlyArray<Object>): Object;
+      & ((object: AnyObject) => ((source: AnyObject) => AnyObject))
+      & ((object: AnyObject, source: AnyObject) => AnyObject);
+    mergeAll(objects: $ReadOnlyArray<AnyObject>): AnyObject;
     mergeWith:
-      & (<T: Object, A: Object, B: Object>(
+      & (<T: AnyObject, A: AnyObject, B: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
           object: T,
           source: A | B
         ) => any | void
-      ) => (((object: T) => (s1: A) => Object) & ((object: T, s1: A) => Object)))
-      & (<T: Object, A: Object, B: Object>(
+      ) => (((object: T) => (s1: A) => AnyObject) & ((object: T, s1: A) => AnyObject)))
+      & (<T: AnyObject, A: AnyObject, B: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -3184,9 +3382,10 @@ declare module "lodash/fp" {
           source: A | B
         ) => any | void,
         object: T
-      ) => ((s1: A) => Object))
-      & (<T: Object, A: Object, B: Object>(
+      ) => ((s1: A) => AnyObject))
+      & (<T: AnyObject, A: AnyObject, B: AnyObject>(
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
@@ -3195,177 +3394,178 @@ declare module "lodash/fp" {
         ) => any | void,
         object: T,
         s1: A
-      ) => Object);
+      ) => AnyObject);
     mergeAllWith:
       & ((
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
-          object: Object,
-          source: Object
+          object: AnyObject,
+          source: AnyObject
         ) => any | void
-      ) => ((objects: $ReadOnlyArray<Object>) => Object))
+      ) => ((objects: $ReadOnlyArray<AnyObject>) => AnyObject))
       & ((
         customizer: (
+          this: any,
           objValue: any,
           srcValue: any,
           key: string,
-          object: Object,
-          source: Object
+          object: AnyObject,
+          source: AnyObject
         ) => any | void,
-        objects: $ReadOnlyArray<Object>
-      ) => Object);
+        objects: $ReadOnlyArray<AnyObject>
+      ) => AnyObject);
     omit:
-      & ((props: $ReadOnlyArray<string>) => ((object: Object) => Object))
-      & ((props: $ReadOnlyArray<string>, object: Object) => Object);
+      & ((props: $ReadOnlyArray<string>) => ((object: AnyObject) => AnyObject))
+      & ((props: $ReadOnlyArray<string>, object: AnyObject) => AnyObject);
     omitAll:
-      & ((props: $ReadOnlyArray<string>) => ((object: Object) => Object))
-      & ((props: $ReadOnlyArray<string>, object: Object) => Object);
+      & ((props: $ReadOnlyArray<string>) => ((object: AnyObject) => AnyObject))
+      & ((props: $ReadOnlyArray<string>, object: AnyObject) => AnyObject);
     omitBy:
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        predicate: OPredicate<A>
-      ) => ((object: T) => Object))
-      & (<A, T: ReadOnlyIndexerObject<A>>(predicate: OPredicate<A>, object: T) => Object);
+      & ((predicate: IterateeShorthand) => (<A, T: ReadOnlyIndexerObject<A>>(object: T) => AnyObject))
+      & (<A>(predicate: OPredicate<A>) => (<T: ReadOnlyIndexerObject<A>>(object: T) => AnyObject))
+      & (<A, T: ReadOnlyIndexerObject<A>>(predicate: OPredicate<A>, object: T) => AnyObject);
     pick:
-      & ((...props: $ReadOnlyArray<string | {...}>) => Object)
-      & ((props: $ReadOnlyArray<string>, object: Object) => Object)
-      & ((...props: $ReadOnlyArray<string>) => ((object: Object) => Object))
-      & ((props: $ReadOnlyArray<string>) => ((object: Object) => Object));
+      & ((...props: $ReadOnlyArray<string | {...}>) => AnyObject)
+      & ((props: $ReadOnlyArray<string>, object: AnyObject) => AnyObject)
+      & ((...props: $ReadOnlyArray<string>) => ((object: AnyObject) => AnyObject))
+      & ((props: $ReadOnlyArray<string>) => ((object: AnyObject) => AnyObject));
     pickAll:
-      & ((props: $ReadOnlyArray<string>) => ((object: Object) => Object))
-      & ((props: $ReadOnlyArray<string>, object: Object) => Object);
+      & ((props: $ReadOnlyArray<string>) => ((object: AnyObject) => AnyObject))
+      & ((props: $ReadOnlyArray<string>, object: AnyObject) => AnyObject);
     pickBy:
-      & (<A, T: ReadOnlyIndexerObject<A>>(
-        predicate: OPredicate<A>
-      ) => ((object: T) => Object))
-      & (<A, T: ReadOnlyIndexerObject<A>>(predicate: OPredicate<A>, object: T) => Object);
+      & ((predicate: IterateeShorthand) => (<A, T: ReadOnlyIndexerObject<A>>(object: T) => AnyObject))
+      & (<A>(predicate: OPredicate<A>) => (<T: ReadOnlyIndexerObject<A>>(object: T) => AnyObject))
+      & (<A, T: ReadOnlyIndexerObject<A>>(predicate: OPredicate<A>, object: T) => AnyObject);
     result:
-      & ((path: Path) => ((object: Object) => any))
-      & ((path: Path, object: Object) => any);
+      & ((path: Path) => ((object: AnyObject) => any))
+      & ((path: Path, object: AnyObject) => any);
     set:
       & ((
         path: Path
-      ) => (((value: any) => (object: Object) => Object) &
-        ((value: any, object: Object) => Object)))
-      & ((path: Path, value: any) => ((object: Object) => Object))
-      & ((path: Path, value: any, object: Object) => Object);
+      ) => (((value: any) => (object: AnyObject) => AnyObject) &
+        ((value: any, object: AnyObject) => AnyObject)))
+      & ((path: Path, value: any) => ((object: AnyObject) => AnyObject))
+      & ((path: Path, value: any, object: AnyObject) => AnyObject);
     assoc:
       & ((
         path: Path
-      ) => (((value: any) => (object: Object) => Object) &
-        ((value: any, object: Object) => Object)))
-      & ((path: Path, value: any) => ((object: Object) => Object))
-      & ((path: Path, value: any, object: Object) => Object);
+      ) => (((value: any) => (object: AnyObject) => AnyObject) &
+        ((value: any, object: AnyObject) => AnyObject)))
+      & ((path: Path, value: any) => ((object: AnyObject) => AnyObject))
+      & ((path: Path, value: any, object: AnyObject) => AnyObject);
     assocPath:
       & ((
         path: Path
-      ) => (((value: any) => (object: Object) => Object) &
-        ((value: any, object: Object) => Object)))
+      ) => (((value: any) => (object: AnyObject) => AnyObject) &
+        ((value: any, object: AnyObject) => AnyObject)))
       & ((
         path: Path,
         value: any
-      ) => ((object: Object) => Object))
-      & ((path: Path, value: any, object: Object) => Object);
+      ) => ((object: AnyObject) => AnyObject))
+      & ((path: Path, value: any, object: AnyObject) => AnyObject);
     setWith:
       & (<T>(
-        customizer: (nsValue: any, key: string, nsObject: T) => any
+        customizer: (this: any, nsValue: any, key: string, nsObject: T) => any
       ) => (((
         path: Path
-      ) => ((value: any) => (object: T) => Object) &
-        ((value: any, object: T) => Object)) &
-        ((path: Path, value: any) => (object: T) => Object) &
-        ((path: Path, value: any, object: T) => Object)))
+      ) => ((value: any) => (object: T) => AnyObject) &
+        ((value: any, object: T) => AnyObject)) &
+        ((path: Path, value: any) => (object: T) => AnyObject) &
+        ((path: Path, value: any, object: T) => AnyObject)))
       & (<T>(
-        customizer: (nsValue: any, key: string, nsObject: T) => any,
+        customizer: (this: any, nsValue: any, key: string, nsObject: T) => any,
         path: Path
-      ) => (((value: any) => (object: T) => Object) &
-        ((value: any, object: T) => Object)))
+      ) => (((value: any) => (object: T) => AnyObject) &
+        ((value: any, object: T) => AnyObject)))
       & (<T>(
-        customizer: (nsValue: any, key: string, nsObject: T) => any,
+        customizer: (this: any, nsValue: any, key: string, nsObject: T) => any,
         path: Path,
         value: any
-      ) => ((object: T) => Object))
+      ) => ((object: T) => AnyObject))
       & (<T>(
-        customizer: (nsValue: any, key: string, nsObject: T) => any,
+        customizer: (this: any, nsValue: any, key: string, nsObject: T) => any,
         path: Path,
         value: any,
         object: T
-      ) => Object);
-    toPairs(object: Object | $ReadOnlyArray<any>): Array<[string, any]>;
-    toPairsIn(object: Object): Array<[string, any]>;
+      ) => AnyObject);
+    toPairs(object: AnyObject | $ReadOnlyArray<any>): Array<[string, any]>;
+    toPairsIn(object: AnyObject): Array<[string, any]>;
     transform:
+      & ((iteratee: IterateeShorthand) => (
+          & ((accumulator: any) => ((collection: AnyObject | $ReadOnlyArray<any>) => any))
+          & ((accumulator: any, collection: AnyObject | $ReadOnlyArray<any>) => any)
+        ))
+      & ((iteratee: OIteratee<any>) => (
+          & ((accumulator: any) => ((collection: AnyObject | $ReadOnlyArray<any>) => any))
+          & ((accumulator: any, collection: AnyObject | $ReadOnlyArray<any>) => any)
+        ))
+      & ((iteratee: IterateeShorthand, accumulator: any) => ((collection: AnyObject | $ReadOnlyArray<any>) => any))
+      & ((iteratee: OIteratee<any>, accumulator: any) => ((collection: AnyObject | $ReadOnlyArray<any>) => any))
       & ((
-        iteratee: OIteratee<any>
-      ) => (((
-        accumulator: any
-      ) => (collection: Object | $ReadOnlyArray<any>) => any) &
-        ((accumulator: any, collection: Object | $ReadOnlyArray<any>) => any)))
-      & ((
-        iteratee: OIteratee<any>,
-        accumulator: any
-      ) => ((collection: Object | $ReadOnlyArray<any>) => any))
-      & ((
-        iteratee: OIteratee<any>,
-        accumulator: any,
-        collection: Object | $ReadOnlyArray<any>
-      ) => any);
+          iteratee: OIteratee<any>,
+          accumulator: any,
+          collection: AnyObject | $ReadOnlyArray<any>
+        ) => any);
     unset:
-      & ((path: Path) => ((object: Object) => Object))
-      & ((path: Path, object: Object) => Object);
+      & ((path: Path) => ((object: AnyObject) => AnyObject))
+      & ((path: Path, object: AnyObject) => AnyObject);
     update:
       & ((
         path: Path
-      ) => (((updater: Function) => (object: Object) => Object) &
-        ((updater: Function, object: Object) => Object)))
+      ) => (((updater: AnyFunction) => (object: AnyObject) => AnyObject) &
+        ((updater: AnyFunction, object: AnyObject) => AnyObject)))
       & ((
         path: Path,
-        updater: Function
-      ) => ((object: Object) => Object))
-      & ((path: Path, updater: Function, object: Object) => Object);
+        updater: AnyFunction
+      ) => ((object: AnyObject) => AnyObject))
+      & ((path: Path, updater: AnyFunction, object: AnyObject) => AnyObject);
     updateWith:
       & ((
-        customizer: Function
+        customizer: AnyFunction
       ) => (((
         path: Path
-      ) => ((updater: Function) => (object: Object) => Object) &
-        ((updater: Function, object: Object) => Object)) &
+      ) => ((updater: AnyFunction) => (object: AnyObject) => AnyObject) &
+        ((updater: AnyFunction, object: AnyObject) => AnyObject)) &
         ((
           path: Path,
-          updater: Function
-        ) => (object: Object) => Object) &
-        ((path: Path, updater: Function, object: Object) => Object)))
+          updater: AnyFunction
+        ) => (object: AnyObject) => AnyObject) &
+        ((path: Path, updater: AnyFunction, object: AnyObject) => AnyObject)))
       & ((
-        customizer: Function,
+        customizer: AnyFunction,
         path: Path
-      ) => (((updater: Function) => (object: Object) => Object) &
-        ((updater: Function, object: Object) => Object)))
+      ) => (((updater: AnyFunction) => (object: AnyObject) => AnyObject) &
+        ((updater: AnyFunction, object: AnyObject) => AnyObject)))
       & ((
-        customizer: Function,
+        customizer: AnyFunction,
         path: Path,
-        updater: Function
-      ) => ((object: Object) => Object))
+        updater: AnyFunction
+      ) => ((object: AnyObject) => AnyObject))
       & ((
-        customizer: Function,
+        customizer: AnyFunction,
         path: Path,
-        updater: Function,
-        object: Object
-      ) => Object);
-    values(object: Object): Array<any>;
-    valuesIn(object: Object): Array<any>;
+        updater: AnyFunction,
+        object: AnyObject
+      ) => AnyObject);
+    values(object: AnyObject): Array<any>;
+    valuesIn(object: AnyObject): Array<any>;
 
     tap:
-      & (<T>(interceptor: (value: T) => any) => ((value: T) => T))
-      & (<T>(interceptor: (value: T) => any, value: T) => T);
+      & (<T>(interceptor: (this: any, value: T) => any) => ((value: T) => T))
+      & (<T>(interceptor: (this: any, value: T) => any, value: T) => T);
     thru:
-      & (<T1, T2>(interceptor: (value: T1) => T2) => ((value: T1) => T2))
-      & (<T1, T2>(interceptor: (value: T1) => T2, value: T1) => T2);
+      & (<T1, T2>(interceptor: (this: any, value: T1) => T2) => ((value: T1) => T2))
+      & (<T1, T2>(interceptor: (this: any, value: T1) => T2, value: T1) => T2);
 
     // String
     camelCase(string: string): string;
     capitalize(string: string): string;
     deburr(string: string): string;
     endsWith:
+      & ((target: string) => ((string: string) => boolean))
       & ((target: string) => ((string: string) => boolean))
       & ((target: string, string: string) => boolean);
     escape(string: string): string;
@@ -3377,30 +3577,45 @@ declare module "lodash/fp" {
       & ((length: number) => ((string: string) => string))
       & ((length: number, string: string) => string);
     padChars:
-      & ((
-        chars: string
-      ) => (((length: number) => (string: string) => string) &
-        ((length: number, string: string) => string)))
+      & ((chars: string) => (
+          & ((length: number) => ((string: string) => string))
+          & ((length: number, string: string) => string)
+        ))
+      & ((chars: string) => (
+          & ((length: number) => ((string: string) => string))
+          & ((length: number, string: string) => string)
+        ))
+      & ((chars: string, length: number) => ((string: string) => string))
       & ((chars: string, length: number) => ((string: string) => string))
       & ((chars: string, length: number, string: string) => string);
     padEnd:
       & ((length: number) => ((string: string) => string))
       & ((length: number, string: string) => string);
     padCharsEnd:
-      & ((
-        chars: string
-      ) => (((length: number) => (string: string) => string) &
-        ((length: number, string: string) => string)))
+      & ((chars: string) => (
+          & ((length: number) => ((string: string) => string))
+          & ((length: number, string: string) => string)
+        ))
+      & ((chars: string) => (
+          & ((length: number) => ((string: string) => string))
+          & ((length: number, string: string) => string)
+        ))
+      & ((chars: string, length: number) => ((string: string) => string))
       & ((chars: string, length: number) => ((string: string) => string))
       & ((chars: string, length: number, string: string) => string);
     padStart:
       & ((length: number) => ((string: string) => string))
       & ((length: number, string: string) => string);
     padCharsStart:
-      & ((
-        chars: string
-      ) => (((length: number) => (string: string) => string) &
-        ((length: number, string: string) => string)))
+      & ((chars: string) => (
+          & ((length: number) => ((string: string) => string))
+          & ((length: number, string: string) => string)
+        ))
+      & ((chars: string) => (
+          & ((length: number) => ((string: string) => string))
+          & ((length: number, string: string) => string)
+        ))
+      & ((chars: string, length: number) => ((string: string) => string))
       & ((chars: string, length: number) => ((string: string) => string))
       & ((chars: string, length: number, string: string) => string);
     parseInt:
@@ -3413,19 +3628,19 @@ declare module "lodash/fp" {
       & ((
         pattern: RegExp | string
       ) => (((
-        replacement: ((string: string) => string) | string
+        replacement: ((this: any, string: string) => string) | string
       ) => (string: string) => string) &
         ((
-          replacement: ((string: string) => string) | string,
+          replacement: ((this: any, string: string) => string) | string,
           string: string
         ) => string)))
       & ((
         pattern: RegExp | string,
-        replacement: ((string: string) => string) | string
+        replacement: ((this: any, string: string) => string) | string
       ) => ((string: string) => string))
       & ((
         pattern: RegExp | string,
-        replacement: ((string: string) => string) | string,
+        replacement: ((this: any, string: string) => string) | string,
         string: string
       ) => string);
     snakeCase(string: string): string;
@@ -3435,20 +3650,24 @@ declare module "lodash/fp" {
     startCase(string: string): string;
     startsWith:
       & ((target: string) => ((string: string) => boolean))
+      & ((target: string) => ((string: string) => boolean))
       & ((target: string, string: string) => boolean);
-    template(string: string): Function;
+    template(string: string): AnyFunction;
     toLower(string: string): string;
     toUpper(string: string): string;
     trim(string: string): string;
     trimChars:
       & ((chars: string) => ((string: string) => string))
+      & ((chars: string) => ((string: string) => string))
       & ((chars: string, string: string) => string);
     trimEnd(string: string): string;
     trimCharsEnd:
       & ((chars: string) => ((string: string) => string))
+      & ((chars: string) => ((string: string) => string))
       & ((chars: string, string: string) => string);
     trimStart(string: string): string;
     trimCharsStart:
+      & ((chars: string) => ((string: string) => string))
       & ((chars: string) => ((string: string) => string))
       & ((chars: string, string: string) => string);
     truncate:
@@ -3460,80 +3679,74 @@ declare module "lodash/fp" {
     words(string: string): Array<string>;
 
     // Util
-    attempt(func: Function): any;
+    attempt(func: AnyFunction): any;
     bindAll:
-      & ((methodNames: $ReadOnlyArray<string>) => ((object: Object) => Object))
-      & ((methodNames: $ReadOnlyArray<string>, object: Object) => Object);
-    cond(pairs: NestedArray<Function>): Function;
+      & ((methodNames: $ReadOnlyArray<string>) => ((object: AnyObject) => AnyObject))
+      & ((methodNames: $ReadOnlyArray<string>, object: AnyObject) => AnyObject);
+    cond(pairs: NestedArray<AnyFunction>): AnyFunction;
     constant<T>(value: T): () => T;
     always<T>(value: T): () => T;
     defaultTo:
-      & (<T1: void | null, T2>(defaultValue: T2) => ((value: T1) => T2))
+      & (<T2>(defaultValue: T2) => (<T1: void | null>(value: T1) => T2))
       & (<T1: void | null, T2>(defaultValue: T2, value: T1) => T2)
-      & (<T1: string | boolean, T2>(
-        defaultValue: T2
-      ) => ((value: T1) => T1))
-      & (<T1: string | boolean, T2>(
-        defaultValue: T2,
-        value: T1
-      ) => T1)
-      // NaN is a number instead of its own type, otherwise it would behave like null/void
-      & (<T1: number, T2>(defaultValue: T2) => ((value: T1) => T1 | T2))
+      & (<T2>(defaultValue: T2) => (<T1: string | boolean>(value: T1) => T1))
+      & (<T1: string | boolean, T2>(defaultValue: T2, value: T1) => T1)
+      & (<T2>(defaultValue: T2) => (<T1: number>(value: T1) => T1 | T2))
       & (<T1: number, T2>(defaultValue: T2, value: T1) => T1 | T2);
-    flow: $ComposeReverse & ((funcs: $ReadOnlyArray<Function>) => Function);
-    pipe: $ComposeReverse & ((funcs: $ReadOnlyArray<Function>) => Function);
-    flowRight: $Compose & ((funcs: $ReadOnlyArray<Function>) => Function);
-    compose: $Compose & ((funcs: $ReadOnlyArray<Function>) => Function);
+    flow: Pipe & ((funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+    pipe: Pipe & ((funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+    flowRight: Compose & ((funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
+    compose: Compose & ((funcs: $ReadOnlyArray<AnyFunction>) => AnyFunction);
     identity<T>(value: T): T;
-    iteratee(func: any): Function;
+    iteratee(func: any): AnyFunction;
     matches:
-      & ((source: Object) => ((object: Object) => boolean))
-      & ((source: Object, object: Object) => boolean);
+      & ((source: AnyObject) => ((object: AnyObject) => boolean))
+      & ((source: AnyObject, object: AnyObject) => boolean);
     matchesProperty:
-      & ((path: Path) => ((srcValue: any) => Function))
-      & ((path: Path, srcValue: any) => Function);
+      & ((path: Path) => ((srcValue: any) => AnyFunction))
+      & ((path: Path, srcValue: any) => AnyFunction);
     propEq:
-      & ((path: Path) => ((srcValue: any) => Function))
-      & ((path: Path, srcValue: any) => Function);
+      & ((path: Path) => ((srcValue: any) => AnyFunction))
+      & ((path: Path, srcValue: any) => AnyFunction);
     pathEq:
-      & ((path: Path) => ((srcValue: any) => Function))
-      & ((path: Path, srcValue: any) => Function);
-    method(path: Path): Function;
-    methodOf(object: Object): Function;
+      & ((path: Path) => ((srcValue: any) => AnyFunction))
+      & ((path: Path, srcValue: any) => AnyFunction);
+    method(path: Path): AnyFunction;
+    methodOf(object: AnyObject): AnyFunction;
     mixin:
-      & (<T: Function | Object>(
+      & (<T: AnyFunction | AnyObject>(
         object: T
-      ) => (((source: Object) => (options: { chain: boolean, ... }) => T) &
-        ((source: Object, options: { chain: boolean, ... }) => T)))
-      & (<T: Function | Object>(
+      ) => (((source: AnyObject) => (options: { chain: boolean, ... }) => T) &
+        ((source: AnyObject, options: { chain: boolean, ... }) => T)))
+      & (<T: AnyFunction | AnyObject>(
         object: T,
-        source: Object
+        source: AnyObject
       ) => ((options: { chain: boolean, ... }) => T))
-      & (<T: Function | Object>(
+      & (<T: AnyFunction | AnyObject>(
         object: T,
-        source: Object,
+        source: AnyObject,
         options: { chain: boolean, ... }
       ) => T);
     noConflict(): Lodash;
     noop(...args: $ReadOnlyArray<mixed>): void;
-    nthArg(n: number): Function;
-    over(iteratees: $ReadOnlyArray<Function>): Function;
-    juxt(iteratees: $ReadOnlyArray<Function>): Function;
-    overEvery(predicates: $ReadOnlyArray<Function>): Function;
-    allPass(predicates: $ReadOnlyArray<Function>): Function;
-    overSome(predicates: $ReadOnlyArray<Function>): Function;
-    anyPass(predicates: $ReadOnlyArray<Function>): Function;
+    nthArg(n: number): AnyFunction;
+    over(iteratees: $ReadOnlyArray<AnyFunction>): AnyFunction;
+    juxt(iteratees: $ReadOnlyArray<AnyFunction>): AnyFunction;
+    overEvery(predicates: $ReadOnlyArray<AnyFunction>): AnyFunction;
+    allPass(predicates: $ReadOnlyArray<AnyFunction>): AnyFunction;
+    overSome(predicates: $ReadOnlyArray<AnyFunction>): AnyFunction;
+    anyPass(predicates: $ReadOnlyArray<AnyFunction>): AnyFunction;
     property:
       & ((
         path: Path
-      ) => ((object: Object | $ReadOnlyArray<any>) => any))
-      & ((path: Path, object: Object | $ReadOnlyArray<any>) => any);
+      ) => ((object: AnyObject | $ReadOnlyArray<any>) => any))
+      & ((path: Path, object: AnyObject | $ReadOnlyArray<any>) => any);
     propertyOf:
-      & ((object: Object) => ((path: Path) => Function))
-      & ((object: Object, path: Path) => Function);
+      & ((object: AnyObject) => ((path: Path) => AnyFunction))
+      & ((object: AnyObject, path: Path) => AnyFunction);
     range:
       & ((start: number) => ((end: number) => Array<number>))
-      & (start: number, end: number) => Array<number>;
+      & ((start: number, end: number) => Array<number>);
     rangeStep:
       & ((
       step: number
@@ -3551,7 +3764,7 @@ declare module "lodash/fp" {
         ((start: number, end: number) => Array<number>)))
       & ((step: number, start: number) => ((end: number) => Array<number>))
       & ((step: number, start: number, end: number) => Array<number>);
-    runInContext(context: Object): Function;
+    runInContext(context: AnyObject): AnyFunction;
 
     stubArray(): Array<any>;
     stubFalse(): false;
@@ -3561,8 +3774,8 @@ declare module "lodash/fp" {
     stubTrue(): true;
     T(): true;
     times:
-      & (<T>(iteratee: (i: number) => T) => ((n: number) => Array<T>))
-      & (<T>(iteratee: (i: number) => T, n: number) => Array<T>);
+      & (<T>(iteratee: (this: any, i: number) => T) => ((n: number) => Array<T>))
+      & (<T>(iteratee: (this: any, i: number) => T, n: number) => Array<T>);
     toPath(value: any): Array<string>;
     uniqueId(prefix: string): string;
 

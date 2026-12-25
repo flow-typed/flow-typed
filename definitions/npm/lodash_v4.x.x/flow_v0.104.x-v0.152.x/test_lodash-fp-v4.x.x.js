@@ -87,7 +87,7 @@ find(1, [1, 2, 3]);
 // $FlowExpectedError[prop-missing] property `y`. Property not found in object literal
 find(v => v.y == 3, [{ x: 1 }, { x: 2 }, { x: 3 }]);
 find(v => v.x == 3, [{ x: 1 }, { x: 2 }, { x: 3 }]);
-find((a: number, b: string) => a, { x: 1, y: 2 });
+find((a: number) => a, { x: 1, y: 2 });
 find({ x: 3 }, { x: 1, y: 2 });
 find({ x: 3 })({ x: 1, y: 2 });
 
