@@ -44,7 +44,7 @@ const status: number = h.status;
 
 h.text().then((t: string) => t); // correct
 // $FlowExpectedError[incompatible-type]
-h.text().then((t: Buffer) => t); // incorrect
+h.text().then((t: Blob) => t); // incorrect
 h.arrayBuffer().then((ab: ArrayBuffer) => ab); // correct
 // $FlowExpectedError[incompatible-type]
-h.arrayBuffer().then((ab: Buffer) => ab); // incorrect
+h.arrayBuffer().then((ab: Blob) => ab); // incorrect

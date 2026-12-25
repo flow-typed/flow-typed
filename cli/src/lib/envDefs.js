@@ -3,6 +3,7 @@ import path from 'path';
 import semver from 'semver';
 
 import {getCacheRepoDir} from './cacheRepoUtils';
+import {verifySignedCode} from './codeSign';
 import {fs} from './node';
 import {ValidationError} from './ValidationError';
 import {
@@ -20,7 +21,15 @@ type EnvLibDef = {
   flowVersion: FlowVersion,
   path: string,
   testFilePaths: Array<string>,
+  // Names of the other env definitions this one needs, see `envDeps` in the
+  // `config.json` next to it.
+  envDeps: Array<string>,
 };
+
+// The env definitions don't pass on 0.329.0 and later yet, so adding more of
+// them there only adds errors. From 0.333.0 Flow also ships its own DOM types
+// again, which the browser envs would redeclare.
+const FLOW_VERSIONS_NEEDING_ENV_DEPS = '<0.329.0';
 
 export const getEnvDefs = async (): Promise<Array<EnvLibDef>> => {
   const definitionsDir = path.join(getCacheRepoDir(), 'definitions');
@@ -95,6 +104,7 @@ async function extractEnvDefs(
     parsedFlowDirs.map(async ([flowDirPath, flowVersion]) => {
       const testFilePaths = [...commonTestFiles];
       let libDefFilePath: null | string = null;
+      let envDeps: Array<string> = [];
       (await fs.readdir(flowDirPath)).forEach(flowDirItem => {
         const flowDirItemPath = path.join(flowDirPath, flowDirItem);
         const flowDirItemStat = fs.statSync(flowDirItemPath);
@@ -105,6 +115,10 @@ async function extractEnvDefs(
 
           // Is this the config file?
           if (flowDirItem === 'config.json') {
+            const config = JSON.parse(
+              fs.readFileSync(flowDirItemPath, 'utf-8'),
+            );
+            envDeps = Object.keys(config.envDeps ?? {});
             return;
           }
 
@@ -146,6 +160,7 @@ async function extractEnvDefs(
         flowVersion,
         path: libDefFilePath,
         testFilePaths,
+        envDeps,
       });
     }),
   );
@@ -179,6 +194,65 @@ export const findEnvDef = (
         return true;
     }
   })[0];
+};
+
+/**
+ * Add the env definitions that the given ones depend on, directly or through
+ * another env. Names in `ignoreDefs` are not added as a dependency.
+ */
+export const withEnvDeps = (
+  envs: Array<string>,
+  flowVersion: FlowVersion,
+  useCacheUntil: number,
+  envDefs: Array<EnvLibDef>,
+  ignoreDefs: Array<string>,
+): Array<string> => {
+  if (
+    !semver.satisfies(
+      flowVersionToSemver(flowVersion),
+      FLOW_VERSIONS_NEEDING_ENV_DEPS,
+    )
+  ) {
+    return envs;
+  }
+
+  // A Set also visits the values that are added while looping over it.
+  const allEnvs = new Set(envs);
+  const ignored = new Set(ignoreDefs.map(ignoreDef => ignoreDef.trim()));
+  for (const env of allEnvs) {
+    const def = findEnvDef(env, flowVersion, useCacheUntil, envDefs);
+    def?.envDeps.forEach(dep => {
+      if (!ignored.has(dep)) allEnvs.add(dep);
+    });
+  }
+  return [...allEnvs];
+};
+
+/**
+ * Find env definitions that flow-typed installed earlier and that are not in
+ * `wantedEnvs`, for example dependencies that only an older Flow version
+ * needed. Files that were written or changed by hand are left out.
+ */
+export const findUnusedEnvs = async (
+  envDirPath: string,
+  wantedEnvs: Array<string>,
+  envDefs: Array<EnvLibDef>,
+): Promise<Array<string>> => {
+  if (!(await fs.exists(envDirPath))) return [];
+
+  const knownEnvs = new Set(envDefs.map(def => def.name));
+  return (await fs.readdir(envDirPath))
+    .filter(fileName => path.extname(fileName) === '.js')
+    .map(fileName => path.basename(fileName, '.js'))
+    .filter(
+      env =>
+        knownEnvs.has(env) &&
+        !wantedEnvs.includes(env) &&
+        verifySignedCode(
+          fs.readFileSync(path.join(envDirPath, `${env}.js`), 'utf-8'),
+        ),
+    )
+    .sort();
 };
 
 export async function getEnvDefVersionHash(
