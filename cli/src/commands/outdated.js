@@ -12,11 +12,12 @@ import {
 } from '../lib/npm/npmLibDefs';
 import {fs} from '../lib/node';
 import {determineFlowSpecificVersion} from '../lib/flowVersion';
-import {signCodeStream} from '../lib/codeSign';
+import {signCodeStream, verifySignedCode} from '../lib/codeSign';
 import {CACHE_REPO_EXPIRY, getCacheRepoDir} from '../lib/cacheRepoUtils';
-import {getFtConfig} from '../lib/ftConfig';
+import {getFtConfig, getIgnoreDefs} from '../lib/ftConfig';
 import {
   findEnvDef,
+  findUnusedEnvs,
   getEnvDefVersionHash,
   getEnvDefs,
   withEnvDeps,
@@ -193,8 +194,15 @@ export async function run(args: Args): Promise<number> {
 
   if (Array.isArray(env)) {
     const envDefs = await getEnvDefs();
+    const allEnvs = withEnvDeps(
+      env,
+      flowVersion,
+      useCacheUntil,
+      envDefs,
+      getIgnoreDefs(cwd, libdefDir, ftConfig),
+    );
     await Promise.all(
-      withEnvDeps(env, flowVersion, useCacheUntil, envDefs).map(async en => {
+      allEnvs.map(async en => {
         if (typeof en !== 'string') return;
 
         const def = await findEnvDef(en, flowVersion, useCacheUntil, envDefs);
@@ -215,6 +223,9 @@ export async function run(args: Args): Promise<number> {
             return;
           } else {
             const installedDef = fs.readFileSync(localDefPath, 'utf-8');
+            // `flow-typed update` keeps these, see `installEnvLibDefs`
+            if (!env.includes(en) && !verifySignedCode(installedDef)) return;
+
             const installedSignatureArray = pullSignature(installedDef);
 
             const repoVersion = await getEnvDefVersionHash(
@@ -247,6 +258,19 @@ export async function run(args: Args): Promise<number> {
         }
       }),
     );
+
+    const unusedEnvs = await findUnusedEnvs(
+      path.join(flowProjectRoot, libdefDir, 'environments'),
+      allEnvs,
+      envDefs,
+    );
+    unusedEnvs.forEach(en => {
+      outdatedList.push({
+        name: en,
+        message:
+          'Your `env` config does not need this env def with your version of flow. Delete it unless one of your dependencies needs it',
+      });
+    });
   }
 
   if (outdatedList.length > 0) {

@@ -12,6 +12,7 @@ import {signCodeStream, verifySignedCode} from '../lib/codeSign';
 import {
   getEnvDefs,
   findEnvDef,
+  findUnusedEnvs,
   getEnvDefVersionHash,
   withEnvDeps,
 } from '../lib/envDefs';
@@ -22,7 +23,7 @@ import {
   determineFlowSpecificVersion,
   type FlowVersion,
 } from '../lib/flowVersion';
-import {getFtConfig, type FtConfig} from '../lib/ftConfig';
+import {getFtConfig, getIgnoreDefs, type FtConfig} from '../lib/ftConfig';
 import {fs, path, child_process} from '../lib/node';
 import {
   findNpmLibDef,
@@ -211,6 +212,9 @@ export async function run(args: Args): Promise<number> {
       libdefDir,
       useCacheUntil,
       Boolean(args.overwrite),
+      getIgnoreDefs(cwd, libdefDir, ftConfig),
+      // Envs that other packages ask for are only all known in a full install
+      explicitLibDefs.length === 0,
     );
     if (envLibDefResult !== 0) {
       return envLibDefResult;
@@ -237,6 +241,8 @@ async function installEnvLibDefs(
   libdefDir: string,
   useCacheUntil: number,
   overwrite: boolean,
+  ignoreDefs: Array<string>,
+  reportUnused: boolean,
 ): Promise<number> {
   if (env) {
     console.log(
@@ -264,11 +270,19 @@ async function installEnvLibDefs(
     );
     await mkdirp(flowTypedDirPath);
 
+    const allEnvs = withEnvDeps(
+      env,
+      flowVersion,
+      useCacheUntil,
+      envDefs,
+      ignoreDefs,
+    );
+
     // Go through each env and try to install a libdef of the same name
     // for the given flow version,
     // if none is found throw a warning and continue. We shouldn't block the user.
     await Promise.all(
-      withEnvDeps(env, flowVersion, useCacheUntil, envDefs).map(async en => {
+      allEnvs.map(async en => {
         if (typeof en === 'string') {
           const def = await findEnvDef(en, flowVersion, useCacheUntil, envDefs);
 
@@ -279,7 +293,10 @@ async function installEnvLibDefs(
             if (envAlreadyInstalled) {
               const localFile = fs.readFileSync(defLocalPath, 'utf-8');
 
-              if (!verifySignedCode(localFile) && !overwrite) {
+              // Nobody asked for an env that is only here as a dependency, so
+              // never replace a file of the user's with it.
+              const isListed = env.includes(en);
+              if (!verifySignedCode(localFile) && !(overwrite && isListed)) {
                 listItem(
                   en,
                   colors.red(
@@ -295,7 +312,9 @@ async function installEnvLibDefs(
                     `Read more at https://github.com/flow-typed/flow-typed/blob/main/CONTRIBUTING.md`,
                   ),
                   colors.yellow(
-                    `Use --overwrite to overwrite the existing env defs.`,
+                    isListed
+                      ? `Use --overwrite to overwrite the existing env defs.`
+                      : `It was kept because another env needs ${en}. To replace it, delete the file and install again.`,
                   ),
                 );
                 return;
@@ -328,6 +347,25 @@ async function installEnvLibDefs(
         }
       }),
     );
+
+    if (reportUnused) {
+      const unusedEnvs = await findUnusedEnvs(
+        flowTypedDirPath,
+        allEnvs,
+        envDefs,
+      );
+      unusedEnvs.forEach(en => {
+        const defLocalPath = path.join(flowTypedDirPath, `${en}.js`);
+        listItem(
+          en,
+          colors.yellow(
+            `No longer needed with your config and version of flow, but flow still loads it. You can delete .${
+              path.sep
+            }${path.relative(flowProjectRoot, defLocalPath)}`,
+          ),
+        );
+      });
+    }
   }
 
   return 0;
@@ -378,24 +416,7 @@ async function installNpmLibDefs({
 
   const libdefsToSearchFor: Map<string, string> = new Map();
 
-  let ignoreDefs: Array<string>;
-
-  if (Array.isArray(ftConfig.ignore)) {
-    ignoreDefs = ftConfig.ignore;
-  } else {
-    try {
-      ignoreDefs = fs
-        .readFileSync(path.join(cwd, libdefDir, '.ignore'), 'utf-8')
-        .replace(/"/g, '')
-        .split('\n');
-    } catch (err) {
-      // If the error is unrelated to file not existing we should continue throwing
-      if (err.code !== 'ENOENT') {
-        throw err;
-      }
-      ignoreDefs = [];
-    }
-  }
+  const ignoreDefs = getIgnoreDefs(cwd, libdefDir, ftConfig);
 
   let workspacesPkgJsonData;
 

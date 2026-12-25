@@ -1623,6 +1623,8 @@ declare type jsx$HTMLElementProps = {||}`;
       const installNodeEnv = async (
         FLOWPROJ_DIR: string,
         flowVersion: string,
+        config: {ignore?: Array<string>} = {},
+        overwrite: boolean = false,
       ) => {
         await Promise.all([
           writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
@@ -1634,10 +1636,11 @@ declare type jsx$HTMLElementProps = {||}`;
           touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
           fs.writeJson(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'), {
             env: ['node'],
+            ...config,
           }),
         ]);
 
-        await run({...defaultRunProps, rootDir: FLOWPROJ_DIR});
+        await run({...defaultRunProps, overwrite, rootDir: FLOWPROJ_DIR});
 
         return (
           await fs.readdir(
@@ -1656,11 +1659,68 @@ declare type jsx$HTMLElementProps = {||}`;
         });
       });
 
-      it('does not install dependent envs once flow ships the DOM types itself', () => {
+      it.each(['^0.329.0', '^0.333.0'])(
+        'does not install dependent envs on flow %s',
+        flowVersion => {
+          return fakeProjectEnv(async FLOWPROJ_DIR => {
+            expect(await installNodeEnv(FLOWPROJ_DIR, flowVersion)).toEqual([
+              'node.js',
+            ]);
+          });
+        },
+      );
+
+      it('does not install dependent envs that are ignored', () => {
         return fakeProjectEnv(async FLOWPROJ_DIR => {
+          expect(
+            await installNodeEnv(FLOWPROJ_DIR, '^0.293.0', {
+              ignore: ['dom', 'node'],
+            }),
+          ).toEqual(['node.js', 'streams.js']);
+        });
+      });
+
+      it('only overwrites hand-written envs that are listed', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          const envDir = path.join(FLOWPROJ_DIR, 'flow-typed', 'environments');
+          const readEnv = env =>
+            fs.readFileSync(path.join(envDir, env), 'utf-8');
+          const handWritten = 'declare type mine = string;\n';
+          await mkdirp(envDir);
+          await fs.writeFile(path.join(envDir, 'dom.js'), handWritten);
+          await fs.writeFile(path.join(envDir, 'node.js'), handWritten);
+
+          await installNodeEnv(FLOWPROJ_DIR, '^0.293.0', {}, true);
+
+          expect(readEnv('dom.js')).toEqual(handWritten);
+          expect(readEnv('node.js')).toContain('node$Example');
+          expect(readEnv('streams.js')).toContain('streams$Example');
+        });
+      });
+
+      it('reports installed envs that are no longer needed after a flow upgrade', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          const reported = () =>
+            (console.log: any).mock.calls
+              .map(args => args.join(' '))
+              .filter(line => line.includes('No longer needed'));
+
+          await installNodeEnv(FLOWPROJ_DIR, '^0.293.0');
+          expect(reported()).toEqual([]);
+
+          await fs.writeFile(
+            path.join(FLOWPROJ_DIR, 'flow-typed', 'environments', 'dom.js'),
+            'declare type mine = string;\n',
+          );
+          // Nothing is deleted
           expect(await installNodeEnv(FLOWPROJ_DIR, '^0.333.0')).toEqual([
+            'dom.js',
             'node.js',
+            'streams.js',
           ]);
+          // `dom.js` is the user's own file now
+          expect(reported()).toHaveLength(1);
+          expect(reported()[0]).toContain('streams.js');
         });
       });
     });

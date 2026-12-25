@@ -400,5 +400,53 @@ declare module 'foo' {}`;
         );
       });
     });
+
+    it('reports envs left from an older flow, but not hand-written dependencies', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        const useFlow = flowVersion =>
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': flowVersion,
+            },
+          });
+        await Promise.all([
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          useFlow('^0.293.0'),
+          fs.writeJson(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'), {
+            env: ['node'],
+          }),
+        ]);
+        await install({
+          overwrite: false,
+          verbose: false,
+          skip: false,
+          skipFlowRestart: true,
+          explicitLibDefs: [],
+        });
+
+        await useFlow('^0.333.0');
+        await run({});
+        expect(console.log).toHaveBeenLastCalledWith(
+          table([
+            ['Name', 'Details'],
+            [
+              'dom',
+              'Your `env` config does not need this env def with your version of flow. Delete it unless one of your dependencies needs it',
+            ],
+          ]),
+        );
+
+        await useFlow('^0.293.0');
+        await fs.writeFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'environments', 'dom.js'),
+          'declare type mine = string;\n',
+        );
+        await run({});
+        expect(console.log).toHaveBeenLastCalledWith(
+          'All your lib defs are up to date!',
+        );
+      });
+    });
   });
 });
