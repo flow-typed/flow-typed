@@ -9,12 +9,15 @@ import {
 } from '../runTests';
 import {path} from '../../lib/node';
 
-const runTest = async (mockConsole: boolean) => {
+const runTest = async (
+  mockConsole: boolean,
+  testPattern: string = 'regression-1385_v1.x.x',
+) => {
   if (mockConsole) {
     jest.spyOn(console, 'log').mockImplementation(jest.fn());
   }
   const args = {
-    testPatterns: ['regression-1385_v1.x.x'],
+    testPatterns: [testPattern],
     numberOfFlowVersions: 2, // this can be reduced to 1 when latest flow release is not ignored
     path: path.join(__dirname, '__runTests-fixtures__'),
   };
@@ -43,6 +46,10 @@ describe('run-tests (command)', () => {
       expect(lastErrorMsg).toContain(expectedError);
     });
   });
+
+  it('runs definitions whose config has deps but no envDeps', async () => {
+    expect(await runTest(true, 'config-deps_v1.x.x')).toEqual(0);
+  }, 60000);
 
   describe('writeFlowConfig', () => {
     const fixtureBasePath = path.join(

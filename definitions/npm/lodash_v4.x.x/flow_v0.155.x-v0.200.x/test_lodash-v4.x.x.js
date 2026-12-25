@@ -237,8 +237,8 @@ describe('Array', () => {
     zipWith(readOnlyArray, readOnlyArray, readOnlyArray, (a: number, b: number, c: number) => [a, b, c]);
     zipWith(readOnlyArray, readOnlyArray, readOnlyArray, readOnlyArray);
     zipWith(readOnlyArray, readOnlyArray, readOnlyArray, readOnlyArray, (a: number, b: number, c: number, d: number) => [a, b, c, d]);
-    // $FlowExpectedError[unsafe-addition] `x` should be a `string`, `y` a `number`
-    zipWith(["a", "b", "c"], [1, 2, 3]).map(([x, y]) => x * y);
+    // $FlowExpectedError[incompatible-cast] `x` should be a `string`, `y` a `number`
+    zipWith(["a", "b", "c"], [1, 2, 3]).map(([x, y]) => (x: number) * y);
   });
 });
 
@@ -362,7 +362,7 @@ describe('Collection', () => {
     (f(objectOrNullOrVoid, (v: number, k: string, c: ObjectOrNullOrVoid) => {}): number[]);
 
     // $FlowExpectedError[incompatible-call] first arg should be array or object type is wrong
-    f(123, function(o) { return !o.active; });
+    f(123, function(o: any) { return !o.active; });
     // $FlowExpectedError[incompatible-cast] return type is wrong
     (f(users, function(o) { return !o.active; }): boolean);
   };
@@ -528,7 +528,6 @@ describe('Collection', () => {
 
   it('invokeMap', function () {
     (invokeMap([[5, 1, 7], [3, 2, 1]], 'sort'): number[][]);
-    // $FlowExpectedError[incompatible-call]
     // $FlowExpectedError[method-unbinding] caused using string split function
     (invokeMap(['123', '456'], String.prototype.split, ''): string[][]);
 
@@ -743,6 +742,24 @@ describe('Function', () => {
     // $FlowExpectedError[incompatible-call] memoize retains type information
     memoized = memoize(() => {});
   });
+
+  it('memoize cache', () => {
+    const memoized = memoize((a: number) => "foo");
+    memoized.cache.set(1, "bar");
+    memoized.cache.clear();
+    const cacheHas: boolean = memoized.cache.has(1);
+    const cacheDeleted: boolean = memoized.cache.delete(1);
+    const cacheValue: string | void = memoized.cache.get(1);
+    const cachePlain: (a: number) => string = memoized;
+    memoized.cache = new Map<number, string>();
+    [1, 2].map(memoize((n: number) => n * 2));
+    // $FlowExpectedError[prop-missing] the cache only has the methods lodash needs
+    memoize((a: number) => "foo").cache.missing;
+    // $FlowExpectedError[incompatible-call] cached values have the return type of the function
+    const cacheWrongValue: number | void = memoize((a: number) => "foo").cache.get(1);
+    // $FlowExpectedError[incompatible-call] the result keeps its return type
+    const cacheWrongPlain: (a: number) => number = memoize((a: number) => "foo");
+  });
 });
 
 describe('Lang', () => {
@@ -840,13 +857,12 @@ describe('Object', () => {
   });
 
   it('keys', () => {
-    function Foo() {
-      this.a = 1;
-      this.b = 2;
+    class Foo {
+      a: number = 1;
+      b: number = 2;
     }
-    Foo.prototype.c = 3;
 
-    (keys(new Foo): string[]);
+    (keys(new Foo()): string[]);
     (keys('hi'): string[]);
   });
 

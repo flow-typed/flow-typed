@@ -237,8 +237,8 @@ describe('Array', () => {
     zipWith(readOnlyArray, readOnlyArray, readOnlyArray, (a: number, b: number, c: number) => [a, b, c]);
     zipWith(readOnlyArray, readOnlyArray, readOnlyArray, readOnlyArray);
     zipWith(readOnlyArray, readOnlyArray, readOnlyArray, readOnlyArray, (a: number, b: number, c: number, d: number) => [a, b, c, d]);
-    // $FlowExpectedError[unsafe-addition] `x` should be a `string`, `y` a `number`
-    zipWith(["a", "b", "c"], [1, 2, 3]).map(([x, y]) => x * y);
+    // $FlowExpectedError[incompatible-cast] `x` should be a `string`, `y` a `number`
+    zipWith(["a", "b", "c"], [1, 2, 3]).map(([x, y]) => (x: number) * y);
   });
 });
 
@@ -261,14 +261,14 @@ describe('Collection', () => {
     (countBy(objectOrNullOrVoid, (v: number) => v): { [string]: number, ... });
     (countBy(arrayOrObjectOrString, (v: number | string) => v): { [string]: number, ... });
 
-    // $FlowExpectedError[incompatible-cast] wrong return type
+    // $FlowExpectedError[incompatible-call] wrong return type
     (countBy(["one", "two", "three"], "length"): { [string]: string, ... });
     // $FlowExpectedError[incompatible-call] wrong first argument
     countBy(123, "length");
     // $FlowExpectedError[incompatible-call] wrong value type
     countBy(["one", "two", "three"], (v: boolean) => v);
     // $FlowExpectedError[incompatible-call] wrong indexer type
-    countBy(["one", "two", "three"], (v, arg2: number) => arg2);
+    countBy(["one", "two", "three"], (v: string, arg2: number) => arg2);
   });
 
   /**
@@ -362,8 +362,8 @@ describe('Collection', () => {
     (f(objectOrNullOrVoid, (v: number, k: string, c: ObjectOrNullOrVoid) => {}): number[]);
 
     // $FlowExpectedError[incompatible-call] first arg should be array or object type is wrong
-    f(123, function(o) { return !o.active; });
-    // $FlowExpectedError[incompatible-cast] return type is wrong
+    f(123, function(o: any) { return !o.active; });
+    // $FlowExpectedError[incompatible-call] return type is wrong
     (f(users, function(o) { return !o.active; }): boolean);
   };
 
@@ -395,7 +395,7 @@ describe('Collection', () => {
     (f([1, 2, 3], x => x == 1): number | void);
 
     (f(readOnlyArray, (v: number) => false): number | void);
-    (f(arrayOrNullOrVoid, v => !!v, null): number | void);
+    (f(arrayOrNullOrVoid, (v: number) => !!v, null): number | void);
 
     (f(indexerObject, (v: number, k: string, c: IndexerObject) => {}): number | void);
     (f(exactObject, (v: number, k: string, c: ExactObject) => !!v): number | void);
@@ -410,7 +410,7 @@ describe('Collection', () => {
     f([1, 2, 3], 1);
     // $FlowExpectedError[prop-missing] property `y` not found in object literal
     f([{ x: 1 }, { x: 2 }, { x: 3 }], v => v.y == 3);
-    // $FlowExpectedError[incompatible-cast] function may not find the item, therefore `void` is always a valid result
+    // $FlowExpectedError[incompatible-call] function may not find the item, therefore `void` is always a valid result
     (f(users, function(o) { return o.age < 40; }): User);
   }
 
@@ -429,7 +429,7 @@ describe('Collection', () => {
     (flatMap([1, 2, 3], (n: number, i: number, c: number[]) => n): number[]);
     (flatMap(['a', 'b', 'c'], (v: string, i: number, c: string[]) => [v, c[0], i]): (number | string)[]);
     // $FlowExpectedError[incompatible-call] array index is a number
-    (flatMap(['a', 'b', 'c'], (v, i: string) => [v, v]));
+    (flatMap(['a', 'b', 'c'], (v: string, i: string) => [v, v]));
 
     (flatMap(['a', 'b', 'c'], (v: string, i: number, c: string[]) => [{ v, i }]): ({| v: string, i: number |})[]);
     flatMap([{ a: [1, 2] }, { a: [3,4] }], 'a');
@@ -446,7 +446,7 @@ describe('Collection', () => {
     (flatMap(objectOrNullOrVoid, (n: number, k: string, c: ObjectOrNullOrVoid) => [n, n]): number[]);
     (flatMap(arrayOrObjectOrString, (n: number| string, k: number | string, c: ArrayOrObjectOrString) => [n, n]): (number| string)[]);
     // $FlowExpectedError[incompatible-call] key cannot be only string since index is `number` for array
-    flatMap(arrayOrObjectOrString, (n, k: string) => [n, n]);
+    flatMap(arrayOrObjectOrString, (n: number | string, k: string) => [n, n]);
   });
 
   it('flatMapDeep', () => {
@@ -465,7 +465,7 @@ describe('Collection', () => {
     (flatMapDeep(objectOrNullOrVoid, (n: number, k: string, c: ObjectOrNullOrVoid) => [[[n, n]]]): number[]);
     (flatMapDeep(arrayOrObjectOrString, (n: number| string, k: number | string, c: ArrayOrObjectOrString) => [[[n, n]]]): (number| string)[]);
     // $FlowExpectedError[incompatible-call] key cannot be only string since index is `number` for array
-    flatMapDeep(arrayOrObjectOrString, (n, k: string) => [[[n, n]]]);
+    flatMapDeep(arrayOrObjectOrString, (n: number | string, k: string) => [[[n, n]]]);
   });
 
   it('flatMapDepth', () => {
@@ -484,7 +484,7 @@ describe('Collection', () => {
     (flatMapDepth(objectOrNullOrVoid, (n: number, k: string, c: ObjectOrNullOrVoid) => [[[n, n]]], 2): number[]);
     (flatMapDepth(arrayOrObjectOrString, (n: number| string, k: number | string, c: ArrayOrObjectOrString) => [[[n, n]]], 2): (number| string)[]);
     // $FlowExpectedError[incompatible-call] key cannot be only string since index is `number` for array
-    flatMapDepth(arrayOrObjectOrString, (n, k: string) => [[[n, n]]], 2);
+    flatMapDepth(arrayOrObjectOrString, (n: number | string, k: string) => [[[n, n]]], 2);
   });
 
   it('forEach', () => {
@@ -528,13 +528,10 @@ describe('Collection', () => {
 
   it('invokeMap', function () {
     (invokeMap([[5, 1, 7], [3, 2, 1]], 'sort'): number[][]);
-    // $FlowExpectedError[incompatible-call]
-    // $FlowExpectedError[method-unbinding] caused using string split function
-    (invokeMap(['123', '456'], String.prototype.split, ''): string[][]);
+    (invokeMap(['123', '456'], 'split', ''): string[][]);
 
-    // $FlowExpectedError[incompatible-call]
-    // $FlowExpectedError[method-unbinding] caused using string split function
-    invokeMap([123, 456], String.prototype.split, '');
+    // $FlowExpectedError[incompatible-call] the elements are not strings
+    invokeMap([123, 456], (value: string) => value);
   })
 
   it('keyBy', () => {
@@ -553,9 +550,8 @@ describe('Collection', () => {
       { id: 7 }
     ];
     const keyByTest_map: KeyByTest$ByNumber<KeyByTest$Record> = {
-      [keyByTest_array[0].id]: keyByTest_array[0],
-      [keyByTest_array[1].id]: keyByTest_array[1],
-      [keyByTest_array[2].id]: keyByTest_array[2]
+      [4]: keyByTest_array[1],
+      [7]: keyByTest_array[2]
     };
     (keyBy(keyByTest_map, "id"): KeyByTest$ByNumberMaybe<KeyByTest$Record>);
   });
@@ -575,7 +571,7 @@ describe('Collection', () => {
     (map(tuple, val => val + 2): number[]);
     //$FlowExpectedError[prop-missing] cannot push to tuple
     map(tuple, (val, nothing, tupleArray) => tupleArray.push(123));
-    //$FlowExpectedError[invalid-tuple-arity] wrong return type
+    // $FlowExpectedError[incompatible-call] wrong return type
     (map(tuple, val => val + 2): [number, number]);
 
     // Array#map, lodash.map, lodash#map
@@ -631,7 +627,7 @@ describe('Collection', () => {
       return flattened.concat(other);
     }, []): number[]);
 
-    // $FlowExpectedError[incompatible-cast] return type
+    // $FlowExpectedError[incompatible-call] return type
     (f([1, 2], function(sum, n) { return sum + n;}, 0): string);
 
     (f(readOnlyArray, (r: number, v: number, i: number) => r + v, 0): number);
@@ -673,7 +669,7 @@ describe('Collection', () => {
     (sampleSize(readOnlyIndexerObject, 2): number[]);
     (sampleSize({ a: 1, b: 'abc' }, 2): (number| string)[]);
 
-    // $FlowExpectedError[incompatible-cast]
+    // $FlowExpectedError[incompatible-call]
     // $FlowExpectedError[extra-arg]
     (shuffle({ a: 1, b: 'abc' }, 2): number[]);
   });
@@ -684,7 +680,7 @@ describe('Collection', () => {
     (shuffle(readOnlyIndexerObject): number[]);
     (shuffle(readOnlyIndexerObject): (number | string)[]);
 
-    // $FlowExpectedError[incompatible-cast]
+    // $FlowExpectedError[incompatible-call]
     (shuffle({ a: 1, b: 'abc' }): number[]);
   });
 
@@ -740,8 +736,26 @@ describe('Function', () => {
 
   it('memoize', () => {
     var memoized: (a: number) => string = memoize((a: number) => "foo");
-    // $FlowExpectedError[incompatible-call] memoize retains type information
+    // $FlowExpectedError[incompatible-type] memoize retains type information
     memoized = memoize(() => {});
+  });
+
+  it('memoize cache', () => {
+    const memoized = memoize((a: number) => "foo");
+    memoized.cache.set(1, "bar");
+    memoized.cache.clear();
+    const cacheHas: boolean = memoized.cache.has(1);
+    const cacheDeleted: boolean = memoized.cache.delete(1);
+    const cacheValue: string | void = memoized.cache.get(1);
+    const cachePlain: (a: number) => string = memoized;
+    memoized.cache = new Map<number, string>();
+    [1, 2].map(memoize((n: number) => n * 2));
+    // $FlowExpectedError[prop-missing] the cache only has the methods lodash needs
+    memoize((a: number) => "foo").cache.missing;
+    // $FlowExpectedError[incompatible-type] cached values have the return type of the function
+    const cacheWrongValue: number | void = memoize((a: number) => "foo").cache.get(1);
+    // $FlowExpectedError[incompatible-type] the result keeps its return type
+    const cacheWrongPlain: (a: number) => number = memoize((a: number) => "foo");
   });
 });
 
@@ -840,20 +854,19 @@ describe('Object', () => {
   });
 
   it('keys', () => {
-    function Foo() {
-      this.a = 1;
-      this.b = 2;
+    class Foo {
+      a: number = 1;
+      b: number = 2;
     }
-    Foo.prototype.c = 3;
 
-    (keys(new Foo): string[]);
+    (keys(new Foo()): string[]);
     (keys('hi'): string[]);
   });
 
   it('omitBy', () => {
-    (omitBy({ a: 2, b: 3, c: 4 }, num => num % 2): { [prop: string]: number, ... });
-    (omitBy(null, num => num % 2): {...});
-    (omitBy(undefined, num => num % 2): {...});
+    (omitBy({ a: 2, b: 3, c: 4 }, (num: number) => num % 2): { [prop: string]: number, ... });
+    (omitBy(null, (num: number) => num % 2): {...});
+    (omitBy(undefined, (num: number) => num % 2): {...});
     (omitBy({ [1]: 1, [2]: 2 }, num => num === 2): { [prop: number]: number, ... });
   });
 
@@ -868,9 +881,9 @@ describe('Object', () => {
   });
 
   it('pickBy', () => {
-    (pickBy({ a: 2, b: 3, c: 4 }, num => num % 2): { [prop: string]: number, ... });
-    (pickBy(null, num => num % 2): {...});
-    (pickBy(undefined, num => num % 2): {...});
+    (pickBy({ a: 2, b: 3, c: 4 }, (num: number) => num % 2): { [prop: string]: number, ... });
+    (pickBy(null, (num: number) => num % 2): {...});
+    (pickBy(undefined, (num: number) => num % 2): {...});
     (pickBy({ [1]: 1, [2]: 2 }, num => num === 2): { [prop: number]: number, ... });
     (pickBy(readOnlyIndexerObject, num => num === 2): { [prop: number]: number, ... });
   });
@@ -933,7 +946,7 @@ describe('Util', () => {
     // $FlowExpectedError[incompatible-cast] string. This type is incompatible with number
     (times(5): string[]);
     (times(5, (i: number) => i + 1): number[]);
-    // $FlowExpectedError[incompatible-cast] string. This type is incompatible with number
+    // $FlowExpectedError[incompatible-call] string. This type is incompatible with number
     (times(5, (i: number) => JSON.stringify(i)): number[]);
   });
 });

@@ -39,6 +39,7 @@ import noop from "lodash/fp/noop";
 import pipe from "lodash/fp/pipe";
 import compose from "lodash/fp/compose";
 import includes from "lodash/fp/includes";
+import memoize from "lodash/fp/memoize";
 import pick from "lodash/fp/pick";
 
 /**
@@ -48,8 +49,8 @@ filter("x", [{ x: 1 }, { x: 2 }]);
 filter("x")([{ x: 1 }, { x: 2 }]);
 filter("x", { a: { x: 1 }, b: { x: 2 } });
 filter("x")({ a: { x: 1 }, b: { x: 2 } });
-filter((v: { y?: number, ... }) => v.y)({ a: { x: 1 }, b: { x: 2 } })[0].x;
-// $FlowExpectedError[incompatible-call]
+filter((v: { y?: number, ... }) => v.y)({ a: { x: 1 }, b: { x: 2 } })[0].y;
+// $FlowExpectedError[incompatible-type]
 filter((v: { y: number, ... }) => v.y)({ a: { x: 1 }, b: { x: 2 } });
 
 /**
@@ -70,7 +71,7 @@ countBy("length")({ one: "one", two: "two", three: "three" });
 /**
  * differenceBy
  */
-differenceBy(Math.floor, ([2.1, 1.2]: $ReadOnlyArray<any>), [2.3, 3.4]);
+differenceBy(Math.floor, ([2.1, 1.2] as ReadonlyArray<any>), [2.3, 3.4]);
 differenceBy("x", [{ x: 2 }, { x: 1 }], [{ x: 1 }]);
 differenceBy("x")([{ x: 2 }, { x: 1 }], [{ x: 1 }]);
 
@@ -81,16 +82,16 @@ find(x => x * 1 == 3, [1, 2, 3]);
 findFrom(x => x == 2, 1, [1, 2, 3]);
 // $FlowExpectedError[invalid-compare] number cannot be compared to string
 find(x => x == "a", [1, 2, 3]);
-// $FlowExpectedError[incompatible-call] number. This type is incompatible with function type.
+// $FlowExpectedError[incompatible-type] number. This type is incompatible with function type.
 find(1, [1, 2, 3]);
 // $FlowExpectedError[prop-missing] property `y`. Property not found in object literal
 find(v => v.y == 3, [{ x: 1 }, { x: 2 }, { x: 3 }]);
 find(v => v.x == 3, [{ x: 1 }, { x: 2 }, { x: 3 }]);
-find((a: number, b: string) => a, { x: 1, y: 2 });
+find((a: number) => a, { x: 1, y: 2 });
 find({ x: 3 }, { x: 1, y: 2 });
 find({ x: 3 })({ x: 1, y: 2 });
 
-// $FlowExpectedError[incompatible-call] undefined. This type is incompatible with object type.
+// $FlowExpectedError[incompatible-type] undefined. This type is incompatible with object type.
 var result: Object = find("active", users);
 
 /**
@@ -179,12 +180,12 @@ keyBy(
 );
 keyBy("dir", [{ dir: "left", code: 97 }, { dir: "right", code: 100 }]);
 keyBy("dir")(
-  ([{ dir: "left", code: 97 }, { dir: "right", code: 100 }]: $ReadOnlyArray<any>)
+  ([{ dir: "left", code: 97 }, { dir: "right", code: 100 }] as ReadonlyArray<any>)
 );
 
 // Example of keying a map of objects by a number type
-type KeyByTest$ByNumber<T: Object> = { [number]: T, ... };
-type KeyByTest$ByNumberMaybe<T: ?Object> = { [number]: T, ... };
+type KeyByTest$ByNumber<T extends Object> = { [key: number]: T, ... };
+type KeyByTest$ByNumberMaybe<T extends ?Object> = { [key: number]: T, ... };
 type KeyByTest$Record = { id: number, ... };
 var keyByTest_array: Array<KeyByTest$Record> = [
   { id: 4 },
@@ -208,17 +209,17 @@ var keyByTest_map3: KeyByTest$ByNumberMaybe<KeyByTest$Record> = keyBy("id")(
 /**
  * map examples from the official doc
  */
-function square(n) {
+function square(n: number) {
   return n * n;
 }
 
 map(square, [4, 8]);
 map(square, { a: 4, b: 8 });
 
-var users = [{ user: "barney" }, { user: "fred" }];
+var usersToMap = [{ user: "barney" }, { user: "fred" }];
 
 // The `property` iteratee shorthand.
-map("user", users);
+map("user", usersToMap);
 
 /**
  * pullAllBy
@@ -254,7 +255,7 @@ isEqual("a", "b");
 isEqual({ x: 1 }, { y: 2 });
 isEqual({ x: 1 })({ y: 2 });
 
-// $FlowExpectedError[incompatible-call] function type expects no more than 2 arguments
+// $FlowExpectedError[incompatible-type] function type expects no more than 2 arguments
 isEqual(1, 2, 3);
 
 /**
@@ -262,7 +263,7 @@ isEqual(1, 2, 3);
  */
 range(0, 10)[4] == 4;
 range(0)(10)[4] == 4;
-// $FlowExpectedError[incompatible-call] string. This type is incompatible with number
+// $FlowExpectedError[incompatible-type] string. This type is incompatible with number
 range(0, "a");
 // $FlowExpectedError[invalid-compare] string cannot be compared to number
 range(0, 10)[4] == "a";
@@ -310,12 +311,12 @@ sortedUniqBy("x", [{ x: 1 }, { x: 1 }, { x: 2 }]);
 extend({ a: 1 }, { b: 2 }).a;
 extend({ a: 1 })({ b: 2 }).a;
 extend({ a: 1 }, { b: 2 }).b;
-// $FlowExpectedError[incompatible-use] property `c`. Property not found in object literal
-extend({ a: 1 }, { b: 2 }).c;
-// $FlowExpectedError[incompatible-use] property `c`. Poperty not found in object literal
-assignIn({ a: 1 }, { b: 2 }).c;
-// $FlowExpectedError[incompatible-use] property `c`. Poperty not found in object literal
-assignIn({ a: 1 })({ b: 2 }).c;
+// $FlowExpectedError[incompatible-type] property `c` not found in object literal
+(extend({ a: 1 }, { b: 2 }) as { c: number, ... });
+// $FlowExpectedError[incompatible-type] property `c` not found in object literal
+(assignIn({ a: 1 }, { b: 2 }) as { c: number, ... });
+// $FlowExpectedError[incompatible-type] property `c` not found in object literal
+(assignIn({ a: 1 })({ b: 2 }) as { c: number, ... });
 
 /**
  * xorBy
@@ -364,7 +365,7 @@ boolTrue = isString(undefined);
  * find
  */
 find(x => x == 1, [1, 2, 3]);
-// $FlowExpectedError[incompatible-call] number. This type is incompatible with function type.
+// $FlowExpectedError[incompatible-type] number. This type is incompatible with function type.
 find(1, [1, 2, 3]);
 
 // Copy pasted tests from iflow-lodash
@@ -381,7 +382,7 @@ var directStrings: string[];
 
 var allNums: number[];
 var numsAndStrList: Array<number | string>;
-var mixedList: Array<mixed>;
+var mixedList: Array<unknown>;
 allNums = concat(nums, nums);
 numsAndStrList = concat(nums, "123");
 numsAndStrList = concat(nums)("123");
@@ -389,10 +390,10 @@ numsAndStrList = concat(nums)(["123"]);
 numsAndStrList = concat(nums, ["123", "456"]);
 numsAndStrList = concat(nums, [1, 2, 3, "456"]);
 mixedList = concat(nums, [[1, 2, 3], "456"]);
-(concat(1, 2): number[]);
-(concat(1, [2]): number[]);
-(concat([1], [2]): number[]);
-(concat([1], 2): number[]);
+(concat(1, 2) as number[]);
+(concat(1, [2]) as number[]);
+(concat([1], [2]) as number[]);
+(concat([1], 2) as number[]);
 
 // Array#map, lodash.map, lodash#map
 nativeSquares = nums.map(function(num) {
@@ -458,10 +459,10 @@ flatMap(n => [n, n], { a: 1, b: 2 });
 noop();
 noop(1);
 noop("a", 2, [], null);
-(noop: string => void);
-(noop: (number, string) => void);
-// $FlowExpectedError[incompatible-cast] functions are contravariant in return types
-(noop: string => string);
+(noop as (x: string) => void);
+(noop as (x1: number, x2: string) => void);
+// $FlowExpectedError[incompatible-type] functions are contravariant in return types
+(noop as (x: string) => string);
 
 const ab = (a: number) => `${a}`;
 const bc = (b: string) => ({ b });
@@ -495,5 +496,22 @@ pick('a', 'b')
 pick(['a'])
 pick(['a', 'b'])
 
-// $FlowExpectedError[incompatible-call]
+// $FlowExpectedError[incompatible-type]
 pick(1)({ a: 1});
+
+/**
+ * memoize
+ */
+const memoized = memoize((a: number) => "foo");
+memoized.cache.set(1, "bar");
+memoized.cache.clear();
+const cacheHas: boolean = memoized.cache.has(1);
+const cacheDeleted: boolean = memoized.cache.delete(1);
+const cacheValue: string | void = memoized.cache.get(1);
+const cachePlain: (a: number) => string = memoized;
+memoized.cache = new Map<number, string>();
+[1, 2].map(memoize((n: number) => n * 2));
+// $FlowExpectedError[prop-missing] the cache only has the methods lodash needs
+memoize((a: number) => "foo").cache.missing;
+// $FlowExpectedError[incompatible-type] the result keeps its return type
+const cacheWrongPlain: (a: number) => number = memoize((a: number) => "foo");
