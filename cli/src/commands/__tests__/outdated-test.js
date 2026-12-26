@@ -403,7 +403,7 @@ declare module 'foo' {}`;
 
     it('reports envs left from an older flow, but not hand-written dependencies', () => {
       return fakeProjectEnv(async FLOWPROJ_DIR => {
-        const useFlow = flowVersion =>
+        const useFlow = (flowVersion: string) =>
           writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
             name: 'test',
             devDependencies: {

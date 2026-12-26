@@ -1683,7 +1683,7 @@ declare type jsx$HTMLElementProps = {||}`;
       it('only overwrites hand-written envs that are listed', () => {
         return fakeProjectEnv(async FLOWPROJ_DIR => {
           const envDir = path.join(FLOWPROJ_DIR, 'flow-typed', 'environments');
-          const readEnv = env =>
+          const readEnv = (env: string) =>
             fs.readFileSync(path.join(envDir, env), 'utf-8');
           const handWritten = 'declare type mine = string;\n';
           await mkdirp(envDir);
