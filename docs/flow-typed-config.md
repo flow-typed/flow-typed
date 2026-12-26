@@ -30,6 +30,8 @@ When you have a dependencies you don't want updated or swapped out during the `i
 }
 ```
 
+It also accepts the names of [environment definitions](env-definitions.md) that you don't want added because another environment depends on them. Environments listed in `env` are always installed.
+
 ### workspaces
 
 Flow-typed works out of the box with yarn or npm workspaces to install sub project dependencies. But if your monorepo uses neither you can still let flow-typed know where to pull dependencies to search for definitions from with the `workspaces` key which follows the same glob format as yarn or npm.
