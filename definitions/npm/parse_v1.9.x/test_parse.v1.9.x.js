@@ -1,5 +1,6 @@
 // @flow
 import Parse from 'parse/node'
+import { describe, it } from 'flow-typed-test';
 
 Parse.initialize('appid');
 Parse.initialize('appid', 'jskey');
@@ -19,6 +20,13 @@ class ES6TestObject extends Parse.Object {
 }
 
 Parse.Object.registerSubclass("ES6TestObject", ES6TestObject);
+
+describe('Parse.Query', () => {
+  it('resolves get with an object when the lookup succeeds', async () => {
+    const query: $npm$parse$ParseQuery<ES6TestObject> = new Parse.Query(ES6TestObject);
+    const object: ES6TestObject = await query.get('id');
+  });
+});
 
 async () => {
   const testObjectQuery = new Parse.Query(ES6TestObject);
