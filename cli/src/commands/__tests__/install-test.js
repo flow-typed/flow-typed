@@ -1623,7 +1623,7 @@ declare type jsx$HTMLElementProps = {||}`;
       const installNodeEnv = async (
         FLOWPROJ_DIR: string,
         flowVersion: string,
-        config: {ignore?: Array<string>} = {},
+        config: {env?: Array<string>, ignore?: Array<string>} = {},
         overwrite: boolean = false,
       ) => {
         await Promise.all([
@@ -1669,6 +1669,14 @@ declare type jsx$HTMLElementProps = {||}`;
           });
         },
       );
+
+      it('does not add node to projects that only list browser envs', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          expect(
+            await installNodeEnv(FLOWPROJ_DIR, '^0.293.0', {env: ['streams']}),
+          ).toEqual(['dom.js', 'streams.js']);
+        });
+      });
 
       it('does not install dependent envs that are ignored', () => {
         return fakeProjectEnv(async FLOWPROJ_DIR => {

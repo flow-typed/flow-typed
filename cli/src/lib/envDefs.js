@@ -31,6 +31,10 @@ type EnvLibDef = {
 // again, which the browser envs would redeclare.
 const FLOW_VERSIONS_NEEDING_ENV_DEPS = '<0.329.0';
 
+// The browser envs list `node` in their `envDeps` but don't use it. Adding it
+// would declare globals such as `Buffer` and `process` in browser projects.
+const ENVS_NEVER_ADDED = ['node'];
+
 export const getEnvDefs = async (): Promise<Array<EnvLibDef>> => {
   const definitionsDir = path.join(getCacheRepoDir(), 'definitions');
   const envDefsDirPath = path.join(definitionsDir, 'environments');
@@ -198,7 +202,8 @@ export const findEnvDef = (
 
 /**
  * Add the env definitions that the given ones depend on, directly or through
- * another env. Names in `ignoreDefs` are not added as a dependency.
+ * another env. Names in `ignoreDefs` are not added as a dependency, and neither
+ * is `node`.
  */
 export const withEnvDeps = (
   envs: Array<string>,
@@ -218,7 +223,10 @@ export const withEnvDeps = (
 
   // A Set also visits the values that are added while looping over it.
   const allEnvs = new Set(envs);
-  const ignored = new Set(ignoreDefs.map(ignoreDef => ignoreDef.trim()));
+  const ignored = new Set([
+    ...ENVS_NEVER_ADDED,
+    ...ignoreDefs.map(ignoreDef => ignoreDef.trim()),
+  ]);
   for (const env of allEnvs) {
     const def = findEnvDef(env, flowVersion, useCacheUntil, envDefs);
     def?.envDeps.forEach(dep => {
