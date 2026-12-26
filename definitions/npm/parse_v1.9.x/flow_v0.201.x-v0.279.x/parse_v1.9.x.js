@@ -156,11 +156,12 @@ declare type $npm$parse$QueryJSON = {
 }
 
 declare class $npm$parse$ParseQuery<T> {
-  static(objectClass: string | T): $npm$parse$ParseQuery<T>,
+  static<U>(objectClass: string | U): $npm$parse$ParseQuery<U>,
   constructor(objectClass: string | T): $npm$parse$ParseQuery<T>,
   className: string,
   toJSON(): $npm$parse$QueryJSON,
-  get(objectId: string, options?: $npm$parse$FullOptions): Promise<?T>,
+  // Unlike first(), get() rejects when the object is missing.
+  get(objectId: string, options?: $npm$parse$FullOptions): Promise<T>,
   find(options?: $npm$parse$FullOptions): Promise<Array<T>>,
   count(options?: $npm$parse$FullOptions): number,
   first(options?: $npm$parse$FullOptions): Promise<?T>,
@@ -198,17 +199,25 @@ declare class $npm$parse$ParseQuery<T> {
   include(...keys: Array<string>): $npm$parse$ParseQuery<T>,
   select(...keys: Array<string>): $npm$parse$ParseQuery<T>,
   subscribe(): any,
-  static or(...queries: Array<$npm$parse$ParseQuery<T>>): $npm$parse$ParseQuery<T>
+  static or<U>(...queries: Array<$npm$parse$ParseQuery<U>>): $npm$parse$ParseQuery<U>
 }
 
 // =========================
 // ParseFile
 // =========================
 declare type $npm$parse$Base64 = { $npm$parse$Base64: string, ... }
-declare type $npm$parse$FileData = Array<number> | $npm$parse$Base64 | File
+// The parts of the DOM's File that identify one. Flow 0.263 to 0.332 don't ship
+// the DOM types, so File itself can't be used here.
+declare type $npm$parse$DOMFile = interface {
+  +name: string,
+  +lastModified: number,
+  +size: number,
+  +type: string,
+}
+declare type $npm$parse$FileData = Array<number> | $npm$parse$Base64 | $npm$parse$DOMFile
 declare type $npm$parse$FileSource = {
   format: 'file',
-  file: File,
+  file: $npm$parse$DOMFile,
   type: string,
   ...
 } | {
@@ -337,9 +346,9 @@ declare class $npm$parse$ParseUser extends $npm$parse$ParseObject {
   authenticated(): boolean,
   signUp(attrs?: $npm$parse$AttributeMap, options?: $npm$parse$FullOptions): Promise<$npm$parse$ParseUser>,
   logIn(options?: $npm$parse$FullOptions): Promise<$npm$parse$ParseUser>,
-  save(...args: Array<any>): Promise<$npm$parse$ParseUser>,
-  destroy(...args: Array<any>): Promise<$npm$parse$ParseUser>,
-  fetch(...args: Array<any>): Promise<$npm$parse$ParseUser>,
+  save(...args: any): Promise<$npm$parse$ParseUser>,
+  destroy(...args: any): Promise<$npm$parse$ParseUser>,
+  fetch(...args: any): Promise<$npm$parse$ParseUser>,
   static readOnlyAttributes(): void,
   static extend(protoProps: { [prop: string]: any, ... }, classProps: { [prop: string]: any, ... }): void,
   static current(): ?$npm$parse$ParseUser,
