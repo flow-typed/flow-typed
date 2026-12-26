@@ -39,6 +39,3 @@ const usernameFor = async (sessionToken: string): Promise<?string> => {
   await Parse.User.logOut();
   return username;
 };
-
-// $FlowExpectedError
-parseObject.get(false)
