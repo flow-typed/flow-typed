@@ -90,8 +90,10 @@ type TestGroup = {
  * structs. Each TestGroup represents a Package/PackageVersion/FlowVersion
  * directory.
  */
+// Paths come from `git diff`, so they are relative to the repository root. Only
+// match there: the CLI's test fixtures have `definitions` directories too.
 const basePathRegex = new RegExp(
-  'definitions/(npm|environments)/(@[^/]*/)?[^/]*/?',
+  '^definitions/(npm|environments)/(@[^/]*/)?[^/]*/?',
 );
 
 async function getTestGroups(
