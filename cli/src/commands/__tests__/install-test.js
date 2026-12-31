@@ -520,6 +520,97 @@ describe('install (command)', () => {
       });
     });
 
+    async function writeExplicitInstallProject(FLOWPROJ_DIR: string) {
+      await Promise.all([
+        touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+        writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+          name: 'test',
+          workspaces: ['packages/*'],
+          devDependencies: {
+            'flow-bin': '^0.43.0',
+          },
+        }),
+        mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'someUntypedDep')),
+        mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        mkdirp(path.join(FLOWPROJ_DIR, 'packages', 'app', 'node_modules')),
+      ]);
+    }
+
+    it('reports an explicit versioned libdef that is unavailable', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await writeExplicitInstallProject(FLOWPROJ_DIR);
+
+        const status = await run({
+          ...defaultRunProps,
+          explicitLibDefs: ['someUntypedDep@1.2.3'],
+        });
+
+        expect(status).toBe(1);
+        expect(console.log).toHaveBeenCalledWith(
+          expect.stringContaining('libdefs found in flow-typed for the'),
+          expect.anything(),
+        );
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'flow-typed',
+              'npm',
+              'someUntypedDep_vx.x.x.js',
+            ),
+          ),
+        ).toBe(false);
+      });
+    });
+
+    it('stubs the unavailable ones of several explicit versioned libdefs', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await writeExplicitInstallProject(FLOWPROJ_DIR);
+
+        const status = await run({
+          ...defaultRunProps,
+          explicitLibDefs: ['foo@1.2.3', 'someUntypedDep@1.2.3'],
+        });
+
+        expect(status).toBe(0);
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual(['foo_v1.x.x.js', 'someUntypedDep_vx.x.x.js']);
+      });
+    });
+
+    it("doesn't stub an explicit versioned package typed in a workspace", () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await writeExplicitInstallProject(FLOWPROJ_DIR);
+        const typedDir = path.join(
+          FLOWPROJ_DIR,
+          'packages',
+          'app',
+          'node_modules',
+          'typedDep',
+        );
+        await mkdirp(typedDir);
+        await Promise.all([
+          writePkgJson(
+            path.join(FLOWPROJ_DIR, 'packages', 'app', 'package.json'),
+            {name: 'app'},
+          ),
+          writePkgJson(path.join(typedDir, 'package.json'), {name: 'typedDep'}),
+          touchFile(path.join(typedDir, 'index.js.flow')),
+        ]);
+
+        const status = await run({
+          ...defaultRunProps,
+          explicitLibDefs: ['foo@1.2.3', 'typedDep@1.0.0'],
+        });
+
+        expect(status).toBe(0);
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual(['foo_v1.x.x.js']);
+      });
+    });
+
     it("doesn't stub unavailable libdefs when --skip is passed", () => {
       return fakeProjectEnv(async FLOWPROJ_DIR => {
         // Create some dependencies
