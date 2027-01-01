@@ -201,9 +201,11 @@ export async function run(args: Args): Promise<number> {
       envDefs,
       getIgnoreDefs(cwd, libdefDir, ftConfig),
     );
-    await Promise.all(
+    // Collect the results in the order of `allEnvs`, the checks can finish in any
+    // order.
+    const outdatedEnvs = await Promise.all(
       allEnvs.map(async en => {
-        if (typeof en !== 'string') return;
+        if (typeof en !== 'string') return null;
 
         const def = await findEnvDef(en, flowVersion, useCacheUntil, envDefs);
 
@@ -215,16 +217,17 @@ export async function run(args: Args): Promise<number> {
             `${en}.js`,
           );
           if (!(await fs.exists(localDefPath))) {
-            outdatedList.push({
+            return {
               name: en,
               message:
                 'This env def has not yet been installed try running `flow-typed install`',
-            });
-            return;
+            };
           } else {
             const installedDef = fs.readFileSync(localDefPath, 'utf-8');
             // `flow-typed update` keeps these, see `installEnvLibDefs`
-            if (!env.includes(en) && !verifySignedCode(installedDef)) return;
+            if (!env.includes(en) && !verifySignedCode(installedDef)) {
+              return null;
+            }
 
             const installedSignatureArray = pullSignature(installedDef);
 
@@ -242,22 +245,24 @@ export async function run(args: Args): Promise<number> {
               installedSignatureArray[0] !== cacheSignatureArray[0] ||
               installedSignatureArray[1] !== cacheSignatureArray[1]
             ) {
-              outdatedList.push({
+              return {
                 name: en,
                 message:
                   'This env definition does not match what we found in the registry, update it with `flow-typed update`',
-              });
+              };
             }
           }
         } else {
-          outdatedList.push({
+          return {
             name: en,
             message:
               'This env definition does not exist in the registry or there is no compatible definition for your version of flow',
-          });
+          };
         }
+        return null;
       }),
     );
+    outdatedList.push(...outdatedEnvs.filter(Boolean));
 
     const unusedEnvs = await findUnusedEnvs(
       path.join(flowProjectRoot, libdefDir, 'environments'),
