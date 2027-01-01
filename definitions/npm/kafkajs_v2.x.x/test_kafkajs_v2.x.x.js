@@ -1,16 +1,23 @@
 // @flow
 import { describe, it } from "flow-typed-test";
 import {
+  AclOperationTypes,
+  AssignerProtocol,
   CompressionCodecs,
   CompressionTypes,
+  ConfigResourceTypes,
   Kafka,
+  KafkaJSAggregateError,
   KafkaJSConnectionError,
   KafkaJSError,
   KafkaJSNonRetriableError,
   KafkaJSNumberOfRetriesExceeded,
+  KafkaJSOffsetOutOfRange,
   KafkaJSProtocolError,
+  KafkaJSRequestTimeoutError,
   PartitionAssigners,
   Partitioners,
+  isKafkaJSError,
   logLevel,
 } from "kafkajs";
 import type {
@@ -27,6 +34,7 @@ import type {
   KafkaConfig,
   KafkaMessage,
   LogLevel,
+  Mechanism,
   Message,
   Producer,
   ProducerConfig,
@@ -92,6 +100,29 @@ describe("Kafka", () => {
     new Kafka({ brokers, ssl: true, sasl: oauth });
   });
 
+  it("accepts a custom SASL mechanism and socket factory", () => {
+    const mechanism: Mechanism = {
+      mechanism: "AWS_MSK_IAM",
+      authenticationProvider: ({ host, port, logger, saslAuthenticate }) => ({
+        authenticate: async () => {
+          logger.debug(`${host}:${port}`);
+        },
+      }),
+    };
+    new Kafka({
+      brokers,
+      sasl: mechanism,
+      socketFactory: ({ host, port, ssl, onConnect }) => ({ host, port }),
+    });
+    // $FlowExpectedError[incompatible-type] - authenticationProvider is a function
+    const badMechanism: Mechanism = { mechanism: "custom", authenticationProvider: "x" };
+  });
+
+  it("accepts a log creator that returns something", () => {
+    const log = (message: string): boolean => true;
+    new Kafka({ brokers, logCreator: level => entry => log(entry.label) });
+  });
+
   it("rejects invalid client options", () => {
     // $FlowExpectedError[incompatible-type] - brokers is required
     const noBrokers: Maybe<KafkaConfig> = { clientId: "my-app" };
@@ -112,6 +143,8 @@ describe("Kafka", () => {
   it("only has the documented methods", () => {
     const kafka = new Kafka({ brokers });
     kafka.logger().info("message", { extra: 1 });
+    const admin = kafka.admin({ retry: { retries: 2 } });
+    admin.createTopics({ topics: [] });
     // $FlowExpectedError[prop-missing]
     kafka.connect();
   });
@@ -289,6 +322,12 @@ describe("Consumer", () => {
           topic: "other-topic",
           messages: [{ key: message.key, value: message.value, headers: message.headers }],
         });
+        await kafka.producer().send({ topic: "other-topic", messages: [message] });
+        await kafka.producer().send({ topic: "other-topic", messages: [{ ...message }] });
+        await kafka.producer().send({
+          topic: "other-topic",
+          messages: [{ ...message, value: "changed" }],
+        });
       },
     });
     await consumer.stop();
@@ -327,6 +366,9 @@ describe("Consumer", () => {
           resolveOffset(consumed.offset);
           await heartbeat();
         }
+        await kafka.producer().sendBatch({
+          topicMessages: [{ topic: "other-topic", messages: batch.messages }],
+        });
         await commitOffsetsIfNecessary();
         await commitOffsetsIfNecessary(uncommittedOffsets());
       },
@@ -369,6 +411,19 @@ describe("Consumer", () => {
 });
 
 describe("constants", () => {
+  it("has the constants of the admin client", () => {
+    const topic: number = ConfigResourceTypes.TOPIC;
+    const read: number = AclOperationTypes.READ;
+    // $FlowExpectedError[prop-missing]
+    ConfigResourceTypes.GROUP;
+  });
+
+  it("encodes the protocol of custom assigners", () => {
+    const metadata = AssignerProtocol.MemberMetadata.encode({ version: 1, topics: ["a"] });
+    const topics: Array<string> = AssignerProtocol.MemberMetadata.decode(metadata).topics;
+    AssignerProtocol.MemberAssignment.encode({ version: 1, assignment: { a: [0, 1] } });
+  });
+
   it("has log levels", () => {
     const logLevels: Array<LogLevel> = [
       logLevel.NOTHING,
@@ -411,7 +466,24 @@ describe("errors", () => {
       // $FlowExpectedError[incompatible-type] - code is a number
       const code: string = error.code;
     }
+    if (error instanceof KafkaJSOffsetOutOfRange) {
+      const partition: number = error.partition;
+    }
+    if (error instanceof KafkaJSRequestTimeoutError) {
+      const pendingDuration: number = error.pendingDuration;
+    }
     // $FlowExpectedError[prop-missing]
     error.broker;
+  });
+
+  it("exposes the cause of an error", () => {
+    const error = new KafkaJSNonRetriableError("message", { cause: new Error("cause") });
+    const message: string | void = error.cause ? error.cause.message : undefined;
+  });
+
+  it("exposes the errors of an aggregate error", () => {
+    const error = new KafkaJSAggregateError("message", [new Error("a"), "b"]);
+    const count: number = error.errors.length;
+    const isKafkaError: boolean = isKafkaJSError(error);
   });
 });

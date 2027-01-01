@@ -23,7 +23,7 @@ declare module "kafkajs" {
     +log: LoggerEntryContent,
   |};
 
-  declare export type LogCreator = (level: LogLevel) => (entry: LogEntry) => void;
+  declare export type LogCreator = (level: LogLevel) => (entry: LogEntry) => mixed;
 
   declare export type Logger = {|
     +info: (message: string, extra?: { +[key: string]: mixed, ... }) => void,
@@ -79,6 +79,47 @@ declare module "kafkajs" {
         +oauthBearerProvider: () => Promise<OauthbearerProviderResponse>,
       |};
 
+  /**
+   * A custom SASL mechanism, such as the ones that authenticate to AWS with IAM.
+   */
+  declare export type Mechanism = {|
+    +mechanism: string,
+    +authenticationProvider: (args: AuthenticationProviderArgs) => Authenticator,
+  |};
+
+  declare export type Authenticator = {
+    +authenticate: () => Promise<void>,
+    ...
+  };
+
+  declare export type AuthenticationProviderArgs = {|
+    +host: string,
+    +port: number,
+    +logger: Logger,
+    +saslAuthenticate: <ParseResult>(
+      args: SaslAuthenticateArgs<ParseResult>
+    ) => Promise<ParseResult | void>,
+  |};
+
+  declare export type SaslAuthenticateArgs<ParseResult> = {|
+    +request: { +encode: () => Buffer | Promise<Buffer>, ... },
+    +response?: {
+      +decode: (rawResponse: Buffer) => Buffer | Promise<Buffer>,
+      +parse: (data: Buffer) => ParseResult,
+      ...
+    },
+  |};
+
+  declare export type ISocketFactoryArgs = {|
+    +host: string,
+    +port: number,
+    +ssl: any,
+    +onConnect: () => mixed,
+  |};
+
+  // Returns a net.Socket
+  declare export type ISocketFactory = (args: ISocketFactoryArgs) => any;
+
   declare export type BrokersFunction = () =>
     | $ReadOnlyArray<string>
     | Promise<$ReadOnlyArray<string>>;
@@ -86,7 +127,7 @@ declare module "kafkajs" {
   declare export type KafkaConfig = {|
     +brokers: $ReadOnlyArray<string> | BrokersFunction,
     +ssl?: boolean | SSLOptions,
-    +sasl?: SASLOptions,
+    +sasl?: SASLOptions | Mechanism,
     +clientId?: string,
     +connectionTimeout?: number,
     +authenticationTimeout?: number,
@@ -94,6 +135,7 @@ declare module "kafkajs" {
     +requestTimeout?: number,
     +enforceRequestTimeout?: boolean,
     +retry?: RetryOptions,
+    +socketFactory?: ISocketFactory,
     +logLevel?: LogLevel,
     +logCreator?: LogCreator,
   |};
@@ -145,6 +187,21 @@ declare module "kafkajs" {
     +attributes: number,
     +offset: string,
     +headers?: IHeaders,
+    +size?: number,
+  |};
+
+  /**
+   * A consumed message that is produced again, with or without changes. The
+   * properties that only consumed messages have are ignored.
+   */
+  declare export type ReproducedMessage = {|
+    +key?: Buffer | string | null,
+    +value: Buffer | string | null,
+    +partition?: number,
+    +headers?: IHeaders,
+    +timestamp?: string,
+    +attributes: number,
+    +offset: string,
     +size?: number,
   |};
 
@@ -228,7 +285,7 @@ declare module "kafkajs" {
 
   declare export type ProducerRecord = {|
     +topic: string,
-    +messages: $ReadOnlyArray<Message>,
+    +messages: $ReadOnlyArray<Message | ReproducedMessage>,
     +acks?: number,
     +timeout?: number,
     +compression?: CompressionType,
@@ -236,7 +293,7 @@ declare module "kafkajs" {
 
   declare export type TopicMessages = {|
     +topic: string,
-    +messages: $ReadOnlyArray<Message>,
+    +messages: $ReadOnlyArray<Message | ReproducedMessage>,
   |};
 
   declare export type ProducerBatch = {|
@@ -332,6 +389,29 @@ declare module "kafkajs" {
 
   declare export var PartitionAssigners: {|
     +roundRobin: PartitionAssigner,
+  |};
+
+  declare export type MemberMetadata = {|
+    +version: number,
+    +topics: Array<string>,
+    +userData?: Buffer,
+  |};
+
+  declare export type MemberAssignment = {|
+    +version: number,
+    +assignment: { [topic: string]: Array<number>, ... },
+    +userData?: Buffer,
+  |};
+
+  declare export var AssignerProtocol: {|
+    +MemberMetadata: {|
+      +encode: (metadata: MemberMetadata) => Buffer,
+      +decode: (buffer: Buffer) => MemberMetadata,
+    |},
+    +MemberAssignment: {|
+      +encode: (assignment: MemberAssignment) => Buffer,
+      +decode: (buffer: Buffer) => MemberAssignment | null,
+    |},
   |};
 
   declare export type Batch = {|
@@ -472,10 +552,70 @@ declare module "kafkajs" {
     +logger: () => Logger,
   |};
 
+  declare export var ConfigResourceTypes: {|
+    +UNKNOWN: 0,
+    +TOPIC: 2,
+    +BROKER: 4,
+    +BROKER_LOGGER: 8,
+  |};
+
+  declare export var ConfigSource: {|
+    +UNKNOWN: 0,
+    +TOPIC_CONFIG: 1,
+    +DYNAMIC_BROKER_CONFIG: 2,
+    +DYNAMIC_DEFAULT_BROKER_CONFIG: 3,
+    +STATIC_BROKER_CONFIG: 4,
+    +DEFAULT_CONFIG: 5,
+    +DYNAMIC_BROKER_LOGGER_CONFIG: 6,
+  |};
+
+  declare export var AclResourceTypes: {|
+    +UNKNOWN: 0,
+    +ANY: 1,
+    +TOPIC: 2,
+    +GROUP: 3,
+    +CLUSTER: 4,
+    +TRANSACTIONAL_ID: 5,
+    +DELEGATION_TOKEN: 6,
+  |};
+
+  declare export var AclOperationTypes: {|
+    +UNKNOWN: 0,
+    +ANY: 1,
+    +ALL: 2,
+    +READ: 3,
+    +WRITE: 4,
+    +CREATE: 5,
+    +DELETE: 6,
+    +ALTER: 7,
+    +DESCRIBE: 8,
+    +CLUSTER_ACTION: 9,
+    +DESCRIBE_CONFIGS: 10,
+    +ALTER_CONFIGS: 11,
+    +IDEMPOTENT_WRITE: 12,
+  |};
+
+  declare export var AclPermissionTypes: {|
+    +UNKNOWN: 0,
+    +ANY: 1,
+    +DENY: 2,
+    +ALLOW: 3,
+  |};
+
+  declare export var ResourcePatternTypes: {|
+    +UNKNOWN: 0,
+    +ANY: 1,
+    +MATCH: 2,
+    +LITERAL: 3,
+    +PREFIXED: 4,
+  |};
+
   declare export class Kafka {
     constructor(config: KafkaConfig): void;
     producer(config?: ProducerConfig): Producer;
     consumer(config: ConsumerConfig): Consumer;
+    // The admin client isn't typed yet
+    admin(config?: {| +retry?: RetryOptions |}): any;
     logger(): Logger;
   }
 
@@ -486,6 +626,9 @@ declare module "kafkajs" {
     ): void;
     +retriable: boolean;
     +helpUrl?: string;
+    // An Error. Flow declares `cause` as writable on `Error` in some versions, so
+    // it can't be narrowed here.
+    cause?: any;
   }
 
   declare export class KafkaJSNonRetriableError extends KafkaJSError {
@@ -515,4 +658,106 @@ declare module "kafkajs" {
     +broker?: string;
     +code?: string;
   }
+
+  declare export class KafkaJSConnectionClosedError extends KafkaJSConnectionError {
+    constructor(error: Error | string, metadata?: { +host?: string, +port?: number, ... }): void;
+    +host?: string;
+    +port?: number;
+  }
+
+  declare export class KafkaJSRequestTimeoutError extends KafkaJSError {
+    constructor(error: Error | string, metadata?: { ... }): void;
+    +broker: string;
+    +correlationId: number;
+    +createdAt: number;
+    +sentAt: number;
+    +pendingDuration: number;
+  }
+
+  declare export class KafkaJSOffsetOutOfRange extends KafkaJSProtocolError {
+    constructor(error: Error | string, metadata: { +topic: string, +partition: number, ... }): void;
+    +topic: string;
+    +partition: number;
+  }
+
+  declare export class KafkaJSMemberIdRequired extends KafkaJSProtocolError {
+    constructor(error: Error | string, metadata: { +memberId: string, ... }): void;
+    +memberId: string;
+  }
+
+  declare export class KafkaJSCreateTopicError extends KafkaJSProtocolError {
+    constructor(error: Error | string, topicName: string): void;
+    +topic: string;
+  }
+
+  declare export class KafkaJSAlterPartitionReassignmentsError extends KafkaJSProtocolError {
+    constructor(error: Error | string, topicName?: string, partition?: number): void;
+    +topic?: string;
+    +partition?: number;
+  }
+
+  declare export class KafkaJSMetadataNotLoaded extends KafkaJSError {}
+
+  declare export class KafkaJSTopicMetadataNotLoaded extends KafkaJSMetadataNotLoaded {
+    constructor(error: Error | string, metadata?: { +topic?: string, ... }): void;
+    +topic?: string;
+  }
+
+  declare export class KafkaJSStaleTopicMetadataAssignment extends KafkaJSError {
+    constructor(error: Error | string, metadata?: { +topic?: string, +unknownPartitions?: Array<PartitionMetadata>, ... }): void;
+    +topic?: string;
+    +unknownPartitions?: Array<PartitionMetadata>;
+  }
+
+  declare export class KafkaJSDeleteGroupsError extends KafkaJSError {
+    constructor(error: Error | string, groups?: Array<any>): void;
+    +groups: Array<any>;
+  }
+
+  declare export class KafkaJSDeleteTopicRecordsError extends KafkaJSError {
+    constructor(metadata: { +partitions: Array<any>, ... }): void;
+    +partitions: Array<any>;
+  }
+
+  declare export class KafkaJSServerDoesNotSupportApiKey extends KafkaJSNonRetriableError {
+    constructor(error: Error | string, metadata?: { +apiKey?: number, +apiName?: string, ... }): void;
+    +apiKey?: number;
+    +apiName?: string;
+  }
+
+  declare export class KafkaJSBrokerNotFound extends KafkaJSError {}
+
+  declare export class KafkaJSNoBrokerAvailableError extends KafkaJSError {
+    constructor(): void;
+  }
+
+  declare export class KafkaJSPartialMessageError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSSASLAuthenticationError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSGroupCoordinatorNotFound extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSNotImplemented extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSTimeout extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSUnsupportedMagicByteInMessageSet extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSInvariantViolation extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSInvalidVarIntError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSInvalidLongError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSLockTimeout extends KafkaJSTimeout {}
+
+  declare export class KafkaJSAggregateError extends Error {
+    constructor(message: string, errors: Array<Error | string>): void;
+    +errors: Array<Error | string>;
+  }
+
+  declare export class KafkaJSFetcherRebalanceError extends Error {}
+
+  declare export function isRebalancing(error: any): boolean;
+  declare export function isKafkaJSError(error: any): boolean;
 }

@@ -28,7 +28,7 @@ declare module "kafkajs" {
     readonly log: LoggerEntryContent,
   };
 
-  declare export type LogCreator = (level: LogLevel) => (entry: LogEntry) => void;
+  declare export type LogCreator = (level: LogLevel) => (entry: LogEntry) => unknown;
 
   declare export type Logger = {
     readonly info: (message: string, extra?: { readonly [key: string]: unknown, ... }) => void,
@@ -84,6 +84,47 @@ declare module "kafkajs" {
         readonly oauthBearerProvider: () => Promise<OauthbearerProviderResponse>,
       };
 
+  /**
+   * A custom SASL mechanism, such as the ones that authenticate to AWS with IAM.
+   */
+  declare export type Mechanism = {
+    readonly mechanism: string,
+    readonly authenticationProvider: (args: AuthenticationProviderArgs) => Authenticator,
+  };
+
+  declare export type Authenticator = {
+    readonly authenticate: () => Promise<void>,
+    ...
+  };
+
+  declare export type AuthenticationProviderArgs = {
+    readonly host: string,
+    readonly port: number,
+    readonly logger: Logger,
+    readonly saslAuthenticate: <ParseResult>(
+      args: SaslAuthenticateArgs<ParseResult>
+    ) => Promise<ParseResult | void>,
+  };
+
+  declare export type SaslAuthenticateArgs<ParseResult> = {
+    readonly request: { readonly encode: () => NodeBuffer | Promise<NodeBuffer>, ... },
+    readonly response?: {
+      readonly decode: (rawResponse: NodeBuffer) => NodeBuffer | Promise<NodeBuffer>,
+      readonly parse: (data: NodeBuffer) => ParseResult,
+      ...
+    },
+  };
+
+  declare export type ISocketFactoryArgs = {
+    readonly host: string,
+    readonly port: number,
+    readonly ssl: any,
+    readonly onConnect: () => unknown,
+  };
+
+  // Returns a net.Socket
+  declare export type ISocketFactory = (args: ISocketFactoryArgs) => any;
+
   declare export type BrokersFunction = () =>
     | ReadonlyArray<string>
     | Promise<ReadonlyArray<string>>;
@@ -91,7 +132,7 @@ declare module "kafkajs" {
   declare export type KafkaConfig = {
     readonly brokers: ReadonlyArray<string> | BrokersFunction,
     readonly ssl?: boolean | SSLOptions,
-    readonly sasl?: SASLOptions,
+    readonly sasl?: SASLOptions | Mechanism,
     readonly clientId?: string,
     readonly connectionTimeout?: number,
     readonly authenticationTimeout?: number,
@@ -99,6 +140,7 @@ declare module "kafkajs" {
     readonly requestTimeout?: number,
     readonly enforceRequestTimeout?: boolean,
     readonly retry?: RetryOptions,
+    readonly socketFactory?: ISocketFactory,
     readonly logLevel?: LogLevel,
     readonly logCreator?: LogCreator,
   };
@@ -150,6 +192,21 @@ declare module "kafkajs" {
     readonly attributes: number,
     readonly offset: string,
     readonly headers?: IHeaders,
+    readonly size?: number,
+  };
+
+  /**
+   * A consumed message that is produced again, with or without changes. The
+   * properties that only consumed messages have are ignored.
+   */
+  declare export type ReproducedMessage = {
+    readonly key?: NodeBuffer | string | null,
+    readonly value: NodeBuffer | string | null,
+    readonly partition?: number,
+    readonly headers?: IHeaders,
+    readonly timestamp?: string,
+    readonly attributes: number,
+    readonly offset: string,
     readonly size?: number,
   };
 
@@ -233,7 +290,7 @@ declare module "kafkajs" {
 
   declare export type ProducerRecord = {
     readonly topic: string,
-    readonly messages: ReadonlyArray<Message>,
+    readonly messages: ReadonlyArray<Message | ReproducedMessage>,
     readonly acks?: number,
     readonly timeout?: number,
     readonly compression?: CompressionType,
@@ -241,7 +298,7 @@ declare module "kafkajs" {
 
   declare export type TopicMessages = {
     readonly topic: string,
-    readonly messages: ReadonlyArray<Message>,
+    readonly messages: ReadonlyArray<Message | ReproducedMessage>,
   };
 
   declare export type ProducerBatch = {
@@ -337,6 +394,29 @@ declare module "kafkajs" {
 
   declare export var PartitionAssigners: {
     readonly roundRobin: PartitionAssigner,
+  };
+
+  declare export type MemberMetadata = {
+    readonly version: number,
+    readonly topics: Array<string>,
+    readonly userData?: NodeBuffer,
+  };
+
+  declare export type MemberAssignment = {
+    readonly version: number,
+    readonly assignment: { [topic: string]: Array<number>, ... },
+    readonly userData?: NodeBuffer,
+  };
+
+  declare export var AssignerProtocol: {
+    readonly MemberMetadata: {
+      readonly encode: (metadata: MemberMetadata) => NodeBuffer,
+      readonly decode: (buffer: NodeBuffer) => MemberMetadata,
+    },
+    readonly MemberAssignment: {
+      readonly encode: (assignment: MemberAssignment) => NodeBuffer,
+      readonly decode: (buffer: NodeBuffer) => MemberAssignment | null,
+    },
   };
 
   declare export type Batch = {
@@ -477,10 +557,70 @@ declare module "kafkajs" {
     readonly logger: () => Logger,
   };
 
+  declare export var ConfigResourceTypes: {
+    readonly UNKNOWN: 0,
+    readonly TOPIC: 2,
+    readonly BROKER: 4,
+    readonly BROKER_LOGGER: 8,
+  };
+
+  declare export var ConfigSource: {
+    readonly UNKNOWN: 0,
+    readonly TOPIC_CONFIG: 1,
+    readonly DYNAMIC_BROKER_CONFIG: 2,
+    readonly DYNAMIC_DEFAULT_BROKER_CONFIG: 3,
+    readonly STATIC_BROKER_CONFIG: 4,
+    readonly DEFAULT_CONFIG: 5,
+    readonly DYNAMIC_BROKER_LOGGER_CONFIG: 6,
+  };
+
+  declare export var AclResourceTypes: {
+    readonly UNKNOWN: 0,
+    readonly ANY: 1,
+    readonly TOPIC: 2,
+    readonly GROUP: 3,
+    readonly CLUSTER: 4,
+    readonly TRANSACTIONAL_ID: 5,
+    readonly DELEGATION_TOKEN: 6,
+  };
+
+  declare export var AclOperationTypes: {
+    readonly UNKNOWN: 0,
+    readonly ANY: 1,
+    readonly ALL: 2,
+    readonly READ: 3,
+    readonly WRITE: 4,
+    readonly CREATE: 5,
+    readonly DELETE: 6,
+    readonly ALTER: 7,
+    readonly DESCRIBE: 8,
+    readonly CLUSTER_ACTION: 9,
+    readonly DESCRIBE_CONFIGS: 10,
+    readonly ALTER_CONFIGS: 11,
+    readonly IDEMPOTENT_WRITE: 12,
+  };
+
+  declare export var AclPermissionTypes: {
+    readonly UNKNOWN: 0,
+    readonly ANY: 1,
+    readonly DENY: 2,
+    readonly ALLOW: 3,
+  };
+
+  declare export var ResourcePatternTypes: {
+    readonly UNKNOWN: 0,
+    readonly ANY: 1,
+    readonly MATCH: 2,
+    readonly LITERAL: 3,
+    readonly PREFIXED: 4,
+  };
+
   declare export class Kafka {
     constructor(config: KafkaConfig): void;
     producer(config?: ProducerConfig): Producer;
     consumer(config: ConsumerConfig): Consumer;
+    // The admin client isn't typed yet
+    admin(config?: { readonly retry?: RetryOptions }): any;
     logger(): Logger;
   }
 
@@ -491,6 +631,9 @@ declare module "kafkajs" {
     ): void;
     readonly retriable: boolean;
     readonly helpUrl?: string;
+    // An Error. Flow declares `cause` as writable on `Error` in some versions, so
+    // it can't be narrowed here.
+    cause?: any;
   }
 
   declare export class KafkaJSNonRetriableError extends KafkaJSError {
@@ -520,4 +663,106 @@ declare module "kafkajs" {
     readonly broker?: string;
     readonly code?: string;
   }
+
+  declare export class KafkaJSConnectionClosedError extends KafkaJSConnectionError {
+    constructor(error: Error | string, metadata?: { readonly host?: string, readonly port?: number, ... }): void;
+    readonly host?: string;
+    readonly port?: number;
+  }
+
+  declare export class KafkaJSRequestTimeoutError extends KafkaJSError {
+    constructor(error: Error | string, metadata?: { ... }): void;
+    readonly broker: string;
+    readonly correlationId: number;
+    readonly createdAt: number;
+    readonly sentAt: number;
+    readonly pendingDuration: number;
+  }
+
+  declare export class KafkaJSOffsetOutOfRange extends KafkaJSProtocolError {
+    constructor(error: Error | string, metadata: { readonly topic: string, readonly partition: number, ... }): void;
+    readonly topic: string;
+    readonly partition: number;
+  }
+
+  declare export class KafkaJSMemberIdRequired extends KafkaJSProtocolError {
+    constructor(error: Error | string, metadata: { readonly memberId: string, ... }): void;
+    readonly memberId: string;
+  }
+
+  declare export class KafkaJSCreateTopicError extends KafkaJSProtocolError {
+    constructor(error: Error | string, topicName: string): void;
+    readonly topic: string;
+  }
+
+  declare export class KafkaJSAlterPartitionReassignmentsError extends KafkaJSProtocolError {
+    constructor(error: Error | string, topicName?: string, partition?: number): void;
+    readonly topic?: string;
+    readonly partition?: number;
+  }
+
+  declare export class KafkaJSMetadataNotLoaded extends KafkaJSError {}
+
+  declare export class KafkaJSTopicMetadataNotLoaded extends KafkaJSMetadataNotLoaded {
+    constructor(error: Error | string, metadata?: { readonly topic?: string, ... }): void;
+    readonly topic?: string;
+  }
+
+  declare export class KafkaJSStaleTopicMetadataAssignment extends KafkaJSError {
+    constructor(error: Error | string, metadata?: { readonly topic?: string, readonly unknownPartitions?: Array<PartitionMetadata>, ... }): void;
+    readonly topic?: string;
+    readonly unknownPartitions?: Array<PartitionMetadata>;
+  }
+
+  declare export class KafkaJSDeleteGroupsError extends KafkaJSError {
+    constructor(error: Error | string, groups?: Array<any>): void;
+    readonly groups: Array<any>;
+  }
+
+  declare export class KafkaJSDeleteTopicRecordsError extends KafkaJSError {
+    constructor(metadata: { readonly partitions: Array<any>, ... }): void;
+    readonly partitions: Array<any>;
+  }
+
+  declare export class KafkaJSServerDoesNotSupportApiKey extends KafkaJSNonRetriableError {
+    constructor(error: Error | string, metadata?: { readonly apiKey?: number, readonly apiName?: string, ... }): void;
+    readonly apiKey?: number;
+    readonly apiName?: string;
+  }
+
+  declare export class KafkaJSBrokerNotFound extends KafkaJSError {}
+
+  declare export class KafkaJSNoBrokerAvailableError extends KafkaJSError {
+    constructor(): void;
+  }
+
+  declare export class KafkaJSPartialMessageError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSSASLAuthenticationError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSGroupCoordinatorNotFound extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSNotImplemented extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSTimeout extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSUnsupportedMagicByteInMessageSet extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSInvariantViolation extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSInvalidVarIntError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSInvalidLongError extends KafkaJSNonRetriableError {}
+
+  declare export class KafkaJSLockTimeout extends KafkaJSTimeout {}
+
+  declare export class KafkaJSAggregateError extends Error {
+    constructor(message: string, errors: Array<Error | string>): void;
+    readonly errors: Array<Error | string>;
+  }
+
+  declare export class KafkaJSFetcherRebalanceError extends Error {}
+
+  declare export function isRebalancing(error: any): boolean;
+  declare export function isKafkaJSError(error: any): boolean;
 }
