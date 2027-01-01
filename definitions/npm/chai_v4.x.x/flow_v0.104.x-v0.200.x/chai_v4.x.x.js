@@ -262,6 +262,17 @@ declare module "chai" {
 
     static lengthOf(exp: mixed, len: number, msg?: string): void;
 
+    static sameMembers(
+      set1: $ReadOnlyArray<mixed>,
+      set2: $ReadOnlyArray<mixed>,
+      msg?: string
+    ): void;
+    static sameDeepMembers(
+      set1: $ReadOnlyArray<mixed>,
+      set2: $ReadOnlyArray<mixed>,
+      msg?: string
+    ): void;
+
     static throws<E>(
       func: () => any,
       err?: Class<E> | Error | RegExp | string,
