@@ -2128,11 +2128,11 @@ declare module ramda {
 
   declare function either(
     x: (...args: Array<any>) => any
-  ): (y: (...args: Array<any>) => any) => : (...args: Array<any>) => any;
+  ): (y: (...args: Array<any>) => any) => (...args: Array<any>) => any;
   declare function either(
     x: (...args: Array<any>) => any,
     y: (...args: Array<any>) => any
-  ): : (...args: Array<any>) => any;
+  ): (...args: Array<any>) => any;
 
   declare function ifElse<Args, B, C>(
     cond: (...args: Args) => boolean
