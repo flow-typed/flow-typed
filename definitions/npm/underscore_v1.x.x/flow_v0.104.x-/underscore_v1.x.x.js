@@ -52,103 +52,6 @@ declare module "underscore" {
   declare var compose: Compose;
 
   // Handle underscore chainables things.
-  declare class UnderscoreWrappedList<T> {
-    // Chain
-    chain(): UnderscoreChainedList<T>;
-
-    // Handle Collections functions
-    each(iteratee: (element: T, index?: number, list?: Array<T>) => void): void;
-    each(iteratee: (val: mixed, key: mixed, list?: Object) => void): void;
-    map<U>(iteratee: (value: T, index: number, list: Array<T>) => U): Array<U>;
-    reduce<U>(iteratee: (memo: Object, value: T, index: number) => U, init: Object): Object;
-    reduce<U>(iteratee: (memo: Array<U>, value: T, index: number) => U, init: Array<U>): Array<U>;
-    reduce<U>(iteratee: (memo: U, value: T, index: number) => U, init: U): U;
-    reduceRight<U>(iteratee: (memo: Object, value: T, index: number) => U, init: Object): Object;
-    reduceRight<U>(iteratee: (memo: Array<U>, value: T, index: number) => U, init: Array<U>): Array<U>;
-    reduceRight<U>(iteratee: (memo: U, value: T, index: number) => U, init: U): U;
-    find(predicate: (value: T) => boolean): T;
-    filter(predicate: (value: ?T) => boolean): Array<T>;
-    where(properties: Object): Array<T>;
-    findWhere(properties: $Shape<T>): ?T;
-    reject(predicate: (value: T) => boolean, context?: mixed): Array<T>;
-    every(predicate: (value: T) => boolean, context?: mixed): boolean;
-    some(predicate: (value: T) => boolean, context?: mixed): boolean;
-    contains(value: T, fromIndex?: number): boolean;
-    invoke<U>(methodName: string, ...args: Array<any>): Array<U>;
-    pluck<U>(propertyName: string): Array<U>;
-    max<U>(iteratee?: (value: T) => number, context?: mixed): U;
-    min<U>(iteratee?: (value: T) => number, context?: mixed): U;
-    sortBy<U>(iteratee: (value: T) => number): Array<U>;
-    sortBy<U>(iteratee: string): Array<U>;
-    // TODO: UnderscoreWrapTheseObjects
-    groupBy<U>(iteratee: (value: T) => U, context?: mixed): { [key: U]: T, ... };
-    groupBy(iteratee: string, context?: mixed): { [key: any]: T, ... };
-    indexBy<U>(iteratee: (value: T) => U, context?: mixed): { [key: U]: T, ... };
-    indexBy(iteratee: string, context?: mixed): { [key: any]: T, ... };
-    countBy<U>(iteratee: (value: T) => U, context?: mixed): { [key: U]: T, ... };
-    shuffle(): Array<T>;
-    sample(n?: number): Array<T>;
-    toArray(): Array<T>;
-    size(): number;
-    partition(predicate: (value: T) => boolean): Array<Array<T>>;
-
-    // Handle Array function
-    first(): T;
-    first(n: number): Array<T>;
-    head(n?: number): Array<T>;
-    take(n?: number): Array<T>;
-    initial(n?: number): Array<T>;
-    last(n?: number): Array<T>;
-    rest(index?: number): Array<T>;
-    tail(index?: number): Array<T>;
-    drop(index?: number): Array<T>;
-    compact(): Array<T>;
-    flatten(shallow?: boolean): Array<T>;
-    without(...values: Array<any>): Array<T>;
-    union(...arrays: Array<any>): Array<T>;
-    intersection(...arrays: Array<any>): Array<T>;
-    difference(...others: Array<any>): Array<T>;
-    uniq(): Array<T>;
-    uniq(iteratee: FnIteratee<T>): Array<T>;
-    uniq(isSorted: boolean, iteratee?: FnIteratee<T>): Array<T>;
-    unique(): Array<T>;
-    unique(iteratee: FnIteratee<T>): Array<T>;
-    unique(isSorted: boolean, iteratee?: FnIteratee<T>): Array<T>;
-    zip(...arrays: Array<any>): Array<T>;
-    unzip(): Array<T>;
-    object(values?: Array<any>): Object;
-    indexOf(value: T, isSorted?: boolean): number;
-    lastIndexOf(value: T, iteratee?: Function, context?: mixed): number;
-    sortedIndex(value: T, iteratee?: Function, context?: mixed): number;
-    findIndex(predicate: (value: T) => boolean, context?: mixed): number;
-    findLastIndex(predicate: (value: T) => boolean, context?: mixed): number;
-    range(stop: number, step?: number): Array<number>;
-    range(): Array<number>;
-
-    // TODO _.propertyOf
-    // TODO _.matcher, _.matches
-    isEqual(b: Object): boolean;
-    isMatch(b: Object): boolean;
-    isEmpty(): boolean;
-    isElement(): boolean;
-    isArray(): boolean;
-    isObject(): boolean;
-    isArguments(): boolean;
-    isFunction(): boolean;
-    isString(): boolean;
-    isNumber(): boolean;
-    isFinite(): boolean;
-    isBoolean(): boolean;
-    isDate(): boolean;
-    isRegExp(): boolean;
-    isError(): boolean;
-    isNaN(): boolean;
-    isNull(): boolean;
-    isUndefined(): boolean;
-  }
-
-
-  // Handle underscore chainables things.
   declare class UnderscoreChainedList<T> {
     // End a Chain
     value(): Array<T>;
@@ -675,6 +578,22 @@ declare module "underscore" {
     range(): Array<number>;
     isEmpty(): boolean;
     isEqual(other: Array<T>): boolean;
+    isMatch(b: Object): boolean;
+    isElement(): boolean;
+    isArray(): boolean;
+    isObject(): boolean;
+    isArguments(): boolean;
+    isFunction(): boolean;
+    isString(): boolean;
+    isNumber(): boolean;
+    isFinite(): boolean;
+    isBoolean(): boolean;
+    isDate(): boolean;
+    isRegExp(): boolean;
+    isError(): boolean;
+    isNaN(): boolean;
+    isNull(): boolean;
+    isUndefined(): boolean;
   }
 
   // Have to use a type with [[call]] instead of function type because otherwise this will cause us to lose type
