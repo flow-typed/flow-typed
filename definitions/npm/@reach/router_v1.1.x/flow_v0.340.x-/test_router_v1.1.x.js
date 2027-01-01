@@ -268,6 +268,17 @@ describe('@reach/router', () => {
       </LocationProvider>;
     });
 
+    it('accepts a ref to the instance', () => {
+      const history = createHistory(createMemorySource('/'));
+
+      <LocationProvider
+        history={history}
+        ref={React.createRef<LocationProvider>()}
+      >
+        <div />
+      </LocationProvider>;
+    });
+
     it('raises error', () => {
       // $FlowExpectedError[incompatible-type] - history must be an instance of History
       <LocationProvider history={{}}>
@@ -306,6 +317,14 @@ describe('@reach/router', () => {
   describe('createMemorySource', () => {
     it('works', () => {
       createMemorySource('/starting/url');
+    });
+
+    it('accepts listeners that annotate the event', () => {
+      const source = createMemorySource('/');
+      const listener = (event: { ... }) => {};
+
+      source.addEventListener('popstate', listener);
+      source.removeEventListener('popstate', listener);
     });
 
     it('raises error', () => {

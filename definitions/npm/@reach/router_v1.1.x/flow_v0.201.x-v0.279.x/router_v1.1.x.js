@@ -2,6 +2,11 @@
 
 declare module '@reach/router' {
   import type { ComponentType, ElementRef, Node } from 'react';
+  import typeof { Component as TComponent } from 'react';
+
+  // The first versions of this range only allow type imports here, and the last
+  // ones don't have the global `React$Component`
+  declare var Component: TComponent;
 
   // The location that the router passes around is a plain object. It isn't based
   // on the `Location` of the DOM, because Flow 0.262 to 0.332 doesn't have the
@@ -40,8 +45,8 @@ declare module '@reach/router' {
 
   declare export interface HistorySource {
     location: DomLocation;
-    addEventListener(name: string, listener: (event: mixed) => void): void;
-    removeEventListener(name: string, listener: (event: mixed) => void): void;
+    addEventListener(name: string, listener: (event: any) => void): void;
+    removeEventListener(name: string, listener: (event: any) => void): void;
 
     history: {
       state: any,
@@ -93,6 +98,7 @@ declare module '@reach/router' {
   declare export type LinkProps<State> = {
     children: Node,
     innerRef?:
+      | null
       | { -current: null | ElementRef<'a'>, ... }
       | ((null | ElementRef<'a'>) => mixed),
     getProps?: (props: {
@@ -140,10 +146,10 @@ declare module '@reach/router' {
     children: LocationProviderRenderFn,
   |}>;
 
-  declare export var LocationProvider: ComponentType<{|
+  declare export class LocationProvider extends Component<{|
     history: History,
     children?: Node | LocationProviderRenderFn,
-  |}>;
+  |}> {}
 
   declare export var ServerLocation: ComponentType<{|
     url: string,

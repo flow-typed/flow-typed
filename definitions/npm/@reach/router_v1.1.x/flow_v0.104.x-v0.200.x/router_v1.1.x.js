@@ -74,7 +74,7 @@ declare module '@reach/router' {
   // because Flow types the props of `a` as `{[string]: any}` in these versions.
   declare export type LinkProps<State> = {
     children: React$Node,
-    innerRef?: React$Ref<'a'>,
+    innerRef?: null | React$Ref<'a'>,
     getProps?: (props: {
       isCurrent: boolean,
       isPartiallyCurrent: boolean,

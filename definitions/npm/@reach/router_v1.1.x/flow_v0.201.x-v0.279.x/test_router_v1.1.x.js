@@ -112,6 +112,19 @@ describe('@reach/router', () => {
       <Link to="/" innerRef={(anchor: React.ElementRef<'a'> | null) => {}}>
         Home
       </Link>;
+      <Link to="/" innerRef={null}>
+        Home
+      </Link>;
+    });
+
+    it('accepts a forwarded ref', () => {
+      React.forwardRef<{ to: string, ... }, React.ElementRef<'a'>>(
+        (props, ref) => (
+          <Link to={props.to} innerRef={ref}>
+            Home
+          </Link>
+        )
+      );
     });
 
     it('can be wrapped', () => {
@@ -264,6 +277,17 @@ describe('@reach/router', () => {
       </LocationProvider>;
     });
 
+    it('accepts a ref to the instance', () => {
+      const history = createHistory(createMemorySource('/'));
+
+      <LocationProvider
+        history={history}
+        ref={React.createRef<LocationProvider>()}
+      >
+        <div />
+      </LocationProvider>;
+    });
+
     it('raises error', () => {
       // $FlowExpectedError[prop-missing] - history must be an instance of History
       <LocationProvider history={{}}>
@@ -301,6 +325,14 @@ describe('@reach/router', () => {
   describe('createMemorySource', () => {
     it('works', () => {
       createMemorySource('/starting/url');
+    });
+
+    it('accepts listeners that annotate the event', () => {
+      const source = createMemorySource('/');
+      const listener = (event: { ... }) => {};
+
+      source.addEventListener('popstate', listener);
+      source.removeEventListener('popstate', listener);
     });
 
     it('raises error', () => {

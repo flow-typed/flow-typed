@@ -114,6 +114,9 @@ describe('@reach/router', () => {
       <Link to="/" innerRef={(anchor: HTMLAnchorElement | null) => {}}>
         Home
       </Link>;
+      <Link to="/" innerRef={null}>
+        Home
+      </Link>;
     });
 
     it('can be wrapped', () => {

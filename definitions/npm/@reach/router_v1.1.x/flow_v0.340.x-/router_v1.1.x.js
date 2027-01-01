@@ -39,8 +39,8 @@ declare module '@reach/router' {
 
   declare export interface HistorySource {
     readonly location: DomLocation;
-    addEventListener(name: string, listener: (event: unknown) => void): void;
-    removeEventListener(name: string, listener: (event: unknown) => void): void;
+    addEventListener(name: string, listener: (event: any) => void): void;
+    removeEventListener(name: string, listener: (event: any) => void): void;
 
     history: interface {
       state: any;
