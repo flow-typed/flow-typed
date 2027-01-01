@@ -3103,7 +3103,6 @@ declare module "@material-ui/core/utils/requirePropFactory" {
 }
 
 declare module "@material-ui/core/withWidth/withWidth" {
-  import type {ComponentType} from "react";
   import type {Breakpoint} from "@material-ui/core/styles/createBreakpoints";
 
   declare export type WithWidth = {
@@ -3116,9 +3115,7 @@ declare module "@material-ui/core/withWidth/withWidth" {
     noSSR?: boolean,
     initialWidth?: Breakpoint,
     resizeInterval?: number
-  |}) => <Props: WithWidth>(
-    Component: ComponentType<Props>
-  ) => <Props: {}, WrappedComponent: React$ComponentType<Props>>(
+  |}) => <Props: {}, WrappedComponent: React$ComponentType<Props>>(
     Component: WrappedComponent
   ) => React$ComponentType<$Diff<React$ElementConfig<$Supertype<WrappedComponent>>,WithWidth>>;
 }

@@ -11,6 +11,7 @@ import Typography from "@material-ui/core/Typography";
 import withStyles from "@material-ui/core/styles/withStyles";
 import withTheme from "@material-ui/core/styles/withTheme";
 import withMobileDialog from "@material-ui/core/withMobileDialog";
+import withWidth from "@material-ui/core/withWidth";
 import CircularProgress from "@material-ui/core/CircularProgress";
 import Collapse from "@material-ui/core/Collapse";
 import Fade from "@material-ui/core/Fade";
@@ -315,3 +316,37 @@ const transitionsWithoutIn = [
 const transitionWithIn = <Fade in={true}><div /></Fade>;
 // $FlowExpectedError "in" must be a boolean
 const transitionWithInvalidIn = <Fade in="yes"><div /></Fade>;
+
+// ****** TEST withWidth ********
+class WithWidthComponent extends React.Component<{
+  width: "xs" | "sm" | "md" | "lg" | "xl",
+  requiredProp: string
+}> {
+  render() {
+    return null;
+  }
+}
+
+const ComponentWithWidth = withWidth()(WithWidthComponent);
+function renderComponentWithWidth () {
+  return (
+    [
+      // doesn't require the prop "width"
+      <ComponentWithWidth requiredProp='test' />,
+      // $FlowExpectedError - but still requires other defined props
+      <ComponentWithWidth />
+    ]
+  )
+}
+
+// it should support being chained with other HOCs
+const ChainedWithWidthComponent = withStyles({})(withWidth({ noSSR: true })(WithWidthComponent));
+function renderChainedWithWidthComponent () {
+  return (
+    [
+      <ChainedWithWidthComponent requiredProp='test' />,
+      // $FlowExpectedError is missing required prop
+      <ChainedWithWidthComponent />
+    ]
+  )
+}
