@@ -140,3 +140,8 @@ export const UserSchema = new Schema(
 mongoose.disconnect(err => console.log("err"));
 
 mongoose.disconnect().then(data => console.log(data));
+
+const connectionModels: typeof mongoose.connection.models = mongoose.models;
+const registeredModelNames: string[] = Object.keys(mongoose.models);
+// $FlowExpectedError[incompatible-type]
+const wrongModels: number = mongoose.models;
