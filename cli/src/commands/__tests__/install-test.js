@@ -520,6 +520,39 @@ describe('install (command)', () => {
       });
     });
 
+    it('reports an explicitly versioned package that has no libdef', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await Promise.all([
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+          }),
+        ]);
+
+        // Run the install command
+        const status = await run({
+          ...defaultRunProps,
+          explicitLibDefs: ['someUntypedDep@3'],
+        });
+
+        expect(status).toBe(1);
+        expect(console.log).toHaveBeenCalledWith(
+          expect.stringContaining(
+            'found in flow-typed for the explicitly requested libdefs',
+          ),
+          colors.bold('flow-typed create-stub someUntypedDep@3'),
+        );
+
+        // Does not generate a stub
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual([]);
+      });
+    });
+
     it("doesn't stub unavailable libdefs when --skip is passed", () => {
       return fakeProjectEnv(async FLOWPROJ_DIR => {
         // Create some dependencies
@@ -2037,6 +2070,41 @@ declare type jsx$HTMLElementProps = {||}`;
         );
         expect(fooLibDefContents).toContain('// flow-typed signature: ');
         expect(fooLibDefContents).toContain('// flow-typed version: ');
+      });
+    });
+
+    it('finds flow files in workspace packages for explicitly versioned packages', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await copyDir(path.join(FIXTURE_ROOT, 'yarn-workspace'), FLOWPROJ_DIR);
+
+        const typedPkgDir = path.join(
+          FLOWPROJ_DIR,
+          'packages',
+          'c',
+          'node_modules',
+          'typed',
+        );
+        await mkdirp(typedPkgDir);
+        await Promise.all([
+          writePkgJson(path.join(typedPkgDir, 'package.json'), {
+            name: 'typed',
+            dependencies: {
+              bar: '^1.0.0',
+            },
+          }),
+          touchFile(path.join(typedPkgDir, 'index.js.flow')),
+        ]);
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          explicitLibDefs: ['foo@1.0.0', 'typed@1.2.3'],
+        });
+
+        // Installs the libdefs `typed` depends on, and no stub for `typed`
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual(['bar_v1.x.x.js', 'foo_v1.x.x.js']);
       });
     });
 
