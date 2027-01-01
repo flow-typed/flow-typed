@@ -53,7 +53,14 @@ type ToObjectOpts<Doc> = {
 type SchemaOpts<Doc> = {
   autoIndex?: boolean,
   bufferCommands?: boolean,
-  capped?: boolean,
+  capped?:
+    | false
+    | number
+    | {
+    size: number,
+    max?: number,
+    autoIndexId?: boolean
+  },
   collection?: string,
   emitIndexErrors?: boolean,
   id?: boolean,

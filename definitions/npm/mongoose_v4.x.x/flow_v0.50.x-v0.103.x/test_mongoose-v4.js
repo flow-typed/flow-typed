@@ -131,6 +131,18 @@ export const UserSchema = new Schema(
   }
 );
 
+const cappedSizeSchema: Mongoose$Schema<any> = new Schema({ name: String }, { capped: 1024 });
+const cappedObjectSchema: Mongoose$Schema<any> = new Schema({ name: String }, { capped: { size: 1024 } });
+const cappedFullSchema: Mongoose$Schema<any> = new Schema(
+  { name: String },
+  { capped: { size: 1024, max: 1000, autoIndexId: true } }
+);
+const notCappedSchema: Mongoose$Schema<any> = new Schema({ name: String }, { capped: false });
+// $FlowExpectedError
+const cappedTrue: SchemaOpts<any> = { capped: true };
+// $FlowExpectedError
+const cappedWithoutSize: SchemaOpts<any> = { capped: { max: 1000 } };
+
 mongoose.disconnect(err => console.log("err"));
 
 mongoose.disconnect().then(data => console.log(data));
