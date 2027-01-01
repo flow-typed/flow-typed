@@ -31,17 +31,17 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - basepath must be a string
+      // $FlowExpectedError[incompatible-type] - basepath must be a string
       <Router basepath={{}} />;
-      // $FlowExpectedError - primary must be a boolean
+      // $FlowExpectedError[incompatible-type] - primary must be a boolean
       <Router primary={{}} />;
-      // $FlowExpectedError - children must be a React$Node
+      // $FlowExpectedError[incompatible-type] - children must be a React$Node
       <Router>{Array}</Router>;
     });
   });
 
   describe('DefaultRoute', () => {
-    const DefaultRoute = (props: DefaultRouteProps) => <div {...props} />;
+    const DefaultRoute = (props: DefaultRouteProps) => <div>{props.children}</div>;
 
     it('works', () => {
       <DefaultRoute default />;
@@ -51,15 +51,15 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - default must be a boolean
+      // $FlowExpectedError[incompatible-type] - default must be a boolean
       <DefaultRoute default={{}} />;
-      // $FlowExpectedError - children must be a React$Node
+      // $FlowExpectedError[incompatible-type] - children must be a React$Node
       <DefaultRoute default>{Array}</DefaultRoute>;
     });
   });
 
   describe('Route', () => {
-    const Route = (props: RouteProps) => <div {...props} />;
+    const Route = (props: RouteProps) => <div>{props.children}</div>;
 
     it('works', () => {
       <Route path="/" />;
@@ -72,27 +72,84 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - path must be a string
+      // $FlowExpectedError[incompatible-type] - path must be a string
       <Route path={{}} />;
-      // $FlowExpectedError - children must be a React$Node
+      // $FlowExpectedError[incompatible-type] - children must be a React$Node
       <Route path="/">{Array}</Route>;
     });
   });
 
   describe('Link', () => {
     it('works', () => {
-      <Link to="/" replace custom>
+      <Link to="/" replace>
         <div />
+      </Link>;
+      <Link to="/" state={{ from: 'home' }}>
+        Home
+      </Link>;
+    });
+
+    it('accepts the props of an anchor', () => {
+      <Link
+        to="/"
+        className="link"
+        style={{ color: 'red' }}
+        target="_blank"
+        rel="noopener"
+        tabIndex={0}
+        aria-label="Home"
+        data-id="home"
+        onClick={() => {}}
+      >
+        Home
+      </Link>;
+    });
+
+    it('accepts a ref to the anchor', () => {
+      <Link to="/" innerRef={React.createRef<React.ElementRef<'a'>>()}>
+        Home
+      </Link>;
+      <Link to="/" innerRef={(anchor: React.ElementRef<'a'> | null) => {}}>
+        Home
+      </Link>;
+    });
+
+    it('can be wrapped', () => {
+      const NavLink = (props: LinkProps<unknown>) => (
+        <Link {...props} className="nav" />
+      );
+
+      <NavLink to="/">Home</NavLink>;
+    });
+
+    it('accepts getProps', () => {
+      const getProps = (props: {
+        isCurrent: boolean,
+        isPartiallyCurrent: boolean,
+        href: string,
+        ...
+      }) => ({ className: props.isCurrent ? 'current' : props.href });
+
+      <Link to="/" getProps={getProps}>
+        Home
       </Link>;
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - children must be a React$Node
+      // $FlowExpectedError[incompatible-type] - children must be a React$Node
       <Link to="/">{Array}</Link>;
-      // $FlowExpectedError - to must be a string
-      <Link to={{}} />;
-      // $FlowExpectedError - href isn't available
-      <Link href="/" />;
+      // $FlowExpectedError[incompatible-type] - children is required
+      <Link to="/" />;
+      // $FlowExpectedError[incompatible-type] - to must be a string
+      <Link to={{}}>Home</Link>;
+      // $FlowExpectedError[incompatible-type] - href isn't available
+      <Link href="/">Home</Link>;
+      // $FlowExpectedError[incompatible-type] - replace must be a boolean
+      <Link replace="yes">Home</Link>;
+      // $FlowExpectedError[incompatible-type] - getProps must be a function
+      <Link getProps="current">Home</Link>;
+      // $FlowExpectedError[incompatible-type] - innerRef must be a ref
+      <Link innerRef={1}>Home</Link>;
     });
   });
 
@@ -105,11 +162,11 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - from must be a string
+      // $FlowExpectedError[incompatible-type] - from must be a string
       <Redirect from={{}} to="/" />;
-      // $FlowExpectedError - to must be a string
+      // $FlowExpectedError[incompatible-type] - to must be a string
       <Redirect to={{}} />;
-      // $FlowExpectedError - noThrow must be a boolean
+      // $FlowExpectedError[incompatible-type] - noThrow must be a boolean
       <Redirect to="/" noThrow="" />;
     });
   });
@@ -117,17 +174,17 @@ describe('@reach/router', () => {
   describe('Match', () => {
     it('works', () => {
       <Match path="/">
-        {props =>
-          props.match ? <div>Hot {props.match.item}</div> : <div>Uncool</div>
+        {(props: { readonly match: null | { readonly uri: string, ... }, ... }) =>
+          props.match ? <div>{props.match.uri}</div> : <div>Uncool</div>
         }
       </Match>;
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - children must be a function
-      <Match>
-        <div />
-      </Match>;
+      // $FlowExpectedError[incompatible-type] - path is required
+      <Match>{() => null}</Match>;
+      // $FlowExpectedError[incompatible-type] - children must be a function
+      <Match path="/">{'text'}</Match>;
     });
 
     describe('generic magic', () => {
@@ -143,7 +200,7 @@ describe('@reach/router', () => {
       <Match<Params>>
         {props => {
           if (props.match) {
-            (props.match.articleId: string);
+            props.match.articleId as string;
           }
         }}
       </Match>;
@@ -157,13 +214,13 @@ describe('@reach/router', () => {
         <MatchItem path="/:articleId/:commentId">
           {props => {
             if (props.match) {
-              (props.match.articleId: string);
-              (props.match.commentId: string);
+              props.match.articleId as string;
+              props.match.commentId as string;
 
-              // $FlowExpectedError - `match` is exact type
-              (props.match.abc: number);
-              // $FlowExpectedError - `articleId` prop must be string
-              (props.match.articleId: boolean);
+              // $FlowExpectedError[prop-missing] - `match` is exact type
+              props.match.abc;
+              // $FlowExpectedError[incompatible-type] - `articleId` prop must be string
+              props.match.articleId as boolean;
 
               return <div>Cool</div>;
             }
@@ -182,7 +239,7 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - first param must be a string
+      // $FlowExpectedError[incompatible-type] - first param must be a string
       navigate({});
     });
   });
@@ -193,16 +250,14 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - children must be a function
-      <Location>
-        <div />
-      </Location>;
+      // $FlowExpectedError[incompatible-type] - children must be a function
+      <Location>{'text'}</Location>;
     });
   });
 
   describe('LocationProvider', () => {
     it('works', () => {
-      const history = createHistory(window);
+      const history = createHistory(createMemorySource('/'));
 
       <LocationProvider history={history}>
         <div>Alright, we've established some location context</div>
@@ -210,7 +265,7 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - history must be an instance of History
+      // $FlowExpectedError[incompatible-type] - history must be an instance of History
       <LocationProvider history={{}}>
         <div>Alright, we've established some location context</div>
       </LocationProvider>;
@@ -225,7 +280,7 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - url must be a string
+      // $FlowExpectedError[incompatible-type] - url must be a string
       <ServerLocation url={{}}>
         <div />
       </ServerLocation>;
@@ -234,11 +289,11 @@ describe('@reach/router', () => {
 
   describe('createHistory', () => {
     it('works', () => {
-      createHistory(window);
+      createHistory(createMemorySource('/'));
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - first param must implements HistorySource
+      // $FlowExpectedError[incompatible-type] - first param must implements HistorySource
       createHistory({});
     });
   });
@@ -249,7 +304,7 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - first param must be a string
+      // $FlowExpectedError[incompatible-type] - first param must be a string
       createMemorySource({});
     });
   });
@@ -266,7 +321,7 @@ describe('@reach/router', () => {
     });
 
     it('raises error', () => {
-      // $FlowExpectedError - first param must be a string
+      // $FlowExpectedError[incompatible-type] - first param must be a string
       redirectTo({});
     });
   });
