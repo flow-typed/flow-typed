@@ -418,7 +418,12 @@ async function installNpmLibDefs({
 
   const ignoreDefs = getIgnoreDefs(cwd, libdefDir, ftConfig);
 
-  let workspacesPkgJsonData;
+  const pkgJsonData = await getPackageJsonData(cwd);
+  const workspacesPkgJsonData = await findWorkspacesPackages(
+    cwd,
+    pkgJsonData,
+    ftConfig,
+  );
 
   // If a specific pkg/version was specified, only add those packages.
   // Otherwise, extract dependencies from the package.json
@@ -427,12 +432,6 @@ async function installNpmLibDefs({
       const term = explicitLibDefs[i];
       const termMatches = term.match(/(@[^@\/]+\/)?([^@]+)@(.+)/);
       if (termMatches == null) {
-        const pkgJsonData = await getPackageJsonData(cwd);
-        workspacesPkgJsonData = await findWorkspacesPackages(
-          cwd,
-          pkgJsonData,
-          ftConfig,
-        );
         const pkgJsonDeps = workspacesPkgJsonData.reduce((acc, pckData) => {
           return mergePackageJsonDependencies(
             acc,
@@ -460,12 +459,6 @@ async function installNpmLibDefs({
     }
     console.log(`• Searching for ${libdefsToSearchFor.size} libdefs...`);
   } else {
-    const pkgJsonData = await getPackageJsonData(cwd);
-    workspacesPkgJsonData = await findWorkspacesPackages(
-      cwd,
-      pkgJsonData,
-      ftConfig,
-    );
     const pkgJsonDeps = workspacesPkgJsonData.reduce((acc, pckData) => {
       return mergePackageJsonDependencies(
         acc,
@@ -564,7 +557,7 @@ async function installNpmLibDefs({
   };
   await getLibDefsToInstall(libDefsToSearchForEntries);
 
-  const pnpResolver = await loadPnpResolver(await getPackageJsonData(cwd));
+  const pnpResolver = await loadPnpResolver(pkgJsonData);
 
   const dependencyEnvs: Array<string> = [];
 
