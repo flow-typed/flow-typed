@@ -557,7 +557,7 @@ declare class Mongoose$Connection {
   db: any;
   collections: Mongoose$Collection[];
   readyState: number;
-  models: { [name: string]: Mongoose$Document };
+  models: { [name: string]: typeof Mongoose$Document };
 
   // EventEmitter
   addListener(event: ConnectionEventTypes, listener: Function): this;
