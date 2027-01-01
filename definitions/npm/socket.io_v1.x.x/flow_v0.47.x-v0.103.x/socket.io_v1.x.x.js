@@ -416,6 +416,15 @@ declare type SocketIO$Namespace = {
     in (room: string): SocketIO$Namespace,
 
     /**
+     * Emits an event to all the clients connected to this Namespace
+     * @param event The event that we want to emit
+     * @param args Any number of optional arguments to pass with the event. Acks
+     * are not supported when broadcasting, so the last argument can't be a function
+     * @return  This Namespace
+     */
+    emit(event: string, ...args: any[]): SocketIO$Namespace,
+
+    /**
      * Sends a 'message' event
      * @see  emit( event, ...args )
      * @return  This Namespace
@@ -606,6 +615,16 @@ declare type SocketIO$Socket = {
      * @see  to( room )
      */
     in (room: string): SocketIO$Socket,
+
+    /**
+     * Emits an event to this client
+     * @param event The event that we want to emit
+     * @param args Any number of optional arguments to pass with the event. If the
+     * last argument is a function, it will be called as an ack, with whatever data
+     * the client replies with. Acks are not supported when broadcasting
+     * @return  This Socket
+     */
+    emit(event: string, ...args: any[]): SocketIO$Socket,
 
     /**
      * Sends a 'message' event
