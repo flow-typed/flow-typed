@@ -1053,14 +1053,14 @@ declare module ramda {
   declare function splitAt(i: number, xs: string): [string, string];
   declare function splitAt(i: number): (
     & ((x: string) => [string, string])
-    & <V>(x: ReadonlyArray<V>) => [V[], V[]]
+    & (<V>(x: ReadonlyArray<V>) => [V[], V[]])
   );
 
   declare function splitEvery<V>(i: number, xs: ReadonlyArray<V>): V[][];
   declare function splitEvery(i: number, xs: string): string[];
   declare function splitEvery(i: number): (
     & ((x: string) => string[])
-    & <V>(x: ReadonlyArray<V>) => V[][]
+    & (<V>(x: ReadonlyArray<V>) => V[][])
   );
 
   declare function splitWhen<V>(fn: UnaryPredicateFn<V>, xs: ReadonlyArray<V>): [V[], V[]];
@@ -1466,7 +1466,7 @@ declare module ramda {
   declare function omit<T extends { ... }>(keys: ReadonlyArray<string>, val: T): Partial<T>;
 
   declare type Functor<A> =
-    | { @@iterator(): Iterator<A>, ... }
+    | { [Symbol.iterator](): Iterator<A>, ... }
     | FunctorObj<A>
     | FunctorFantasyLand<A>
     | Array<A>

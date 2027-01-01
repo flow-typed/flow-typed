@@ -533,7 +533,7 @@ const str: string = "hello world";
   const dxs: Array<number> = _.map(double, [1, 2, 3]);
   const dos: Partial<typeof obj> = _.map(double, obj);
 
-  const appender = (a: number, b: number) => [a + b, a + b];
+  const appender = (a: number, b: number): [number, number] => [a + b, a + b];
   const mapacc: [number, Array<number>] = _.mapAccum(appender, 0, ns);
   const mapacc1: [number, Array<number>] = _.mapAccumRight(appender, 0, ns);
 
