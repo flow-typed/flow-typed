@@ -134,3 +134,21 @@ export const UserSchema = new Schema(
 mongoose.disconnect(err => console.log("err"));
 
 mongoose.disconnect().then(data => console.log(data));
+
+const connectionModels: typeof mongoose.connection.models = mongoose.models;
+const registeredModelNames: string[] = Object.keys(mongoose.models);
+// $FlowExpectedError[incompatible-type]
+const wrongModels: number = mongoose.models;
+
+mongoose.models.User.findOne({ email: "a" });
+mongoose.connection.models.User.findOne({ email: "a" });
+const modelDoc: Mongoose$Document = new mongoose.models.User();
+const connectionModelDoc: Mongoose$Document = new mongoose.connection.models.User();
+const modelClasses: Array<typeof mongoose.Model> = [
+  mongoose.models.User,
+  mongoose.connection.models.User
+];
+// $FlowExpectedError[prop-missing]
+mongoose.models.User.save();
+// $FlowExpectedError[prop-missing]
+mongoose.connection.models.User.save();

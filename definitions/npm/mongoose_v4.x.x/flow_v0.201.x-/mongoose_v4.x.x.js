@@ -511,7 +511,7 @@ declare class Mongoose$Connection {
   db: any;
   collections: Mongoose$Collection[];
   readyState: number;
-  models: { [name: string]: Mongoose$Document, ... };
+  models: { [name: string]: typeof Mongoose$Document, ... };
 
   // EventEmitter
   addListener(event: ConnectionEventTypes, listener: Function): this;
@@ -547,6 +547,7 @@ declare module "mongoose" {
     Types: Mongoose$Types,
     Promise: any,
     model: $PropertyType<Mongoose$Connection, "model">,
+    models: Mongoose$Connection["models"],
     createConnection(uri?: string, options?: Object): Mongoose$Connection,
     set: (key: string, value: string | Function | boolean) => void,
     connect: (uri: string, options?: Object) => void,
