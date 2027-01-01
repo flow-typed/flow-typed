@@ -139,6 +139,35 @@ for (const takeEffect of topLevelTakesApi) {
       });
     });
 
+    describe("saga receives the action as its last argument", () => {
+      type Action = { type: "ACTION_NAME", id: number, ... };
+
+      function* a0(action: Action): any {
+        return action.id;
+      }
+      function* a2(a: string, b: number, action: Action): any {
+        return action.id;
+      }
+
+      it("must passes when the action isn't passed by the caller", () => {
+        const e0 = takeEffect("ACTION_NAME", a0);
+        const e2 = takeEffect("ACTION_NAME", a2, "1", 2);
+
+        (e0.payload.args: [string, typeof a0]);
+        (e2.payload.args: [string, typeof a2, string, number]);
+      });
+
+      it("must raises an error when passed wrong argument types", () => {
+        // $FlowExpectedError[incompatible-call]: First parameter is a string, not a number
+        takeEffect("ACTION_NAME", a2, 1, 2);
+      });
+
+      it("must raises an error when passed too few arguments", () => {
+        // $FlowExpectedError[incompatible-call]: Only the action can be omitted
+        takeEffect("ACTION_NAME", a2);
+      });
+    });
+
     describe("takeXXX(channel)", () => {
       const myChannel = channel();
 
