@@ -9,7 +9,10 @@ import {
   getNpmLibDefs,
   findNpmLibDef,
   getScopedPackageName,
+  parseSignedCodeVersion,
+  pkgVersionMatch,
 } from '../npmLibDefs';
+import * as cacheRepoUtils from '../../cacheRepoUtils';
 
 import path from 'path';
 import {ValidationError} from '../../ValidationError';
@@ -39,6 +42,7 @@ describe('npmLibDefs', () => {
       expect(defs).toEqual(
         expect.arrayContaining([
           {
+            depVersions: null,
             flowVersion: {
               kind: 'ranged',
               lower: {
@@ -67,6 +71,7 @@ describe('npmLibDefs', () => {
             version: 'v1.x.x',
           },
           {
+            depVersions: null,
             flowVersion: {
               kind: 'ranged',
               lower: {
@@ -191,6 +196,53 @@ describe('npmLibDefs', () => {
       });
     });
 
+    describe('extLibDefs', () => {
+      it('does not retrieve a new cache of lib defs if one is passed into it', async () => {
+        const ensureCacheRepo = jest.fn<any, any>(() => Promise.resolve());
+        jest
+          .spyOn(cacheRepoUtils, 'ensureCacheRepo')
+          .mockImplementation(ensureCacheRepo);
+
+        const pkgName = 'flow-bin';
+        const pkgVersion = 'github:flowtype/flow-bin';
+        const flowVersion = {kind: 'all'};
+        const skipCache = false;
+
+        await findNpmLibDef(
+          pkgName,
+          pkgVersion,
+          flowVersion,
+          undefined,
+          skipCache,
+          [],
+        );
+
+        expect(ensureCacheRepo).not.toHaveBeenCalled();
+      });
+
+      it('retrieve a new cache of lib defs if an external one is not passed in', async () => {
+        const ensureCacheRepo = jest.fn<any, any>(() => Promise.resolve());
+        jest
+          .spyOn(cacheRepoUtils, 'ensureCacheRepo')
+          .mockImplementation(ensureCacheRepo);
+
+        const pkgName = 'flow-bin';
+        const pkgVersion = 'github:flowtype/flow-bin';
+        const flowVersion = {kind: 'all'};
+        const skipCache = false;
+
+        await findNpmLibDef(
+          pkgName,
+          pkgVersion,
+          flowVersion,
+          undefined,
+          skipCache,
+        );
+
+        expect(ensureCacheRepo).toHaveBeenCalled();
+      });
+    });
+
     describe('when non-semver package provided', () => {
       it("doesn't throw error", async () => {
         const pkgName = 'flow-bin';
@@ -208,6 +260,103 @@ describe('npmLibDefs', () => {
         expect(error).toBeUndefined();
         expect(filtered).toBeNull();
       });
+    });
+
+    describe('skipCache', () => {
+      it("doesn't update the cache when it's provided", async () => {
+        const ensureCacheRepo = jest.fn<any, any>(() => Promise.resolve());
+        jest
+          .spyOn(cacheRepoUtils, 'ensureCacheRepo')
+          .mockImplementation(ensureCacheRepo);
+
+        const pkgName = 'jest-test-npm-package';
+        const pkgVersion = 'v1.0.0';
+        const flowVersion = {kind: 'all'};
+        const skipCache = true;
+
+        await findNpmLibDef(
+          pkgName,
+          pkgVersion,
+          flowVersion,
+          undefined,
+          skipCache,
+        );
+
+        expect(ensureCacheRepo).not.toHaveBeenCalled();
+      });
+
+      it("does update the cache when it's not provided", async () => {
+        const ensureCacheRepo = jest.fn<any, any>(() => Promise.resolve());
+        jest
+          .spyOn(cacheRepoUtils, 'ensureCacheRepo')
+          .mockImplementation(ensureCacheRepo);
+
+        const pkgName = 'jest-test-npm-package';
+        const pkgVersion = 'v1.0.0';
+        const flowVersion = {kind: 'all'};
+
+        await findNpmLibDef(pkgName, pkgVersion, flowVersion);
+
+        expect(ensureCacheRepo).toHaveBeenCalled();
+      });
+    });
+  });
+
+  describe('pkgVersionMatch', () => {
+    it('matches minor libdef', () => {
+      expect(pkgVersionMatch('^8.5.1', '8.5.x')).toBe(true);
+      expect(pkgVersionMatch('~8.5.1', '8.5.x')).toBe(true);
+    });
+
+    it('matches major libdef', () => {
+      expect(pkgVersionMatch('^8.5.1', '8.x.x')).toBe(true);
+      expect(pkgVersionMatch('~8.5.1', '8.x.x')).toBe(true);
+    });
+
+    it('will not match a lower libdef', () => {
+      expect(pkgVersionMatch('^8.5.1', '8.4.x')).toBe(false);
+      expect(pkgVersionMatch('~8.5.1', '8.4.x')).toBe(false);
+    });
+
+    it('will not match a lower libdef by major value', () => {
+      expect(pkgVersionMatch('^8.5.1', '7.x.x')).toBe(false);
+      expect(pkgVersionMatch('~8.5.1', '7.x.x')).toBe(false);
+    });
+
+    it('will not match a greater libdef by minor value', () => {
+      expect(pkgVersionMatch('^8.5.1', '8.6.x')).toBe(false);
+      expect(pkgVersionMatch('~8.5.1', '8.6.x')).toBe(false);
+    });
+
+    it('will not match a greater libdef by major value', () => {
+      expect(pkgVersionMatch('^8.5.1', '9.x.x')).toBe(false);
+      expect(pkgVersionMatch('~8.5.1', '9.x.x')).toBe(false);
+    });
+
+    it('matches lowest range when version has >=', () => {
+      expect(pkgVersionMatch('>=8.5.1', '8.x.x')).toBe(true);
+      expect(pkgVersionMatch('>=8.5.1', '8.5.x')).toBe(true);
+    });
+
+    it('will not match any greater libdef when version has >=', () => {
+      expect(pkgVersionMatch('>=8.5.1', '9.x.x')).toBe(false);
+    });
+
+    it('matches explicit version with major range libdef', () => {
+      expect(pkgVersionMatch('8.5.1', '8.x.x')).toBe(true);
+    });
+
+    it('matches explicit version with minor range libdef', () => {
+      expect(pkgVersionMatch('8.5.1', '8.5.x')).toBe(true);
+    });
+
+    it('matches alpha version with libdef', () => {
+      expect(pkgVersionMatch('8.5.1-alpha.0', '8.5.x')).toBe(true);
+      expect(pkgVersionMatch('8.5.1-alpha.0', '8.x.x')).toBe(true);
+    });
+
+    it('matches non-semantic version alpha version with libdef', () => {
+      expect(pkgVersionMatch('42.6.7.9.3-alpha', '42.6.x')).toBe(true);
     });
   });
 
@@ -238,6 +387,7 @@ describe('npmLibDefs', () => {
           expect(semverLibDef.kind).toBe('LibDef');
         } else {
           expect(semverLibDef.libDef).toEqual({
+            depVersions: null,
             flowVersion: {
               kind: 'specific',
               ver: {
@@ -274,6 +424,7 @@ describe('npmLibDefs', () => {
           expect(semverLibDef.kind).toBe('LibDef');
         } else {
           expect(semverLibDef.libDef).toEqual({
+            depVersions: null,
             flowVersion: {
               kind: 'specific',
               ver: {
@@ -313,6 +464,7 @@ describe('npmLibDefs', () => {
           expect(semverLibDef.kind).toBe('LibDef');
         } else {
           expect(semverLibDef.libDef).toEqual({
+            depVersions: null,
             flowVersion: {
               kind: 'ranged',
               lower: {
@@ -386,6 +538,20 @@ describe('npmLibDefs', () => {
       });
     });
 
+    it('parses libs installed from git', () => {
+      expect(
+        parsePkgNameVer('git@github.com:flow-typed/flow-typed.git'),
+      ).toEqual({
+        pkgName: 'flow-typed',
+        pkgVersion: {
+          major: 0,
+          minor: 0,
+          patch: 0,
+          prerel: '',
+        },
+      });
+    });
+
     it('parses wildcard minor libs', () => {
       expect(parsePkgNameVer('lib_v1.x.x')).toEqual({
         pkgName: 'lib',
@@ -448,6 +614,20 @@ describe('npmLibDefs', () => {
   describe('validateVersionPart', () => {
     it('returns "x" when given "x"', () => {
       expect(validateVersionPart('x', '')).toBe('x');
+    });
+  });
+
+  describe('parseSignedCodeVersion', function() {
+    it('works on bad stub version found in the wild', () => {
+      expect(
+        parseSignedCodeVersion(
+          '<<STUB>>/babel-plugin-transform-import-commonjs_vhttps://github.com/jedwards1211/babel-plugin-transform-import-commonjs#patch-1-built/flow_v0.59.0',
+        ),
+      ).toEqual({
+        kind: 'Stub',
+        name:
+          'babel-plugin-transform-import-commonjs_vhttps://github.com/jedwards1211/babel-plugin-transform-import-commonjs#patch-1-built/flow_v0.59.0',
+      });
     });
   });
 });

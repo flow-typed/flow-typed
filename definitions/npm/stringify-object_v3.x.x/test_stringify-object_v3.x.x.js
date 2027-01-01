@@ -40,13 +40,13 @@ describe('The `obj` parameter', () => {
   });
 
   it('should error on non object types', () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject('');
 
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject(true);
 
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject();
   });
 });
@@ -57,13 +57,13 @@ describe('The `options` parameter', () => {
   });
 
   it('should error on non object types', () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject(obj, '');
 
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject(obj, true);
 
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject(obj, []);
   });
 });
@@ -77,17 +77,17 @@ describe('The `indent` option', () => {
 
   it('should error on non string types', () => {
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       indent: true,
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       indent: 123,
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       indent: [],
     });
   });
@@ -102,17 +102,17 @@ describe('The `singleQuotes` option', () => {
 
   it('should error on non boolean types', () => {
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       singleQuotes: '',
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       singleQuotes: 123,
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       singleQuotes: [],
     });
   });
@@ -127,23 +127,23 @@ describe('The `filter` option', () => {
 
   it('should error on non function types', () => {
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       filter: true,
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       filter: '',
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       filter: [],
     });
 
     it('should error on non boolean return types', () => {
       stringifyObject(obj, {
-        // $ExpectError
+        // $FlowExpectedError[incompatible-call]
         filter: () => '',
       });
     });
@@ -171,24 +171,24 @@ describe('The `transform` option', () => {
 
   it('should error on non function types', () => {
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       transform: true,
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       transform: 123,
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       transform: [],
     });
   });
 
   it('should error on non string return types', () => {
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       transform: () => true,
     });
   });
@@ -203,17 +203,17 @@ describe('The `inlineCharacterLimit` option', () => {
 
   it('should error on non number types', () => {
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       inlineCharacterLimit: '',
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       inlineCharacterLimit: true,
     });
 
     stringifyObject(obj, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       inlineCharacterLimit: [],
     });
   });
@@ -225,13 +225,13 @@ describe('The `pad` parameter', () => {
   });
 
   it('should error on non string types', () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject(obj, {}, true);
 
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject(obj, {}, 123);
 
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     stringifyObject(obj, {}, []);
   });
 });

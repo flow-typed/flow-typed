@@ -10,6 +10,7 @@ import _, {
   find,
   gt,
   gte,
+  intersection,
   lt,
   lte,
   pipe,
@@ -35,7 +36,7 @@ const letters = _.split("", "abcABCaaaBBc");
 const countB = _.countBy(_.compose(_.toString, Math.floor))(numbers);
 const countB1: { [k: string]: number } = _.countBy(_.toLower)(letters);
 const diff: Array<number> = _.difference([1, 2, 3, 4], [7, 6, 5, 4, 3]);
-//$ExpectError
+//$FlowExpectedError
 const diff1: Array<string> = _.difference(
   ["1", "2", "3", "4"],
   [7, 6, 5, 4, 3]
@@ -112,14 +113,14 @@ describe('gt', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $ExpectError
+    // $FlowExpectedError
     gt('a', 1)
-    // $ExpectError
+    // $FlowExpectedError
     gt(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $ExpectError
+    // $FlowExpectedError
     gt(() => 1, () => 2)
   })
 })
@@ -142,14 +143,14 @@ describe('gte', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $ExpectError
+    // $FlowExpectedError
     gte('a', 1)
-    // $ExpectError
+    // $FlowExpectedError
     gte(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $ExpectError
+    // $FlowExpectedError
     gte(() => 1, () => 2)
   })
 })
@@ -172,14 +173,14 @@ describe('lt', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $ExpectError
+    // $FlowExpectedError
     lt('a', 1)
-    // $ExpectError
+    // $FlowExpectedError
     lt(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $ExpectError
+    // $FlowExpectedError
     lt(() => 1, () => 2)
   })
 })
@@ -202,14 +203,14 @@ describe('lte', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $ExpectError
+    // $FlowExpectedError
     lte('a', 1)
-    // $ExpectError
+    // $FlowExpectedError
     lte(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $ExpectError
+    // $FlowExpectedError
     lte(() => 1, () => 2)
   })
 })
@@ -231,8 +232,6 @@ const _innerJoin: Array<{ [k: string]: mixed }> = _.innerJoin(
    {id: 177, name: 'Neil Young'}],
   [177, 456, 999]
 );
-
-const inters: Array<number> = _.intersection(ns, ns);
 
 const pathEqObj: boolean = _.pathEq(["b", 1], 1, objArr);
 const pathEqObj2: boolean = _.pathEq(["b", 1])(1)(objArr);
@@ -257,7 +256,7 @@ const propEqResult2c: boolean = _.propEq("bar")("always false", propEqObj);
 const propEqResult2d: boolean = _.propEq("bar", "always false")(propEqObj);
 
 // The property name must be a property on the object supplied.
-// $ExpectError
+// $FlowExpectedError
 const propEqResultError: boolean = _.propEq("missing", 1, propEqObj);
 
 // propEq must work with key value pairs.
@@ -310,3 +309,22 @@ const sym: Array<number> = _.symmetricDifference([1, 2, 3, 4], [7, 6, 5, 4, 3]);
 
 const un: Array<number> = _.union([1, 2, 3])([2, 3, 4]);
 const un1: Array<{ [k: string]: number }> = _.unionWith(eqA, ls1, ls2);
+
+// Given $ReadOnlyArray is super type of Array, no need to test Array -> $ReadOnlyArray case
+describe('intersection', () => {
+  it('should accept read only input', () => {
+    const readOnlyArray: $ReadOnlyArray<number> = [1, 2, 3]
+    const inters1: Array<number> = intersection(readOnlyArray, readOnlyArray)
+    const inters2: Array<number> = intersection(readOnlyArray)(readOnlyArray)
+    const inters3: $ReadOnlyArray<number> = intersection(readOnlyArray, readOnlyArray)
+    const inters4: $ReadOnlyArray<number> = intersection(readOnlyArray)(readOnlyArray)
+  });
+
+  it('should allow mutable array in and out', () => {
+    const readOnlyArray: Array<number> = [1, 2, 3]
+    const inters1: Array<number> = intersection(readOnlyArray, readOnlyArray)
+    const inters2: Array<number> = intersection(readOnlyArray)(readOnlyArray)
+    const inters3: $ReadOnlyArray<number> = intersection(readOnlyArray, readOnlyArray)
+    const inters4: $ReadOnlyArray<number> = intersection(readOnlyArray)(readOnlyArray)
+  });
+})

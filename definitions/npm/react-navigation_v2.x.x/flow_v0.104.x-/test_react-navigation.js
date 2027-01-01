@@ -16,7 +16,7 @@ import React from 'react';
  */
 
 const FunctionalScreenComponent = (
-  { navigation }: { navigation: NavigationScreenProp<*>, ... },
+  { navigation }: { navigation: NavigationScreenProp<any>, ... },
 ) => {
   return "Test";
 };
@@ -24,7 +24,7 @@ TabNavigator({
   Test1: { screen: FunctionalScreenComponent },
 });
 
-class ClassScreenComponent extends React.Component<*> {
+class ClassScreenComponent extends React.Component<any> {
   render() {
     return "Test";
   }
@@ -33,12 +33,12 @@ StackNavigator({
   Test1: { screen: ClassScreenComponent },
 });
 
-// $ExpectError numbers can never be components
+// $FlowExpectedError numbers can never be components
 StackNavigator({
   Test1: { screen: 5 },
 });
 
-// $ExpectError you need a screen!
+// $FlowExpectedError you need a screen!
 TabNavigator({
   Test1: { blah: "test" },
 });
@@ -65,7 +65,7 @@ StackNavigator(
   {
     Test1: { screen: FunctionalScreenComponent },
   },
-  // $ExpectError stack not drawer!
+  // $FlowExpectedError stack not drawer!
   {
     initialRouteName: "Test1",
     drawerBackgroundColor: "green",
@@ -76,7 +76,7 @@ TabNavigator(
   {
     Test1: { screen: FunctionalScreenComponent },
   },
-  // $ExpectError tab not drawer!
+  // $FlowExpectedError tab not drawer!
   {
     drawerBackgroundColor: "green",
   },
@@ -104,7 +104,7 @@ DrawerNavigator(
   {
     Test1: { screen: FunctionalScreenComponent },
   },
-  // $ExpectError drawer not tab!
+  // $FlowExpectedError drawer not tab!
   {
     tabBarPosition: "top",
   },
@@ -123,7 +123,7 @@ StackNavigator({
   },
 });
 
-class ComponentWithNavOptions extends React.Component<*> {
+class ComponentWithNavOptions extends React.Component<any> {
   static navigationOptions = {
     headerTitle: "Home",
   };
@@ -135,9 +135,9 @@ StackNavigator({
   Test1: { screen: ComponentWithNavOptions },
 });
 
-class ComponentWithFunctionalNavOptions extends React.Component<*> {
+class ComponentWithFunctionalNavOptions extends React.Component<any> {
   static navigationOptions = (
-    { navigation }: { navigation: NavigationScreenProp<*>, ... },
+    { navigation }: { navigation: NavigationScreenProp<any>, ... },
   ) => ({
     headerTitle: navigation.state.routeName,
   });

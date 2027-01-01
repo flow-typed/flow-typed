@@ -1,27 +1,22 @@
-// @flow
+// @flow strict
 
 import { describe, it } from "flow-typed-test";
-import * as fs from "fs-extra";
-import * as Path from "path";
+import fs from "fs-extra";
 
-let len = 2;
-let src = "";
-let dest = "";
-let file = "";
-let dir = "";
-let path = "";
-let data = "";
-let uid = 0;
-let gid = 0;
-let fd = 0;
-let modeNum = 0;
-let modeStr = "";
+import type { ReadOptions, WriteOptions } from "fs-extra";
+
+let src = '';
+let dest = '';
+let file = '';
+let dir = '';
+let path = '';
+let data = '';
 let object = {};
 let errorCallback = (err: Error) => {};
-let readOptions: fs.ReadOptions = {
+let readOptions: ReadOptions = {
   reviver: {}
 };
-let writeOptions: fs.WriteOptions = {
+let writeOptions: WriteOptions = {
   replacer: {}
 };
 
@@ -50,15 +45,15 @@ describe("The `copy` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.copy(src).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.copy(src);
+    // $FlowExpectedError[incompatible-call]
     fs.copy(
       src,
       dest,
       {
-        // $ExpectError
         filter: () => []
       },
       errorCallback
@@ -80,12 +75,12 @@ describe("The `copySync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.copySync(src);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.copy(src).then(() => {});
     fs.copySync(src, dest, {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-call]
       filter: (src: string, dest: string): Promise<boolean> =>
         Promise.resolve(false)
     });
@@ -99,9 +94,9 @@ describe("The `emptyDir` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.emptyDir().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.emptyDir(path, true);
   });
 });
@@ -112,9 +107,9 @@ describe("The `emptyDirSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.emptyDirSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.emptyDirSync(path).then(() => {});
   });
 });
@@ -126,9 +121,9 @@ describe("The `ensureFile` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureFile().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureFile(path, true);
   });
 });
@@ -139,9 +134,9 @@ describe("The `ensureFileSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureFileSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.ensureFileSync(path).then(() => {});
   });
 });
@@ -153,9 +148,9 @@ describe("The `ensureDir` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureDir().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureDir(path, true);
   });
 });
@@ -163,9 +158,9 @@ describe("The `ensureDir` function", () => {
 describe("The `createReadStream` function", () => {
   it("take in string and options object", () => {
     fs.createReadStream('str', {});
-    // $ExpectError number not allowed
+    // $FlowExpectedError[incompatible-call] number not allowed
     fs.createReadStream(123, {});
-    // $ExpectError options should be object
+    // $FlowExpectedError[incompatible-call] options should be object
     fs.createReadStream('str', 123);
   });
 });
@@ -173,9 +168,9 @@ describe("The `createReadStream` function", () => {
 describe("The `createWriteStream` function", () => {
   it("take in string and options object", () => {
     fs.createWriteStream('str', {});
-    // $ExpectError number not allowed
+    // $FlowExpectedError[incompatible-call] number not allowed
     fs.createWriteStream(123, {});
-    // $ExpectError options should be object
+    // $FlowExpectedError[incompatible-call] options should be object
     fs.createWriteStream('str', 123);
   });
 });
@@ -186,9 +181,9 @@ describe("The `ensureDirSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureDirSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.ensureDirSync(path).then(() => {});
   });
 });
@@ -196,7 +191,7 @@ describe("The `ensureDirSync` function", () => {
 describe("The `exists` function", () => {
   it("take in string", () => {
     (fs.exists('str'): Promise<boolean>);
-    // $ExpectError number not allowed
+    // $FlowExpectedError[incompatible-call] number not allowed
     fs.exists(123);
 
     fs.exists('str', (exists) => {(exists: boolean)})
@@ -210,15 +205,15 @@ describe("The `ensureLink` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureLink().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureLink(path).then(() => {});
     fs.ensureLink(path, path).then(ret => {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-cast]
       (ret: boolean);
     });
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureLink(path, path, true);
   });
 });
@@ -229,11 +224,11 @@ describe("The `ensureLinkSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureLinkSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureLinkSync(path);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.ensureLinkSync(path, path).then(() => {});
   });
 });
@@ -247,13 +242,13 @@ describe("The `ensureSymlink` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureSymlink(path).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureSymlink(path, path, "test").then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureSymlink(path, path, true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureSymlink(path, path, "file", true);
   });
 });
@@ -265,11 +260,11 @@ describe("The `ensureSymlinkSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureSymlinkSync(path);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.ensureSymlinkSync(path, path, "test");
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.ensureSymlinkSync(path, path).then(() => {});
   });
 });
@@ -281,9 +276,9 @@ describe("The `mkdirp` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.mkdirp().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.mkdirp(dir, true);
   });
 });
@@ -294,9 +289,9 @@ describe("The `mkdirpSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.mkdirpSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.mkdirpSync(dir).then(() => {});
   });
 });
@@ -308,9 +303,9 @@ describe("The `mkdirs` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.mkdirs().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.mkdirs(dir, true);
   });
 });
@@ -321,9 +316,9 @@ describe("The `mkdirsSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.mkdirsSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.mkdirsSync(dir).then(() => {});
   });
 });
@@ -338,19 +333,19 @@ describe("The `move` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.move().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.move(src).then(() => {});
     fs.move(src, dest).then(ret => {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-cast]
       (ret: boolean);
     });
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.move(src, dest, { overwrite: 123 }).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.move({}, () => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.move(() => {});
   });
 });
@@ -363,15 +358,15 @@ describe("The `moveSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.moveSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.moveSync(src);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.moveSync(src, dest, true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.moveSync(src, dest, { overwrite: 123 });
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.moveSync(src, dest).then(() => {});
   });
 });
@@ -385,13 +380,13 @@ describe("The `outputFile` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputFile().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputFile(file, data, { mode: true }).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputFile(file, data, true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputFile(file, data, { mode: true }, errorCallback);
   });
 });
@@ -403,11 +398,11 @@ describe("The `outputFileSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputFileSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.outputFileSync(file, data).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputFileSync(file, data, { mode: true });
   });
 });
@@ -441,31 +436,31 @@ describe("The `outputJson` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJson().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJSON().then(() => {});
+    // $FlowExpectedError[incompatible-call]
     fs.outputJson(
       file,
       data,
       {
-        // $ExpectError
         spaces: true
       },
       errorCallback
     );
+    // $FlowExpectedError[incompatible-call]
     fs.outputJSON(
       file,
       data,
       {
-        // $ExpectError
         spaces: true
       },
       errorCallback
     );
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJson(file, data, true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJSON(file, data, true);
   });
 });
@@ -479,17 +474,17 @@ describe("The `outputJsonSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJsonSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJsonSync(file, data, true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJSONSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.outputJSONSync(file, data, true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.outputJsonSync(file, data, writeOptions).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.outputJSONSync(file, data, writeOptions).then(() => {});
   });
 });
@@ -506,12 +501,12 @@ describe("The `pathExists` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.pathExists();
     fs.pathExists(path, (err, exists) => {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-cast]
       (err: boolean);
-      // $ExpectError
+      // $FlowExpectedError[incompatible-cast]
       (exists: string);
     });
   });
@@ -523,11 +518,11 @@ describe("The `pathExistsSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.pathExistsSync();
-    // $ExpectError
+    // $FlowExpectedError[prop-missing]
     fs.pathExistsSync(path).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-type]
     let exists: string = fs.pathExistsSync(path);
   });
 });
@@ -551,24 +546,24 @@ describe("The `readJson` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJson().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJSON().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJson(file, true).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJSON(file, true).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJson(file, true, false);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJSON(file, true, false);
     fs.readJson(file, readOptions, (err, jsonObject) => {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-cast]
       (err: boolean);
     });
     fs.readJSON(file, readOptions, (err, jsonObject) => {
-      // $ExpectError
+      // $FlowExpectedError[incompatible-cast]
       (err: boolean);
     });
   });
@@ -583,13 +578,13 @@ describe("The `readJsonSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJsonSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJSONSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJsonSync(file, true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.readJSONSync(file, true);
   });
 });
@@ -601,9 +596,9 @@ describe("The `remove` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.remove();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.remove(true);
   });
 });
@@ -614,11 +609,12 @@ describe("The `removeSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.removeSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.removeSync(true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
+    // $FlowExpectedError[incompatible-use]
     fs.removeSync().then(() => {});
   });
 });
@@ -636,17 +632,17 @@ describe("The `writeJson` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJson().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJSON().then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJson(file, object, true, errorCallback);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJSON(file, object, true, errorCallback);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.writeJson(file, object, writeOptions, errorCallback).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.writeJSON(file, object, writeOptions, errorCallback).then(() => {});
   });
 });
@@ -658,17 +654,17 @@ describe("The `writeJsonSync` function", () => {
   });
 
   it("should error on erroneous usage", () => {
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJsonSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJsonSync(true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.writeJsonSync(file, object).then(() => {});
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJSONSync();
-    // $ExpectError
+    // $FlowExpectedError[incompatible-call]
     fs.writeJSONSync(true);
-    // $ExpectError
+    // $FlowExpectedError[incompatible-use]
     fs.writeJSONSync(file, object).then(() => {});
   });
 });

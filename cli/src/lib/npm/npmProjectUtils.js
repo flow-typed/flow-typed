@@ -1,21 +1,24 @@
 // @flow
+import colors from 'colors/safe';
+import {glob} from 'glob';
+import semver, {intersects} from 'semver';
+import {load} from 'js-yaml';
 
-import {searchUpDirPath} from '../fileUtils.js';
+import {searchUpDirPath} from '../fileUtils';
+import type {FlowSpecificVer} from '../flowVersion';
+import type {FtConfig} from '../ftConfig';
+import {fs, path} from '../node';
+import {stringToVersion, type Version} from '../semver';
 
-import type {FlowSpecificVer} from '../flowVersion.js';
-
-import {fs, path} from '../node.js';
-
-import {stringToVersion} from '../semver.js';
-import type {Version} from '../semver.js';
-
-import semver from 'semver';
-
-type PkgJson = {|
+export type PkgJson = {|
   pathStr: string,
   content: {
     name: string,
     version: string,
+    private?: boolean,
+    workspaces?: string[] | {packages: string[], ...},
+
+    installConfig?: {pnp?: boolean},
 
     bundledDependencies?: {[pkgName: string]: string},
     dependencies?: {[pkgName: string]: string},
@@ -23,6 +26,10 @@ type PkgJson = {|
     optionalDependencies?: {[pkgName: string]: string},
     peerDependencies?: {[pkgName: string]: string},
   },
+|};
+
+export type PnpResolver = {|
+  resolveToUnqualified: (string, string) => string | null,
 |};
 
 const PKG_JSON_DEP_FIELDS = [
@@ -34,9 +41,9 @@ const PKG_JSON_DEP_FIELDS = [
 export async function findPackageJsonDepVersionStr(
   pkgJson: PkgJson,
   depName: string,
-): Promise<null | string> {
+): Promise<?string> {
   let matchedFields = [];
-  const deps = PKG_JSON_DEP_FIELDS.reduce((deps, section) => {
+  const deps = PKG_JSON_DEP_FIELDS.reduce((deps: Array<string>, section) => {
     const contentSection = pkgJson.content[section];
     if (contentSection && contentSection[depName]) {
       matchedFields.push(section);
@@ -68,22 +75,113 @@ export async function findPackageJsonPath(pathStr: string): Promise<string> {
   return path.join(pkgJsonPathStr, 'package.json');
 }
 
+function getWorkspacePatterns(cwd: string, pkgJson: PkgJson): string[] {
+  const pnpmWorkspacePath = path.join(cwd, 'pnpm-workspace.yaml');
+  const hasPnpmWorkspaces = fs.existsSync(pnpmWorkspacePath);
+
+  if (hasPnpmWorkspaces) {
+    const doc = load(fs.readFileSync(pnpmWorkspacePath, 'utf-8'));
+    if (doc && typeof doc === 'object' && doc.packages) {
+      return doc.packages;
+    }
+  }
+
+  if (Array.isArray(pkgJson.content.workspaces)) {
+    return pkgJson.content.workspaces;
+  }
+
+  if (
+    pkgJson.content.workspaces &&
+    Array.isArray(pkgJson.content.workspaces.packages)
+  ) {
+    return pkgJson.content.workspaces.packages;
+  }
+
+  return [];
+}
+
+async function findWorkspacesPackagePaths(
+  pkgJson: PkgJson,
+  workspaces: Array<string>,
+): Promise<string[]> {
+  const tasks = await Promise.all(
+    workspaces.map(async pattern =>
+      (
+        await glob(`${path.dirname(pkgJson.pathStr)}/${pattern}/package.json`, {
+          absolute: true,
+          windowsPathsNoEscape: true,
+        })
+      ).sort(),
+    ),
+  );
+
+  return tasks.flat();
+}
+
+export async function findWorkspacesPackages(
+  cwd: string,
+  pkgJson: PkgJson,
+  ftConfig: FtConfig,
+): Promise<PkgJson[]> {
+  const paths = await findWorkspacesPackagePaths(
+    pkgJson,
+    getWorkspacePatterns(cwd, pkgJson),
+  );
+  const configPaths = ftConfig.workspaces
+    ? await findWorkspacesPackagePaths(pkgJson, ftConfig.workspaces)
+    : [];
+
+  return Promise.all(
+    [...paths, ...configPaths].map(async pathStr => {
+      const pkgJsonContent = await fs.readJson(pathStr);
+      return {
+        pathStr,
+        content: pkgJsonContent,
+      };
+    }),
+  );
+}
+
 // TODO: Write tests for this
 export function getPackageJsonDependencies(
   pkgJson: PkgJson,
+  /**
+   * dependency groups to ignore
+   *
+   * eg: dev, optional, bundled, peer, etc
+   */
   ignoreDeps: Array<string>,
+  /**
+   * dependencies or scopes of dependencies to be ignored
+   */
+  ignoreDefs: Array<string>,
 ): {[depName: string]: string} {
   const depFields = PKG_JSON_DEP_FIELDS.filter(field => {
-    return ignoreDeps.indexOf(field.slice(0, -12)) === -1;
+    return ignoreDeps.indexOf(field.slice(0, -'Dependencies'.length)) === -1;
   });
 
-  return depFields.reduce((deps, section) => {
+  return depFields.reduce<{[key: string]: string}>((deps, section) => {
     const contentSection = pkgJson.content[section];
     if (contentSection) {
       Object.keys(contentSection).forEach(pkgName => {
         if (deps[pkgName]) {
           console.warn(`Found ${pkgName} listed twice in package.json!`);
         }
+        const pkgIgnored = ignoreDefs.some(cur => {
+          const ignoreDef = cur.trim();
+          if (ignoreDef === '') return false;
+          // if we are looking to ignore a scope dir
+          if (
+            ignoreDef.charAt(0) === '@' &&
+            (ignoreDef.indexOf('/') === -1 ||
+              ignoreDef.indexOf('/') === ignoreDef.length - 1)
+          ) {
+            return pkgName.startsWith(ignoreDef);
+          }
+          return pkgName === ignoreDef;
+        });
+        if (pkgIgnored) return;
+
         deps[pkgName] = contentSection[pkgName];
       });
     }
@@ -91,12 +189,43 @@ export function getPackageJsonDependencies(
   }, {});
 }
 
+export function mergePackageJsonDependencies(
+  a: {[depName: string]: string},
+  b: {[depName: string]: string},
+): {[depName: string]: string} {
+  const result = {...a};
+  for (const dep of Object.keys(b)) {
+    const version = b[dep];
+    let doesIntersect;
+    try {
+      doesIntersect = intersects(result[dep], version);
+    } catch (e) {
+      doesIntersect = result[dep] === version;
+    }
+
+    if (a[dep] != null && !doesIntersect) {
+      console.log(
+        colors.yellow(
+          "\t  Conflicting versions for '%s' between '%s' and '%s'",
+        ),
+        dep,
+        a[dep],
+        version,
+      );
+    } else {
+      result[dep] = version;
+    }
+  }
+
+  return result;
+}
+
 export async function getPackageJsonData(pathStr: string): Promise<PkgJson> {
   const pkgJsonPath = await findPackageJsonPath(pathStr);
-  const pkgJsonContent = await fs.readFile(pkgJsonPath);
+  const pkgJsonContent = await fs.readJson(pkgJsonPath);
   return {
     pathStr: pkgJsonPath,
-    content: JSON.parse(pkgJsonContent.toString()),
+    content: pkgJsonContent,
   };
 }
 
@@ -109,7 +238,7 @@ export async function determineFlowVersion(
     'flow-bin',
   );
 
-  if (flowBinVersionStr !== null) {
+  if (flowBinVersionStr != null) {
     let flowVerStr;
     if (semver.valid(flowBinVersionStr)) {
       flowVerStr = flowBinVersionStr;
@@ -130,6 +259,23 @@ export async function determineFlowVersion(
   }
 
   return null;
+}
+
+export async function loadPnpResolver(
+  pkgJson: PkgJson,
+): Promise<PnpResolver | null> {
+  if (!(pkgJson.content.installConfig && pkgJson.content.installConfig.pnp)) {
+    return null;
+  }
+  const pnpJsFile = path.resolve(pkgJson.pathStr, '..', '.pnp.js');
+  if (await fs.exists(pnpJsFile)) {
+    // $FlowFixMe[unsupported-syntax]
+    return require(pnpJsFile);
+  }
+  throw new Error(
+    'Unable to find Yarn PNP resolver lib: `.pnp.js`! ' +
+      'Did you forget to run `yarn install` before running `flow-typed install`?',
+  );
 }
 
 export async function findFlowSpecificVer(

@@ -1,4 +1,5 @@
 // @flow
+import {findFlowSpecificVer} from './npm/npmProjectUtils';
 
 import {ValidationError} from './ValidationError';
 
@@ -109,13 +110,15 @@ function _parseVersion(
         // It's possible that a prerel *and* a range co-exist!
         // v0.1.x-prerel-v0.2.x
         let prerelParts = verAfterParts.substr(1).split('-'); // ['prerel', 'v0.2.x']
-        let prerel = prerelParts.shift(); // 'prerel'
+        // $FlowFixMe[incompatible-type]
+        let prerel: string = prerelParts.shift(); // 'prerel'
         while (prerelParts.length > 0) {
           try {
             _parseVersion(prerelParts.join('-'), false);
             break;
           } catch (e) {
-            prerel += '-' + prerelParts.shift();
+            // $FlowFixMe[incompatible-cast]
+            prerel += '-' + (prerelParts.shift(): string);
           }
         }
 
@@ -147,13 +150,15 @@ function _parseVersion(
 }
 
 export function parseDirString(verStr: string): FlowVersion {
-  if (verStr.substr(0, 'flow_'.length) !== 'flow_') {
+  const prefix = 'flow_';
+
+  if (!verStr.startsWith(prefix)) {
     throw new ValidationError(
-      'Flow versions must start with `flow_` but instead got ' + verStr,
+      `Flow versions must start with \`${prefix}\` but instead got ${verStr}`,
     );
   }
 
-  const afterPrefix = verStr.substr('flow_'.length);
+  const afterPrefix = verStr.substr(verStr.indexOf(prefix) + prefix.length);
 
   if (afterPrefix === 'all' || afterPrefix === 'vx.x.x') {
     return {kind: 'all'};
@@ -161,7 +166,7 @@ export function parseDirString(verStr: string): FlowVersion {
     return {
       kind: 'ranged',
       lower: null,
-      upper: _parseVersion(verStr.substr('flow_-'.length), false)[1],
+      upper: _parseVersion(verStr.substr(`${prefix}-`.length), false)[1],
     };
   } else {
     const [offset, lowerVer] = _parseVersion(afterPrefix, true);
@@ -205,6 +210,34 @@ export function parseFlowSpecificVer(verStr: string): FlowSpecificVer {
     patch: 'x',
     prerel: null,
   };
+}
+
+export async function determineFlowSpecificVersion(
+  cwd: string,
+  flowVersionArg?: mixed,
+): Promise<{|
+  kind: 'specific',
+  ver: FlowSpecificVer,
+|}> {
+  if (flowVersionArg && typeof flowVersionArg === 'string') {
+    // Be permissive if the prefix 'v' is left off
+    let flowVersionStr =
+      flowVersionArg[0] === 'v' ? flowVersionArg : `v${flowVersionArg}`;
+
+    if (/^v[0-9]+\.[0-9]+$/.test(flowVersionStr)) {
+      flowVersionStr = `${flowVersionStr}.0`;
+    }
+
+    return {
+      kind: 'specific',
+      ver: parseFlowSpecificVer(flowVersionStr),
+    };
+  } else {
+    return {
+      kind: 'specific',
+      ver: await findFlowSpecificVer(cwd),
+    };
+  }
 }
 
 /**
@@ -276,7 +309,11 @@ function disjointVersions(a: FlowVersion, b: FlowVersion): boolean {
 /**
  * Given an array of versions, returns whether they are mutually disjoint.
  */
-function _disjointVersionsAll(vers, len, i) {
+function _disjointVersionsAll(
+  vers: Array<FlowVersion>,
+  len: number,
+  i: number,
+): boolean {
   if (i + 1 >= len) return true;
   for (let j = i + 1; j < len; j++) {
     if (!disjointVersions(vers[i], vers[j])) {
@@ -379,6 +416,41 @@ export function toSemverString(ver: FlowVersion): string {
       throw new Error('Unexpected FlowVersion kind!');
   }
 }
+
+export function compareFlowVersionAsc(a: FlowVersion, b: FlowVersion): number {
+  if (a.kind === 'all') {
+    return b.kind === 'all' ? 0 : -1;
+  }
+  if (b.kind === 'all') {
+    return 1;
+  }
+  const aLowerVer = a.kind === 'specific' ? a.ver : a.lower;
+  const bLowerVer = b.kind === 'specific' ? b.ver : b.lower;
+  if (aLowerVer === null) {
+    return bLowerVer === null ? 0 : 1;
+  }
+  if (bLowerVer === null) {
+    return -1;
+  }
+  const compareMajor = lt(aLowerVer.major, bLowerVer.major);
+  if (compareMajor !== 'maybe') {
+    return compareMajor ? 1 : -1;
+  }
+  const compareMinor = lt(aLowerVer.minor, bLowerVer.minor);
+  if (compareMinor !== 'maybe') {
+    return compareMinor ? 1 : -1;
+  }
+  const comparePatch = lt(aLowerVer.patch, bLowerVer.patch);
+  if (comparePatch !== 'maybe') {
+    return comparePatch ? 1 : -1;
+  }
+  return 0;
+}
+
+export const extractFlowDirFromFlowDirPath = (path: string): string => {
+  const split = path.split('/');
+  return split[split.length - 1];
+};
 
 // Exported for tests
 export {_parseVersion as __parseVersion};

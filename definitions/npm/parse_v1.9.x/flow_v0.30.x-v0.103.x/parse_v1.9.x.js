@@ -135,7 +135,8 @@ declare class $npm$parse$ParseQuery<T> {
   constructor(objectClass: string | T): $npm$parse$ParseQuery<T>,
   className: string,
   toJSON(): $npm$parse$QueryJSON,
-  get(objectId: string, options?: $npm$parse$FullOptions): Promise<?T>,
+  // Unlike first(), get() rejects when the object is missing.
+  get(objectId: string, options?: $npm$parse$FullOptions): Promise<T>,
   find(options?: $npm$parse$FullOptions): Promise<Array<T>>,
   count(options?: $npm$parse$FullOptions): number,
   first(options?: $npm$parse$FullOptions): Promise<?T>,

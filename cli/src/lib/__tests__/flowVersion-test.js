@@ -1,10 +1,14 @@
 // @flow
-
+import {fs, path} from '../../lib/node';
+import {testProject} from '../TEST_UTILS';
+import {mkdirp} from '../fileUtils';
 import {
   parseDirString,
   __parseVersion as parseVersion,
   toSemverString,
   toDirString,
+  compareFlowVersionAsc,
+  determineFlowSpecificVersion,
 } from '../flowVersion';
 
 describe('flowVersion', () => {
@@ -410,6 +414,215 @@ describe('flowVersion', () => {
           },
         }),
       ).toBe('flow_v1.2.3-prerel-v1-v2.2.3-prerel-v1');
+    });
+  });
+
+  describe('compareFlowVersionAsc', () => {
+    it.each([
+      [{kind: 'all'}, {kind: 'all'}, 0],
+      [
+        {kind: 'all'},
+        {
+          kind: 'specific',
+          ver: {
+            major: 0,
+            minor: 1,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        -1, // a is after
+      ],
+      [
+        {
+          kind: 'specific',
+          ver: {
+            major: 0,
+            minor: 1,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        {kind: 'all'},
+        1, // a is before
+      ],
+      [
+        {
+          kind: 'specific',
+          ver: {
+            major: 1,
+            minor: 1,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        {
+          kind: 'specific',
+          ver: {
+            major: 0,
+            minor: 1,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        -1, // a is after
+      ],
+      [
+        {
+          kind: 'range',
+          lower: {
+            major: 0,
+            minor: 80,
+            patch: 0,
+            prerel: null,
+          },
+          upper: null,
+        },
+        {
+          kind: 'specific',
+          ver: {
+            major: 0,
+            minor: 1,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        -1, // a is after
+      ],
+      [
+        {
+          kind: 'range',
+          lower: {
+            major: 0,
+            minor: 80,
+            patch: 0,
+            prerel: null,
+          },
+          upper: null,
+        },
+        {
+          kind: 'range',
+          lower: null,
+          upper: {
+            major: 0,
+            minor: 1,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        -1, // a is after
+      ],
+      [
+        {
+          kind: 'range',
+          lower: {
+            major: 0,
+            minor: 80,
+            patch: 0,
+            prerel: null,
+          },
+          upper: null,
+        },
+        {
+          kind: 'range',
+          lower: null,
+          upper: {
+            major: 0,
+            minor: 102,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        -1, // a is after
+      ],
+      [
+        {
+          kind: 'range',
+          lower: {
+            major: 0,
+            minor: 80,
+            patch: 3,
+            prerel: null,
+          },
+          upper: null,
+        },
+        {
+          kind: 'range',
+          lower: null,
+          upper: {
+            major: 0,
+            minor: 80,
+            patch: 2,
+            prerel: null,
+          },
+        },
+        -1, // a is after
+      ],
+    ])('should compare properly %s to %s', (a, b, expected) => {
+      expect(compareFlowVersionAsc(a, b)).toBe(expected);
+    });
+  });
+
+  describe('determineFlowSpecificVersion', () => {
+    async function touchFile(filePath: string) {
+      await fs.close(await fs.open(filePath, 'w'));
+    }
+
+    async function writePkgJson(filePath: string, pkgJson: {...}) {
+      await fs.writeJson(filePath, pkgJson);
+    }
+
+    it('infers version from path if arg not passed', () => {
+      return testProject(async ROOT_DIR => {
+        const ARBITRARY_PATH = path.join(ROOT_DIR, 'some', 'arbitrary', 'path');
+        await Promise.all([
+          mkdirp(ARBITRARY_PATH),
+          touchFile(path.join(ROOT_DIR, '.flowconfig')),
+          writePkgJson(path.join(ROOT_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.40.0',
+            },
+          }),
+        ]);
+
+        const flowVer = await determineFlowSpecificVersion(ARBITRARY_PATH);
+        expect(flowVer).toEqual({
+          kind: 'specific',
+          ver: {
+            major: 0,
+            minor: 40,
+            patch: 0,
+            prerel: null,
+          },
+        });
+      });
+    });
+
+    it('uses explicitly specified version', async () => {
+      const explicitVer = await determineFlowSpecificVersion('/', '0.7.0');
+      expect(explicitVer).toEqual({
+        kind: 'specific',
+        ver: {
+          major: 0,
+          minor: 7,
+          patch: 0,
+          prerel: null,
+        },
+      });
+    });
+
+    it("uses 'v'-prefixed explicitly specified version", async () => {
+      const explicitVer = await determineFlowSpecificVersion('/', 'v0.7.0');
+      expect(explicitVer).toEqual({
+        kind: 'specific',
+        ver: {
+          major: 0,
+          minor: 7,
+          patch: 0,
+          prerel: null,
+        },
+      });
     });
   });
 });

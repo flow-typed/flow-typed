@@ -18,7 +18,7 @@ function testOne() {
   let callback = sinon.spy();
   let proxy = once(callback);
   proxy();
-  // $ExpectError - calledOnce is bool
+  // $FlowExpectedError - calledOnce is bool
   (callback.calledOnce: string)
   if (callback.calledOnce) { console.log("test1 calledOnce success"); } else { console.log("test1 calledOnce failure"); }
 }
@@ -203,6 +203,7 @@ function testSpy() {
   sinon.spy().calledBefore(otherSpy);
   sinon.spy().calledImmediatelyAfter(otherSpy);
   sinon.spy().calledImmediatelyBefore(otherSpy);
+  sinon.spy().calledOnceWithExactly('foo');
 }
 
 testOne();
@@ -244,4 +245,54 @@ function testGetCalls() {
   if (secondCall) {
     secondCall.returnValue === 8;
   }
+}
+
+function testLastArg() {
+  let spy = sinon.spy();
+  let date = new Date();
+  spy(1, 2, date);
+  return spy.lastCall.lastArg === date;
+}
+
+function testFake(): boolean {
+  const callback = sinon.fake();
+  callback();
+  return callback.calledOnce;
+}
+
+function testFakeWithArg(): boolean {
+  const callback = sinon.fake();
+  callback('1:00');
+  return callback.calledWith('1:00');
+}
+
+function testCreatingFakeServer(): void {
+  const server = sinon.createFakeServer({
+    respondImmediately: true
+  });
+  const headers = {
+    'Content-Type': 'application/json'
+  };
+  server.respondWith([200, headers, '{}']);
+  server.restore();
+}
+
+function testCreatingSandboxWithDefaultConfig(): void {
+  const sandbox = sinon.createSandbox(sinon.defaultConfig);
+  const myAPI = {
+    hello: function () {}
+  };
+
+  sandbox.stub(myAPI, 'hello');
+
+  myAPI.hello();
+  myAPI.hello();
+  sandbox.assert.calledTwice(myAPI.hello);
+
+  sandbox.restore();
+}
+
+function testSettingFormatter(): void {
+  const formatter = x => 'x';
+  sinon.setFormatter(formatter);
 }

@@ -2,7 +2,7 @@
  * @flow
  */
 
-import { Channel, Socket, Presence } from 'phoenix';
+import { Channel, Socket, Presence, LongPoll } from 'phoenix';
 import { describe, it } from 'flow-typed-test';
 
 
@@ -15,7 +15,7 @@ describe('#phoenix', () => {
     channel.onError(() => console.log('there was an error!'));
     channel.onClose(() => console.log('the channel has gone away gracefully'));
 
-    // $ExpectError `on` must take a message type as its first argument
+    // $FlowExpectedError `on` must take a message type as its first argument
     channel.on(null, msg => console.log('Got message', msg));
 
     channel.join();
@@ -51,8 +51,30 @@ describe('#phoenix', () => {
   })
 
   it('errors on malformed Channel', () => {
-    // $ExpectError `Channel` instances must take a `Socket` as the final param
+    // $FlowExpectedError `Channel` instances must take a `Socket` as the final param
     const channel = new Channel('foo', {});
   })
+
+  it('sets up transport option correctly', () => {
+    const socket1 = new Socket('/socket', {
+      params: { userToken: '123' },
+      transport: LongPoll
+    });
+    socket1.connect();
+    const socket2 = new Socket('/socket', {
+      params: { userToken: '123' },
+      transport: WebSocket
+    });
+    socket2.connect();
+  })
+
+  it('errors on malformed transport option', () => {
+    // $FlowExpectedError
+    const socket = new Socket('/socket', {
+      params: { userToken: '123' },
+      transport: {}
+    });
+  })
+
 });
 

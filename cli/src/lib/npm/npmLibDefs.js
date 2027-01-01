@@ -1,5 +1,4 @@
 // @flow
-
 import {
   ensureCacheRepo,
   getCacheRepoDir,
@@ -9,7 +8,7 @@ import {
 
 import {getSignedCodeVersion, verifySignedCode} from '../codeSign';
 
-import {getFilesInDir} from '../fileUtils';
+import {getFilesInDir, isExcludedFile} from '../fileUtils';
 
 import type {FlowVersion} from '../flowVersion';
 import {
@@ -26,6 +25,7 @@ import {
   getRangeLowerBound,
   getRangeUpperBound,
   versionToString,
+  type Version,
 } from '../semver';
 
 import semver from 'semver';
@@ -37,21 +37,33 @@ import {TEST_FILE_NAME_RE} from '../libDefs';
 
 const P = Promise;
 
-export type NpmLibDef = {|
+export type NpmLibDef = {
   scope: null | string,
   name: string,
   version: string,
   flowVersion: FlowVersion,
   path: string,
   testFilePaths: Array<string>,
-|};
+  depVersions: {
+    [deps: string]: Array<string>,
+  } | null,
+};
 
-export type NpmLibDefFilter = {|
+export type NpmLibDefFilter = {
   type: 'exact',
   pkgName: string,
   pkgVersion: string,
   flowVersion?: FlowVersion,
-|};
+};
+
+/**
+ * When in a nested directory of npm libdefs such as package/libdef dir
+ * find and return the root npm dir
+ */
+export const getNpmLibDefDirFromNested = (path: string): string => {
+  const npmDefsDir = '/npm/';
+  return path.substring(0, path.indexOf(npmDefsDir) + npmDefsDir.length);
+};
 
 async function extractLibDefsFromNpmPkgDir(
   pkgDirPath: string,
@@ -71,28 +83,14 @@ async function extractLibDefsFromNpmPkgDir(
 
   if (validating) {
     const fullPkgName = `${scope === null ? '' : scope + '/'}${pkgName}`;
-    await _npmExists(fullPkgName)
-      .then()
-      .catch(error => {
-        if (error.statusCode === 404) {
-          // Some times NPM returns 404 even though the package exists.
-          // Try to avoid false negatives by retrying
-          return new Promise((resolve, reject) =>
-            setTimeout(() => {
-              _npmExists(fullPkgName)
-                .then(resolve)
-                .catch(reject);
-            }, 1000),
-          );
-        }
-      })
-      .then()
-      .catch(error => {
-        // Only fail on 404, not on timeout
-        if (error.statusCode === 404) {
-          throw new ValidationError(`Package does not exist on npm!`);
-        }
-      });
+
+    try {
+      await _npmExists(fullPkgName);
+    } catch (e) {
+      throw new ValidationError(
+        `Package \`${fullPkgName}\` does not exist on npm, is this meant to be an environment instead?`,
+      );
+    }
   }
 
   const commonTestFiles = [];
@@ -125,6 +123,9 @@ async function extractLibDefsFromNpmPkgDir(
     parsedFlowDirs.map(async ([flowDirPath, flowVersion]) => {
       const testFilePaths = [].concat(commonTestFiles);
       let libDefFilePath: null | string = null;
+      const depVersions: {
+        [key: string]: Array<string>,
+      } = {};
       (await fs.readdir(flowDirPath)).forEach(flowDirItem => {
         const flowDirItemPath = path.join(flowDirPath, flowDirItem);
         const flowDirItemStat = fs.statSync(flowDirItemPath);
@@ -144,6 +145,23 @@ async function extractLibDefsFromNpmPkgDir(
 
           if (isValidTestFile) {
             testFilePaths.push(flowDirItemPath);
+            return;
+          }
+
+          // Here we need to look at the deps and add it to the npmLibDef.
+          // Later if installing this libdef
+          // try to install the dependencies if not already installed elsewhere
+          if (flowDirItem === 'config.json') {
+            const deps = JSON.parse(
+              fs.readFileSync(path.join(flowDirPath, flowDirItem), 'utf-8'),
+            ).deps;
+
+            if (deps) {
+              Object.keys(deps).forEach(dep => {
+                depVersions[dep] = [...deps[dep]];
+              });
+            }
+
             return;
           }
 
@@ -173,6 +191,7 @@ async function extractLibDefsFromNpmPkgDir(
         flowVersion,
         path: libDefFilePath,
         testFilePaths,
+        depVersions: Object.keys(depVersions).length > 0 ? depVersions : null,
       });
     }),
   );
@@ -180,15 +199,35 @@ async function extractLibDefsFromNpmPkgDir(
   return libDefs;
 }
 
-async function getCacheNpmLibDefs(cacheExpiry) {
-  await ensureCacheRepo(cacheExpiry);
+export async function getCacheNpmLibDefs(
+  cacheExpiry: number,
+  skipCache: boolean = false,
+): Promise<Array<NpmLibDef>> {
+  if (!skipCache) {
+    await ensureCacheRepo(cacheExpiry);
+  }
   await verifyCLIVersion();
-  return getNpmLibDefs(path.join(getCacheRepoDir(), 'definitions'));
+  return await getNpmLibDefs(path.join(getCacheRepoDir(), 'definitions'));
 }
 
 const PKG_NAMEVER_RE = /^(.*)_v\^?([0-9]+)\.([0-9]+|x)\.([0-9]+|x)(-.*)?$/;
-function parsePkgNameVer(pkgNameVer: string) {
+const PKG_GIT_RE = /^([\w\-]+)@([\w\.]+):([\w\-]+)\/([\w\-]+)(?:\.git)$/;
+function parsePkgNameVer(
+  pkgNameVer: string,
+): {|
+  pkgName: string,
+  pkgVersion: Version,
+|} {
   const pkgNameVerMatches = pkgNameVer.match(PKG_NAMEVER_RE);
+  const pkgNameGitMatches = pkgNameVer.match(PKG_GIT_RE);
+
+  if (pkgNameGitMatches != null) {
+    return {
+      pkgName: pkgNameGitMatches[4],
+      pkgVersion: {major: 0, minor: 0, patch: 0, prerel: ''},
+    };
+  }
+
   if (pkgNameVerMatches == null) {
     throw new ValidationError(
       `Malformed npm package name! ` +
@@ -196,16 +235,20 @@ function parsePkgNameVer(pkgNameVer: string) {
     );
   }
 
-  let [_, pkgName, major, minor, patch, prerel] = pkgNameVerMatches;
-  major = validateVersionNumPart(major, 'major');
-  minor = validateVersionPart(minor, 'minor');
-  patch = validateVersionPart(patch, 'patch');
+  const [_, pkgName, majorStr, minorStr, patchStr, prerel] = pkgNameVerMatches;
+  const major = validateVersionNumPart(majorStr, 'major');
+  const minor = validateVersionPart(minorStr, 'minor');
+  const patch = validateVersionPart(patchStr, 'patch');
 
-  if (prerel != null) {
-    prerel = prerel.substr(1);
-  }
-
-  return {pkgName, pkgVersion: {major, minor, patch, prerel}};
+  return {
+    pkgName,
+    pkgVersion: {
+      major,
+      minor,
+      patch,
+      prerel: prerel != null ? prerel.substr(1) : prerel,
+    },
+  };
 }
 
 /**
@@ -233,14 +276,28 @@ function validateVersionNumPart(part: string, partName: string): number {
   return num;
 }
 
-function pkgVersionMatch(pkgSemver: string, libDefSemverRaw: string) {
-  // The package version should be treated as a semver implicitly prefixed by a
-  // `^`. (i.e.: "foo_v2.2.x" is the same range as "^2.2.x")
+export function pkgVersionMatch(
+  pkgSemverRaw: string,
+  libDefSemverRaw: string,
+): boolean {
+  // The package version should be treated as a semver implicitly prefixed by
+  // `^` or `~`. Depending on whether or not the minor value is defined.
+  // i.e.: "foo_v2.2.x" is the same range as "~2.2.x"
+  //        and "foo_v2.x.x" is the same range as "^2.x.x"
   // UNLESS it is prefixed by the equals character (i.e. "foo_=v2.2.x")
-  let libDefSemver =
-    libDefSemverRaw[0] !== '=' && libDefSemverRaw[0] !== '^'
-      ? '^' + libDefSemverRaw
-      : libDefSemverRaw;
+  const libDefSemver = (() => {
+    const versionSplit = libDefSemverRaw.split('.');
+    if (libDefSemverRaw[0] !== '=' && libDefSemverRaw[0] !== '^') {
+      if (versionSplit[1] !== 'x') {
+        return '~' + libDefSemverRaw;
+      }
+      return '^' + libDefSemverRaw;
+    }
+
+    return libDefSemverRaw;
+  })();
+
+  const pkgSemver = semver.coerce(pkgSemverRaw)?.version ?? pkgSemverRaw;
 
   if (semver.valid(pkgSemver)) {
     // Test the single package version against the LibDef range
@@ -261,7 +318,7 @@ function pkgVersionMatch(pkgSemver: string, libDefSemverRaw: string) {
 
   if (libDefRange.set[0].length !== 2) {
     throw new Error(
-      'Invalid npm libdef version! It appears to be a non-continugous range.',
+      'Invalid npm libdef version! It appears to be a non-contiguous range.',
     );
   }
 
@@ -326,7 +383,7 @@ function filterLibDefs(
 }
 
 async function _npmExists(pkgName: string): Promise<Function> {
-  const pkgUrl = `https://www.npmjs.com/package/${pkgName}`;
+  const pkgUrl = `https://registry.npmjs.org/${encodeURIComponent(pkgName)}`;
   return got(pkgUrl, {method: 'HEAD'});
 }
 
@@ -335,104 +392,147 @@ export async function findNpmLibDef(
   pkgVersion: string,
   flowVersion: FlowVersion,
   useCacheUntil: number = CACHE_REPO_EXPIRY,
+  skipCache?: boolean = false,
+  extLibDefs?: Array<NpmLibDef>,
 ): Promise<null | NpmLibDef> {
-  const libDefs = await getCacheNpmLibDefs(useCacheUntil);
+  const libDefs =
+    extLibDefs ?? (await getCacheNpmLibDefs(useCacheUntil, skipCache));
   const filteredLibDefs = filterLibDefs(libDefs, {
     type: 'exact',
     pkgName,
     pkgVersion,
     flowVersion,
   });
+
   return filteredLibDefs.length === 0 ? null : filteredLibDefs[0];
 }
 
 type InstalledNpmLibDef =
   | {|kind: 'LibDef', libDef: NpmLibDef|}
   | {|kind: 'Stub', name: string|};
+
+type ParsedSignedCodeVersion =
+  | {|
+      kind: 'LibDef',
+      libDef: $Diff<NpmLibDef, {|path: string|}>,
+    |}
+  | {|kind: 'Stub', name: string|};
+
+export function parseSignedCodeVersion(
+  signedCodeVer: string,
+): ?ParsedSignedCodeVersion {
+  if (signedCodeVer === null) {
+    return null;
+  }
+  if (signedCodeVer.startsWith('<<STUB>>/')) {
+    return {
+      kind: 'Stub',
+      name: signedCodeVer.substring('<<STUB>>/'.length),
+    };
+  }
+  const matches = signedCodeVer.match(
+    /([^\/]+)\/(@[^\/]+\/)?([^\/]+)\/([^\/]+)/,
+  );
+  if (matches == null) {
+    return null;
+  }
+
+  const scope =
+    matches[2] == null ? null : matches[2].substr(0, matches[2].length - 1);
+
+  const nameVer = matches[3];
+  if (nameVer === null) {
+    return null;
+  }
+
+  const pkgNameVer = parsePkgNameVer(nameVer);
+  if (pkgNameVer === null) {
+    return null;
+  }
+  const {pkgName, pkgVersion} = pkgNameVer;
+
+  const flowVerMatches = matches[4].match(
+    /^flow_(>=|<=)?(v[^ ]+) ?(<=(v.+))?$/,
+  );
+  const flowVerStr =
+    flowVerMatches == null
+      ? matches[3]
+      : flowVerMatches[3] == null
+      ? flowVerMatches[2]
+      : `${flowVerMatches[2]}-${flowVerMatches[4]}`;
+  const flowDirStr = `flow_${flowVerStr}`;
+  const flowVer =
+    flowVerMatches == null
+      ? parseFlowDirString(flowDirStr)
+      : parseFlowDirString(flowDirStr);
+
+  return {
+    kind: 'LibDef',
+    libDef: {
+      scope,
+      name: pkgName,
+      version: versionToString(pkgVersion),
+      flowVersion: flowVer,
+      testFilePaths: [],
+      depVersions: null,
+    },
+  };
+}
+
+async function getInstalledNpmLibDef(
+  flowProjectRootDir: string,
+  fullFilePath: string,
+): Promise<?[string, InstalledNpmLibDef]> {
+  const terseFilePath = path.relative(flowProjectRootDir, fullFilePath);
+  const fileStat = await fs.stat(fullFilePath);
+  if (fileStat.isFile()) {
+    const fileContent = await fs.readFile(fullFilePath, 'utf8');
+    if (verifySignedCode(fileContent)) {
+      const signedCodeVer = getSignedCodeVersion(fileContent);
+      if (signedCodeVer === null) {
+        return null;
+      }
+      const parsed = parseSignedCodeVersion(signedCodeVer);
+      if (!parsed) {
+        return null;
+      }
+
+      return [
+        terseFilePath,
+        parsed.kind === 'LibDef'
+          ? {
+              kind: 'LibDef',
+              libDef: {
+                ...parsed.libDef,
+                path: terseFilePath,
+              },
+            }
+          : parsed,
+      ];
+    }
+  }
+}
+
 export async function getInstalledNpmLibDefs(
   flowProjectRootDir: string,
   libdefDir?: string,
 ): Promise<Map<string, InstalledNpmLibDef>> {
   const typedefDir = libdefDir || 'flow-typed';
   const libDefDirPath = path.join(flowProjectRootDir, typedefDir, 'npm');
-  const installedLibDefs = new Map();
-  if (await fs.exists(libDefDirPath)) {
-    const filesInNpmDir = await getFilesInDir(libDefDirPath, true);
-    await P.all(
-      [...filesInNpmDir].map(async fileName => {
-        const fullFilePath = path.join(libDefDirPath, fileName);
-        const terseFilePath = path.relative(flowProjectRootDir, fullFilePath);
-        const fileStat = await fs.stat(fullFilePath);
-        if (fileStat.isFile()) {
-          const fileContent = (await fs.readFile(fullFilePath)).toString();
-          if (verifySignedCode(fileContent)) {
-            const signedCodeVer = getSignedCodeVersion(fileContent);
-            if (signedCodeVer === null) {
-              return;
-            }
-            const matches = signedCodeVer.match(
-              /([^\/]+)\/(@[^\/]+\/)?([^\/]+)\/([^\/]+)/,
-            );
-            if (matches == null) {
-              return;
-            }
-
-            if (matches[1] === '<<STUB>>') {
-              installedLibDefs.set(terseFilePath, {
-                kind: 'Stub',
-                name: matches[2],
-              });
-              return;
-            }
-
-            const scope =
-              matches[2] == null
-                ? null
-                : matches[2].substr(0, matches[2].length - 1);
-
-            const nameVer = matches[3];
-            if (nameVer === null) {
-              return;
-            }
-
-            const pkgNameVer = parsePkgNameVer(nameVer);
-            if (pkgNameVer === null) {
-              return;
-            }
-            const {pkgName, pkgVersion} = pkgNameVer;
-
-            const flowVerMatches = matches[4].match(
-              /^flow_(>=|<=)?(v[^ ]+) ?(<=(v.+))?$/,
-            );
-            const flowVerStr =
-              flowVerMatches == null
-                ? matches[3]
-                : flowVerMatches[3] == null
-                ? flowVerMatches[2]
-                : `${flowVerMatches[2]}-${flowVerMatches[4]}`;
-            const flowDirStr = `flow_${flowVerStr}`;
-            const flowVer =
-              flowVerMatches == null
-                ? parseFlowDirString(flowDirStr)
-                : parseFlowDirString(flowDirStr);
-
-            installedLibDefs.set(terseFilePath, {
-              kind: 'LibDef',
-              libDef: {
-                scope,
-                name: pkgName,
-                version: versionToString(pkgVersion),
-                flowVersion: flowVer,
-                path: terseFilePath,
-                testFilePaths: [],
-              },
-            });
-          }
-        }
-      }),
-    );
-  }
-  return installedLibDefs;
+  if (!(await fs.exists(libDefDirPath))) return new Map();
+  const filesInNpmDir = await getFilesInDir(libDefDirPath, true);
+  return new Map(
+    (
+      await P.all(
+        [...filesInNpmDir].map(fileName =>
+          getInstalledNpmLibDef(
+            flowProjectRootDir,
+            path.join(libDefDirPath, fileName),
+          ),
+        ),
+      )
+    ).filter(Boolean),
+  );
 }
 
 /**
@@ -451,22 +551,24 @@ async function getSingleLibdef(
       const scope = itemName;
       const scopeDirItems = await fs.readdir(itemPath);
       const settled = await P.all(
-        scopeDirItems.map(async itemName => {
-          const itemPath = path.join(npmDefsDirPath, scope, itemName);
-          const itemStat = await fs.stat(itemPath);
-          if (itemStat.isDirectory()) {
-            return await extractLibDefsFromNpmPkgDir(
-              itemPath,
-              scope,
-              itemName,
-              validating,
-            );
-          } else {
-            throw new ValidationError(
-              `Expected only sub-directories in this dir!`,
-            );
-          }
-        }),
+        scopeDirItems
+          .filter(item => !isExcludedFile(item))
+          .map(async itemName => {
+            const itemPath = path.join(npmDefsDirPath, scope, itemName);
+            const itemStat = await fs.stat(itemPath);
+            if (itemStat.isDirectory()) {
+              return await extractLibDefsFromNpmPkgDir(
+                itemPath,
+                scope,
+                itemName,
+                validating,
+              );
+            } else {
+              throw new ValidationError(
+                `Expected only sub-directories in this dir!`,
+              );
+            }
+          }),
       );
       return [].concat(...settled);
     } else {
@@ -496,6 +598,8 @@ export async function getNpmLibDefs(
   const dirItems = await fs.readdir(npmDefsDirPath);
   const errors = [];
   const proms = dirItems.map(async itemName => {
+    if (isExcludedFile(itemName)) return;
+
     try {
       return await getSingleLibdef(itemName, npmDefsDirPath, validating);
     } catch (e) {

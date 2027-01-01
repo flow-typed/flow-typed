@@ -1,8 +1,6 @@
 // @flow
 
-import fsExtra from 'fs-extra';
-
-import mkdirpCb from 'mkdirp';
+import mkdirpLib from 'mkdirp';
 
 import {fs, path} from './node.js';
 
@@ -10,7 +8,7 @@ const P = Promise;
 
 export function copyDir(srcPath: string, destPath: string): Promise<void> {
   return new Promise((res, rej) => {
-    fsExtra.copy(srcPath, destPath, err => {
+    fs.copy(srcPath, destPath, (err: any) => {
       if (err) {
         rej(err);
       } else {
@@ -23,19 +21,27 @@ export function copyDir(srcPath: string, destPath: string): Promise<void> {
 export function copyFile(
   srcPath: string,
   destPath: string,
-  preProcessor?: stream$Duplex,
+  preProcessor?: (content: string) => string,
 ): Promise<void> {
   return new Promise((res, rej) => {
-    const reader = fs.createReadStream(srcPath);
-    reader.on('error', rej);
-    const writer = fs.createWriteStream(destPath);
-    writer.on('error', rej);
-    writer.on('close', res);
     if (preProcessor) {
-      reader.pipe(preProcessor);
-      preProcessor.pipe(writer);
+      const content = fs.readFileSync(srcPath, 'utf-8');
+
+      fs.writeFile(destPath, preProcessor(content), (err: Error) => {
+        if (err) {
+          rej(err);
+        } else {
+          res();
+        }
+      });
     } else {
-      reader.pipe(writer);
+      fs.copyFile(srcPath, destPath, err => {
+        if (err) {
+          rej(err);
+        } else {
+          res();
+        }
+      });
     }
   });
 }
@@ -48,7 +54,7 @@ export async function getFilesInDir(
   let dirItemStats = await P.all(
     dirItems.map(item => fs.stat(path.join(dirPath, item))),
   );
-  const installedLibDefs = new Set();
+  const installedLibDefs = new Set<string>();
   await P.all(
     dirItems.map(async (itemName, idx) => {
       const itemStat = dirItemStats[idx];
@@ -66,16 +72,8 @@ export async function getFilesInDir(
   return installedLibDefs;
 }
 
-export function mkdirp(path: string): Promise<*> {
-  return new Promise((res, rej) => {
-    mkdirpCb(path, err => {
-      if (err) {
-        rej(err);
-      } else {
-        res();
-      }
-    });
-  });
+export function mkdirp(path: string): Promise<string | void> {
+  return mkdirpLib(path);
 }
 
 export async function recursiveRmdir(dirPath: string): Promise<void> {
@@ -109,9 +107,9 @@ export async function recursiveRmdir(dirPath: string): Promise<void> {
 export async function searchUpDirPath(
   startDir: string,
   testFn: (path: string) => Promise<boolean>,
-) {
+): Promise<string | null> {
   let currDir = startDir;
-  let lastDir = null;
+  let lastDir: string | null = null;
   while (currDir !== lastDir) {
     if (await testFn(currDir)) {
       return currDir;
@@ -120,4 +118,14 @@ export async function searchUpDirPath(
     currDir = path.resolve(currDir, '..');
   }
   return null;
+}
+
+/**
+ * Returns whether a file matches one of the excluded file names
+ * which would be used by an external system and shouldn't be parsed
+ * by flow-typed cli.
+ */
+export function isExcludedFile(item: string): boolean {
+  // If a user opens definitions dir in finder it will create `.DS_Store`
+  return ['.DS_Store', 'CODEOWNERS'].includes(item);
 }

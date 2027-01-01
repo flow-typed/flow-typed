@@ -1,6 +1,6 @@
 // @flow
 
-(require('../../lib/git'): any).rebaseRepoMaster = jest.fn();
+(require('../../lib/git'): any).rebaseRepoMainline = jest.fn();
 
 import {
   _clearCustomCacheDir as clearCustomCacheDir,
@@ -18,14 +18,14 @@ import {
   setLocalConfig as gitConfig,
 } from '../../lib/git';
 
-import {fs, path} from '../../lib/node';
+import {fs, path, child_process} from '../../lib/node';
 
 import {getNpmLibDefs} from '../../lib/npm/npmLibDefs';
 
 import {testProject} from '../../lib/TEST_UTILS';
+import colors from 'colors/safe';
 
 import {
-  _determineFlowVersion as determineFlowVersion,
   _installNpmLibDefs as installNpmLibDefs,
   _installNpmLibDef as installNpmLibDef,
   run,
@@ -33,74 +33,27 @@ import {
 
 const BASE_FIXTURE_ROOT = path.join(__dirname, '__install-fixtures__');
 
-function _mock(mockFn) {
-  return ((mockFn: any): JestMockFn<*, *>);
+function _mock(mockFn: any) {
+  return (mockFn: JestMockFn<any, any>);
 }
 
-async function touchFile(filePath) {
+async function touchFile(filePath: string) {
   await fs.close(await fs.open(filePath, 'w'));
 }
 
-async function writePkgJson(filePath, pkgJson) {
-  await fs.writeFile(filePath, JSON.stringify(pkgJson));
+async function writePkgJson(filePath: string, pkgJson: {...}) {
+  await fs.writeJson(filePath, pkgJson);
 }
 
+const defaultRunProps = {
+  overwrite: false,
+  verbose: false,
+  skip: false,
+  skipFlowRestart: true,
+  explicitLibDefs: [],
+};
+
 describe('install (command)', () => {
-  describe('determineFlowVersion', () => {
-    it('infers version from path if arg not passed', () => {
-      return testProject(async ROOT_DIR => {
-        const ARBITRARY_PATH = path.join(ROOT_DIR, 'some', 'arbitrary', 'path');
-        await Promise.all([
-          mkdirp(ARBITRARY_PATH),
-          touchFile(path.join(ROOT_DIR, '.flowconfig')),
-          writePkgJson(path.join(ROOT_DIR, 'package.json'), {
-            name: 'test',
-            devDependencies: {
-              'flow-bin': '^0.40.0',
-            },
-          }),
-        ]);
-
-        const flowVer = await determineFlowVersion(ARBITRARY_PATH);
-        expect(flowVer).toEqual({
-          kind: 'specific',
-          ver: {
-            major: 0,
-            minor: 40,
-            patch: 0,
-            prerel: null,
-          },
-        });
-      });
-    });
-
-    it('uses explicitly specified version', async () => {
-      const explicitVer = await determineFlowVersion('/', '0.7.0');
-      expect(explicitVer).toEqual({
-        kind: 'specific',
-        ver: {
-          major: 0,
-          minor: 7,
-          patch: 0,
-          prerel: null,
-        },
-      });
-    });
-
-    it("uses 'v'-prefixed explicitly specified version", async () => {
-      const explicitVer = await determineFlowVersion('/', 'v0.7.0');
-      expect(explicitVer).toEqual({
-        kind: 'specific',
-        ver: {
-          major: 0,
-          minor: 7,
-          patch: 0,
-          prerel: null,
-        },
-      });
-    });
-  });
-
   describe('installNpmLibDefs', () => {
     const origConsoleError = console.error;
 
@@ -114,7 +67,7 @@ describe('install (command)', () => {
 
     it('errors if unable to find a project root (.flowconfig)', () => {
       return testProject(async ROOT_DIR => {
-        const result = await installNpmLibDefs({
+        const {status} = await installNpmLibDefs({
           cwd: ROOT_DIR,
           flowVersion: parseFlowDirString('flow_v0.40.0'),
           explicitLibDefs: [],
@@ -122,10 +75,11 @@ describe('install (command)', () => {
           verbose: false,
           overwrite: false,
           skip: false,
+          skipCache: false,
           ignoreDeps: [],
           useCacheUntil: 1000 * 60,
         });
-        expect(result).toBe(1);
+        expect(status).toBe(1);
         expect(_mock(console.error).mock.calls).toEqual([
           [
             'Error: Unable to find a flow project in the current dir or any of ' +
@@ -148,7 +102,7 @@ describe('install (command)', () => {
               'flow-bin': '^0.40.0',
             },
           });
-          const result = await installNpmLibDefs({
+          const {status} = await installNpmLibDefs({
             cwd: ROOT_DIR,
             flowVersion: parseFlowDirString('flow_v0.40.0'),
             explicitLibDefs: ['INVALID'],
@@ -156,10 +110,11 @@ describe('install (command)', () => {
             verbose: false,
             overwrite: false,
             skip: false,
+            skipCache: false,
             ignoreDeps: [],
             useCacheUntil: 1000 * 60,
           });
-          expect(result).toBe(1);
+          expect(status).toBe(1);
           expect(_mock(console.error).mock.calls).toEqual([
             [
               'ERROR: Package not found from package.json.\n' +
@@ -178,7 +133,7 @@ describe('install (command)', () => {
             name: 'test',
           }),
         ]);
-        const result = await installNpmLibDefs({
+        const {status} = await installNpmLibDefs({
           cwd: ROOT_DIR,
           flowVersion: parseFlowDirString('flow_v0.40.0'),
           explicitLibDefs: [],
@@ -186,10 +141,11 @@ describe('install (command)', () => {
           verbose: false,
           overwrite: false,
           skip: false,
+          skipCache: false,
           ignoreDeps: [],
           useCacheUntil: 1000 * 60,
         });
-        expect(result).toBe(0);
+        expect(status).toBe(0);
         expect(_mock(console.error).mock.calls).toEqual([
           ["No dependencies were found in this project's package.json!"],
         ]);
@@ -258,6 +214,7 @@ describe('install (command)', () => {
 
     const origConsoleLog = console.log;
     const origConsoleError = console.error;
+
     beforeEach(() => {
       (console: any).log = jest.fn();
       (console: any).error = jest.fn();
@@ -267,7 +224,9 @@ describe('install (command)', () => {
       (console: any).error = origConsoleError;
     });
 
-    async function fakeProjectEnv(runTest) {
+    async function fakeProjectEnv(
+      runTest: (flowProjectDir: string) => Promise<void>,
+    ) {
       return await testProject(async ROOT_DIR => {
         const FAKE_CACHE_DIR = path.join(ROOT_DIR, 'fakeCache');
         const FAKE_CACHE_REPO_DIR = path.join(FAKE_CACHE_DIR, 'repo');
@@ -288,6 +247,7 @@ describe('install (command)', () => {
 
         setCustomCacheDir(FAKE_CACHE_DIR);
 
+        // $FlowExpectedError[method-unbinding]
         const origCWD = process.cwd;
         (process: any).cwd = () => FLOWPROJ_DIR;
         try {
@@ -319,10 +279,7 @@ describe('install (command)', () => {
 
         // Run the install command
         await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
+          ...defaultRunProps,
           ignoreDeps: [],
         });
 
@@ -344,9 +301,129 @@ describe('install (command)', () => {
         ).toEqual([true, true]);
 
         // Signs installed libdefs
-        const fooLibDefContents = (await fs.readFile(
+        const fooLibDefContents = await fs.readFile(
           path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
-        )).toString();
+          'utf8',
+        );
+        expect(fooLibDefContents).toContain('// flow-typed signature: ');
+        expect(fooLibDefContents).toContain('// flow-typed version: ');
+      });
+    });
+
+    it('installs version matched libdef for alpha versions', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              foo: '1.2.3-alpha.5',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        ]);
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          ignoreDeps: [],
+        });
+
+        // Installs libdefs
+        expect(
+          await Promise.all([
+            fs.exists(
+              path.join(
+                FLOWPROJ_DIR,
+                'flow-typed',
+                'npm',
+                'flow-bin_v0.x.x.js',
+              ),
+            ),
+            fs.exists(
+              path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+            ),
+          ]),
+        ).toEqual([true, true]);
+      });
+    });
+
+    it('installs available libdefs using PnP', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            installConfig: {
+              pnp: true,
+            },
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              // Use local foo for initial install
+              foo: 'file:./foo',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'foo')),
+        ]);
+
+        await writePkgJson(path.join(FLOWPROJ_DIR, 'foo/package.json'), {
+          name: 'foo',
+          version: '1.2.3',
+        });
+
+        // Yarn install so PnP file resolves to local foo
+        await child_process.execP('yarn install', {cwd: FLOWPROJ_DIR});
+
+        // Overwrite foo dep so it's like we installed from registry instead
+        await writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+          name: 'test',
+          installConfig: {
+            pnp: true,
+          },
+          devDependencies: {
+            'flow-bin': '^0.43.0',
+          },
+          dependencies: {
+            foo: '1.2.3',
+          },
+        });
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          ignoreDeps: [],
+        });
+
+        // Installs libdefs
+        expect(
+          await Promise.all([
+            fs.exists(
+              path.join(
+                FLOWPROJ_DIR,
+                'flow-typed',
+                'npm',
+                'flow-bin_v0.x.x.js',
+              ),
+            ),
+            fs.exists(
+              path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+            ),
+          ]),
+        ).toEqual([true, true]);
+
+        // Signs installed libdefs
+        const fooLibDefRawContents = await fs.readFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+        );
+        const fooLibDefContents = fooLibDefRawContents.toString();
         expect(fooLibDefContents).toContain('// flow-typed signature: ');
         expect(fooLibDefContents).toContain('// flow-typed version: ');
       });
@@ -382,10 +459,7 @@ describe('install (command)', () => {
 
         // Run the install command
         await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
+          ...defaultRunProps,
           ignoreDeps: ['dev', 'optional', 'bundled'],
         });
 
@@ -430,12 +504,7 @@ describe('install (command)', () => {
         ]);
 
         // Run the install command
-        await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
-        });
+        await run(defaultRunProps);
 
         // Installs a stub for someUntypedDep
         expect(
@@ -470,12 +539,7 @@ describe('install (command)', () => {
         ]);
 
         // Run the install command
-        await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: true,
-        });
+        await run(defaultRunProps);
 
         // Installs a stub for someUntypedDep
         expect(
@@ -509,10 +573,8 @@ describe('install (command)', () => {
 
         // Run the install command
         await run({
-          _: [],
+          ...defaultRunProps,
           overwrite: true,
-          verbose: false,
-          skip: false,
         });
 
         // Replaces the stub with the real typedef
@@ -548,12 +610,7 @@ describe('install (command)', () => {
         ]);
 
         // Run the install command
-        await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
-        });
+        await run(defaultRunProps);
 
         const libdefFilePath = path.join(
           FLOWPROJ_DIR,
@@ -564,19 +621,14 @@ describe('install (command)', () => {
 
         // Tweak the libdef for foo
         const libdefFileContent =
-          (await fs.readFile(libdefFilePath)).toString() + '\n// TWEAKED!';
+          (await fs.readFile(libdefFilePath, 'utf8')) + '\n// TWEAKED!';
         await fs.writeFile(libdefFilePath, libdefFileContent);
 
         // Run install command again
-        await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
-        });
+        await run(defaultRunProps);
 
         // Verify that the tweaked libdef file wasn't overwritten
-        expect(await (await fs.readFile(libdefFilePath)).toString()).toBe(
+        expect(await fs.readFile(libdefFilePath, 'utf8')).toBe(
           libdefFileContent,
         );
       });
@@ -601,12 +653,7 @@ describe('install (command)', () => {
         ]);
 
         // Run the install command
-        await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
-        });
+        await run(defaultRunProps);
 
         const libdefFilePath = path.join(
           FLOWPROJ_DIR,
@@ -616,21 +663,17 @@ describe('install (command)', () => {
         );
 
         // Tweak the libdef for foo
-        const libdefFileContent = (await fs.readFile(
-          libdefFilePath,
-        )).toString();
+        const libdefFileContent = await fs.readFile(libdefFilePath, 'utf8');
         await fs.writeFile(libdefFilePath, libdefFileContent + '\n// TWEAKED!');
 
         // Run install command again
         await run({
-          _: [],
+          ...defaultRunProps,
           overwrite: true,
-          skip: false,
-          verbose: false,
         });
 
         // Verify that the tweaked libdef file wasn't overwritten
-        expect(await (await fs.readFile(libdefFilePath)).toString()).toBe(
+        expect(await fs.readFile(libdefFilePath, 'utf8')).toBe(
           libdefFileContent,
         );
       });
@@ -659,10 +702,7 @@ describe('install (command)', () => {
 
         // Run the install command
         await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
+          ...defaultRunProps,
           packageDir: path.join(FLOWPROJ_DIR, '..'),
         });
 
@@ -697,10 +737,7 @@ describe('install (command)', () => {
 
         // Run the install command
         await run({
-          _: [],
-          overwrite: false,
-          verbose: false,
-          skip: false,
+          ...defaultRunProps,
           rootDir: path.join(FLOWPROJ_DIR, 'src'),
         });
 
@@ -716,6 +753,1466 @@ describe('install (command)', () => {
             ),
           ),
         ).toEqual(true);
+      });
+    });
+
+    it("doesn't install definitions that are ignored", () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              foo: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        ]);
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+        );
+        await fs.writeJson(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+          'foo',
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'foo_v1.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it("doesn't install definitions under a scope but explicitly ignored", () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              '@scoped/package': '1.2.3',
+              '@scoped/ignore': '1.2.3',
+              foo: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        ]);
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+        );
+        await fs.writeJson(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+          '@scoped/ignore',
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              '@scoped',
+              'package_vx.x.x.js',
+            ),
+          ),
+        ).toEqual(true);
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              '@scoped',
+              'ignore_vx.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it("doesn't install definitions under an ignored scope", () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              '@scoped/package': '1.2.3',
+              foo: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        ]);
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+        );
+        await fs.writeJson(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+          '@scoped',
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              '@scoped',
+              'package_vx.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it("doesn't install definitions under an ignored scope with trailing slash", () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              '@scoped/package': '1.2.3',
+              foo: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        ]);
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+        );
+        await fs.writeJson(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed', '.ignore'),
+          '@scoped/',
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              '@scoped',
+              'package_vx.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it("doesn't install definitions if ignored with flow-typed.config.js", () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              '@scoped/package': '1.2.3',
+              foo: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        ]);
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+        );
+        await fs.writeJson(
+          path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+          {ignore: ['foo', '@scoped']},
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              '@scoped',
+              'package_vx.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'foo_vx.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it('treats dependency prefixed with `>=` the same as `^`', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              foo: '>=1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+        ]);
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'foo_v1.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it('installs dependencies lib defs if the dependency ships with with flow files', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              untyped: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'untyped')),
+        ]);
+
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'package.json'),
+        );
+        await writePkgJson(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'package.json'),
+          {
+            name: 'untyped',
+            dependencies: {
+              foo: '^1.2.3',
+            },
+            peerDependencies: {
+              'a-override': '^1.0.0',
+            },
+            devDependencies: {
+              'a-override': '^1.0.0',
+            },
+          },
+        );
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'index.js.flow'),
+        );
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'foo_v1.x.x.js',
+            ),
+          ),
+        ).toEqual(true);
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'a-override_v1.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it('does not have dependencies lib def overwrite root lib def requirements', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              untyped: '1.2.3',
+              foo: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'untyped')),
+        ]);
+
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'package.json'),
+        );
+        await writePkgJson(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'package.json'),
+          {
+            name: 'untyped',
+            dependencies: {
+              foo: '^0.5.0',
+            },
+          },
+        );
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'index.js.flow'),
+        );
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'foo_v1.x.x.js',
+            ),
+          ),
+        ).toEqual(true);
+      });
+    });
+
+    it('does not install dependencies lib defs if the dependency has no flow files', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              untyped: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'untyped')),
+        ]);
+
+        await touchFile(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'package.json'),
+        );
+        await writePkgJson(
+          path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'package.json'),
+          {
+            name: 'untyped',
+            dependencies: {
+              foo: '^1.2.3',
+            },
+          },
+        );
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+        await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'untyped_vx.x.x.js',
+            ),
+          ),
+        ).toEqual(true);
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'foo_v1.x.x.js',
+            ),
+          ),
+        ).toEqual(false);
+      });
+    });
+
+    it('does not crash with dependency listed as // for comments', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        // Create some dependencies
+        await Promise.all([
+          mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              '//': 'some comment that should not install nor crash',
+              'flow-bin': '^0.43.0',
+            },
+            dependencies: {
+              foo: '1.2.3',
+            },
+          }),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+          mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+        ]);
+
+        await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          rootDir: path.join(FLOWPROJ_DIR, 'src'),
+        });
+
+        // Installs libdef
+        expect(
+          await fs.exists(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'npm',
+              'foo_v1.x.x.js',
+            ),
+          ),
+        ).toEqual(true);
+      });
+    });
+
+    describe('env defs', () => {
+      it('installs env definitions if it exists in flow-typed.config.json', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.140.0',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+          ]);
+
+          await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+          await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+          await touchFile(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+          );
+          await fs.writeJson(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+            {env: ['jsx']},
+          );
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR, 'src'),
+          });
+
+          // Installs env definitions
+          expect(
+            await fs.exists(
+              path.join(
+                FLOWPROJ_DIR,
+                'src',
+                'flow-typed',
+                'environments',
+                'jsx.js',
+              ),
+            ),
+          ).toEqual(true);
+        });
+      });
+
+      it('does not install new version of definition if it has been overridden', () => {
+        const installedDef = `// flow-typed signature: fa26c13e83581eea415de59d5f03e123
+// flow-typed version: /jsx/flow_>=v0.83.x
+
+declare type jsx$HTMLElementProps = {||}`;
+
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.140.0',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+          ]);
+
+          await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+          await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+          await mkdirp(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed', 'environments'),
+          );
+          await touchFile(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'environments',
+              'jsx.js',
+            ),
+          );
+          await fs.writeFile(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'environments',
+              'jsx.js',
+            ),
+            installedDef,
+          );
+          await touchFile(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+          );
+          await fs.writeJson(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+            {env: ['jsx']},
+          );
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR, 'src'),
+          });
+
+          // Installs env definitions
+          expect(
+            await fs.readFile(
+              path.join(
+                FLOWPROJ_DIR,
+                'src',
+                'flow-typed',
+                'environments',
+                'jsx.js',
+              ),
+              'utf-8',
+            ),
+          ).toEqual(installedDef);
+        });
+      });
+
+      it('overrides the env definition if overwrite arg is passed in', () => {
+        const installedDef = `// flow-typed signature: fa26c13e83581eea415de59d5f03e123
+// flow-typed version: /jsx/flow_>=v0.83.x
+
+declare type jsx$HTMLElementProps = {||}`;
+
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.140.0',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+          ]);
+
+          await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+          await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+          await mkdirp(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed', 'environments'),
+          );
+          await touchFile(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'environments',
+              'jsx.js',
+            ),
+          );
+          await fs.writeFile(
+            path.join(
+              FLOWPROJ_DIR,
+              'src',
+              'flow-typed',
+              'environments',
+              'jsx.js',
+            ),
+            installedDef,
+          );
+          await touchFile(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+          );
+          await fs.writeJson(
+            path.join(FLOWPROJ_DIR, 'src', 'flow-typed.config.json'),
+            {env: ['jsx']},
+          );
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR, 'src'),
+            overwrite: true,
+          });
+
+          // Installs env definitions
+          expect(
+            await fs.readFile(
+              path.join(
+                FLOWPROJ_DIR,
+                'src',
+                'flow-typed',
+                'environments',
+                'jsx.js',
+              ),
+              'utf-8',
+            ),
+          ).not.toEqual(installedDef);
+        });
+      });
+
+      it('installs envs from dependency flow-typed.config even if no local flow-typed.config', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.140.0',
+                untyped: '^1.0.0',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'untyped')),
+          ]);
+          await touchFile(path.join(FLOWPROJ_DIR, '.flowconfig'));
+
+          await touchFile(
+            path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'index.js.flow'),
+          );
+          await touchFile(
+            path.join(
+              FLOWPROJ_DIR,
+              'node_modules',
+              'untyped',
+              'flow-typed.config.json',
+            ),
+          );
+          await fs.writeJson(
+            path.join(
+              FLOWPROJ_DIR,
+              'node_modules',
+              'untyped',
+              'flow-typed.config.json',
+            ),
+            {env: ['jsx']},
+          );
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR),
+          });
+
+          // Installs env definitions
+          expect(
+            await fs.exists(
+              path.join(FLOWPROJ_DIR, 'flow-typed', 'environments', 'jsx.js'),
+            ),
+          ).toEqual(true);
+        });
+      });
+
+      it('installs envs that exist in both dependency and own flow-typed.config', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.140.0',
+                untyped: '^1.0.0',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'untyped')),
+          ]);
+          await touchFile(path.join(FLOWPROJ_DIR, '.flowconfig'));
+          await touchFile(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'));
+          await fs.writeJson(
+            path.join(FLOWPROJ_DIR, 'flow-typed.config.json'),
+            {env: ['jsx']},
+          );
+
+          await touchFile(
+            path.join(FLOWPROJ_DIR, 'node_modules', 'untyped', 'index.js.flow'),
+          );
+          await touchFile(
+            path.join(
+              FLOWPROJ_DIR,
+              'node_modules',
+              'untyped',
+              'flow-typed.config.json',
+            ),
+          );
+          await fs.writeJson(
+            path.join(
+              FLOWPROJ_DIR,
+              'node_modules',
+              'untyped',
+              'flow-typed.config.json',
+            ),
+            {env: ['jsx', 'react']},
+          );
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR),
+          });
+
+          // Installs env definitions
+          expect(
+            await fs.exists(
+              path.join(FLOWPROJ_DIR, 'flow-typed', 'environments', 'jsx.js'),
+            ),
+          ).toEqual(true);
+          expect(
+            await fs.exists(
+              path.join(FLOWPROJ_DIR, 'flow-typed', 'environments', 'react.js'),
+            ),
+          ).toEqual(true);
+        });
+      });
+
+      // In the fixtures `node` needs `streams`, which needs `dom` and `node`.
+      const installNodeEnv = async (
+        FLOWPROJ_DIR: string,
+        flowVersion: string,
+        config: {env?: Array<string>, ignore?: Array<string>} = {},
+        overwrite: boolean = false,
+      ) => {
+        await Promise.all([
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': flowVersion,
+            },
+          }),
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          fs.writeJson(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'), {
+            env: ['node'],
+            ...config,
+          }),
+        ]);
+
+        await run({...defaultRunProps, overwrite, rootDir: FLOWPROJ_DIR});
+
+        return (
+          await fs.readdir(
+            path.join(FLOWPROJ_DIR, 'flow-typed', 'environments'),
+          )
+        ).sort();
+      };
+
+      it('installs the envs that an env definition depends on', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          expect(await installNodeEnv(FLOWPROJ_DIR, '^0.293.0')).toEqual([
+            'dom.js',
+            'node.js',
+            'streams.js',
+          ]);
+        });
+      });
+
+      it.each(['^0.329.0', '^0.333.0'])(
+        'does not install dependent envs on flow %s',
+        flowVersion => {
+          return fakeProjectEnv(async FLOWPROJ_DIR => {
+            expect(await installNodeEnv(FLOWPROJ_DIR, flowVersion)).toEqual([
+              'node.js',
+            ]);
+          });
+        },
+      );
+
+      it('does not add node to projects that only list browser envs', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          expect(
+            await installNodeEnv(FLOWPROJ_DIR, '^0.293.0', {env: ['streams']}),
+          ).toEqual(['dom.js', 'streams.js']);
+        });
+      });
+
+      it('does not install dependent envs that are ignored', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          expect(
+            await installNodeEnv(FLOWPROJ_DIR, '^0.293.0', {
+              ignore: ['dom', 'node'],
+            }),
+          ).toEqual(['node.js', 'streams.js']);
+        });
+      });
+
+      it('only overwrites hand-written envs that are listed', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          const envDir = path.join(FLOWPROJ_DIR, 'flow-typed', 'environments');
+          const readEnv = (env: string) =>
+            fs.readFileSync(path.join(envDir, env), 'utf-8');
+          const handWritten = 'declare type mine = string;\n';
+          await mkdirp(envDir);
+          await fs.writeFile(path.join(envDir, 'dom.js'), handWritten);
+          await fs.writeFile(path.join(envDir, 'node.js'), handWritten);
+
+          await installNodeEnv(FLOWPROJ_DIR, '^0.293.0', {}, true);
+
+          expect(readEnv('dom.js')).toEqual(handWritten);
+          expect(readEnv('node.js')).toContain('node$Example');
+          expect(readEnv('streams.js')).toContain('streams$Example');
+        });
+      });
+
+      it('reports installed envs that are no longer needed after a flow upgrade', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          const reported = () =>
+            (console.log: any).mock.calls
+              .map(args => args.join(' '))
+              .filter(line => line.includes('No longer needed'));
+
+          await installNodeEnv(FLOWPROJ_DIR, '^0.293.0');
+          expect(reported()).toEqual([]);
+
+          await fs.writeFile(
+            path.join(FLOWPROJ_DIR, 'flow-typed', 'environments', 'dom.js'),
+            'declare type mine = string;\n',
+          );
+          // Nothing is deleted
+          expect(await installNodeEnv(FLOWPROJ_DIR, '^0.333.0')).toEqual([
+            'dom.js',
+            'node.js',
+            'streams.js',
+          ]);
+          // `dom.js` is the user's own file now
+          expect(reported()).toHaveLength(1);
+          expect(reported()[0]).toContain('streams.js');
+        });
+      });
+    });
+
+    describe('definitions with dependencies', () => {
+      it('installs a dependency of appropriate version if not installed by project', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.43.0',
+              },
+              dependencies: {
+                'has-dep': '1.2.3',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'has-dep')),
+          ]);
+
+          await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+          await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR, 'src'),
+          });
+
+          // Installs libdef
+          expect(
+            await fs.exists(
+              path.join(
+                FLOWPROJ_DIR,
+                'src',
+                'flow-typed',
+                'npm',
+                'foo_v1.x.x.js',
+              ),
+            ),
+          ).toEqual(true);
+        });
+      });
+
+      it('will not need to install a dependency if it is already installed by project', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.43.0',
+              },
+              dependencies: {
+                foo: '0.5.1',
+                'has-dep': '1.2.3',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'has-dep')),
+          ]);
+
+          await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+          await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR, 'src'),
+          });
+
+          // Installs libdef
+          expect(
+            await Promise.all([
+              fs.exists(
+                path.join(
+                  FLOWPROJ_DIR,
+                  'src',
+                  'flow-typed',
+                  'npm',
+                  'foo_v1.x.x.js',
+                ),
+              ),
+              fs.exists(
+                path.join(
+                  FLOWPROJ_DIR,
+                  'src',
+                  'flow-typed',
+                  'npm',
+                  'foo_v0.5.x.js',
+                ),
+              ),
+            ]),
+          ).toEqual([false, true]);
+        });
+      });
+
+      it('will install appropriate version of dependency if definition installed by project is not appropriate', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.43.0',
+              },
+              dependencies: {
+                foo: '2.0.0',
+                'has-dep': '1.2.3',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'has-dep')),
+          ]);
+
+          await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+          await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR, 'src'),
+          });
+
+          // Installs libdef
+          expect(
+            await Promise.all([
+              fs.exists(
+                path.join(
+                  FLOWPROJ_DIR,
+                  'src',
+                  'flow-typed',
+                  'npm',
+                  'foo_v2.x.x.js',
+                ),
+              ),
+              fs.exists(
+                path.join(
+                  FLOWPROJ_DIR,
+                  'src',
+                  'flow-typed',
+                  'npm',
+                  'foo_v1.x.x.js',
+                ),
+              ),
+            ]),
+          ).toEqual([false, true]);
+        });
+      });
+
+      it('can recursively install dependency definitions of dependencies', () => {
+        return fakeProjectEnv(async FLOWPROJ_DIR => {
+          // Create some dependencies
+          await Promise.all([
+            mkdirp(path.join(FLOWPROJ_DIR, 'src')),
+            writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+              name: 'test',
+              devDependencies: {
+                'flow-bin': '^0.43.0',
+              },
+              dependencies: {
+                'has-dep': '^1.0.0',
+              },
+            }),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
+            mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'has-dep')),
+          ]);
+
+          await touchFile(path.join(FLOWPROJ_DIR, 'src', '.flowconfig'));
+          await mkdirp(path.join(FLOWPROJ_DIR, 'src', 'flow-typed'));
+
+          // Run the install command
+          await run({
+            ...defaultRunProps,
+            rootDir: path.join(FLOWPROJ_DIR, 'src'),
+          });
+
+          // Installs libdef
+          expect(
+            await Promise.all([
+              fs.exists(
+                path.join(
+                  FLOWPROJ_DIR,
+                  'src',
+                  'flow-typed',
+                  'npm',
+                  'has-dep_v1.x.x.js',
+                ),
+              ),
+              fs.exists(
+                path.join(
+                  FLOWPROJ_DIR,
+                  'src',
+                  'flow-typed',
+                  'npm',
+                  'override_v1.x.x.js',
+                ),
+              ),
+              fs.exists(
+                path.join(
+                  FLOWPROJ_DIR,
+                  'src',
+                  'flow-typed',
+                  'npm',
+                  'a-override_v1.x.x.js',
+                ),
+              ),
+            ]),
+          ).toEqual([true, true, true]);
+        });
+      });
+    });
+  });
+
+  describe('workspace tests', () => {
+    const FIXTURE_ROOT = path.join(BASE_FIXTURE_ROOT, 'workspace');
+
+    const FIXTURE_FAKE_CACHE_REPO_DIR = path.join(
+      FIXTURE_ROOT,
+      'fakeCacheRepo',
+    );
+
+    const origConsoleLog = console.log;
+    const origConsoleError = console.error;
+    const origConsoleWarn = console.warn;
+
+    beforeEach(() => {
+      (console: any).log = jest.fn();
+      (console: any).error = jest.fn();
+      (console: any).warn = jest.fn();
+    });
+
+    afterEach(() => {
+      (console: any).log = origConsoleLog;
+      (console: any).error = origConsoleError;
+      (console: any).warn = origConsoleWarn;
+    });
+
+    async function fakeProjectEnv(
+      runTest: (flowProjectDir: string) => Promise<void>,
+    ) {
+      return await testProject(async ROOT_DIR => {
+        const FAKE_CACHE_DIR = path.join(ROOT_DIR, 'fakeCache');
+        const FAKE_CACHE_REPO_DIR = path.join(FAKE_CACHE_DIR, 'repo');
+        const FLOWPROJ_DIR = path.join(ROOT_DIR, 'flowProj');
+        const FLOWTYPED_DIR = path.join(FLOWPROJ_DIR, 'flow-typed', 'npm');
+
+        await Promise.all([mkdirp(FAKE_CACHE_REPO_DIR), mkdirp(FLOWTYPED_DIR)]);
+
+        await copyDir(FIXTURE_FAKE_CACHE_REPO_DIR, FAKE_CACHE_REPO_DIR);
+
+        await gitInit(FAKE_CACHE_REPO_DIR),
+          await Promise.all([
+            gitConfig(FAKE_CACHE_REPO_DIR, 'user.name', 'Test Author'),
+            gitConfig(FAKE_CACHE_REPO_DIR, 'user.email', 'test@flow-typed.org'),
+          ]);
+        await gitAdd(FAKE_CACHE_REPO_DIR, 'definitions');
+        await gitCommit(FAKE_CACHE_REPO_DIR, 'FIRST');
+
+        setCustomCacheDir(FAKE_CACHE_DIR);
+
+        // $FlowExpectedError[method-unbinding]
+        const origCWD = process.cwd;
+        (process: any).cwd = () => FLOWPROJ_DIR;
+        try {
+          await runTest(FLOWPROJ_DIR);
+        } finally {
+          (process: any).cwd = origCWD;
+          clearCustomCacheDir();
+        }
+      });
+    }
+
+    it('supports yarn workspace', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await copyDir(path.join(FIXTURE_ROOT, 'yarn-workspace'), FLOWPROJ_DIR);
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          ignoreDeps: [],
+        });
+
+        // Installs libdefs
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual([
+          'a_vx.x.x.js',
+          'bar_v1.x.x.js',
+          'c_vx.x.x.js',
+          'flow-bin_v0.x.x.js',
+          'foo_v1.x.x.js',
+        ]);
+
+        // Signs installed libdefs
+        const fooLibDefContents = await fs.readFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+          'utf8',
+        );
+        expect(fooLibDefContents).toContain('// flow-typed signature: ');
+        expect(fooLibDefContents).toContain('// flow-typed version: ');
+      });
+    });
+
+    it('supports pnpm workspaces', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await copyDir(path.join(FIXTURE_ROOT, 'pnpm-workspace'), FLOWPROJ_DIR);
+
+        await mkdirp(
+          path.join(FLOWPROJ_DIR, 'packages', 'c', 'node_modules', 'untyped'),
+        );
+        await touchFile(
+          path.join(
+            FLOWPROJ_DIR,
+            'packages',
+            'c',
+            'node_modules',
+            'untyped',
+            'package.json',
+          ),
+        );
+        await writePkgJson(
+          path.join(
+            FLOWPROJ_DIR,
+            'packages',
+            'c',
+            'node_modules',
+            'untyped',
+            'package.json',
+          ),
+          {
+            name: 'untyped',
+            dependencies: {
+              random: '^0.5.0',
+            },
+          },
+        );
+        await touchFile(
+          path.join(
+            FLOWPROJ_DIR,
+            'packages',
+            'c',
+            'node_modules',
+            'untyped',
+            'index.js.flow',
+          ),
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          ignoreDeps: [],
+        });
+
+        // Installs libdefs
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual([
+          'a_vx.x.x.js',
+          'c_vx.x.x.js',
+          'flow-bin_v0.x.x.js',
+          'foo_v1.x.x.js',
+        ]);
+
+        // Signs installed libdefs
+        const fooLibDefContents = await fs.readFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+          'utf8',
+        );
+        expect(fooLibDefContents).toContain('// flow-typed signature: ');
+        expect(fooLibDefContents).toContain('// flow-typed version: ');
+      });
+    });
+
+    it('supports legacy workspace', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await copyDir(
+          path.join(FIXTURE_ROOT, 'legacy-workspace'),
+          FLOWPROJ_DIR,
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          ignoreDeps: [],
+        });
+
+        // Installs libdefs
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual([
+          'a_vx.x.x.js',
+          'bar_v1.x.x.js',
+          'c_vx.x.x.js',
+          'flow-bin_v0.x.x.js',
+          'foo_v1.x.x.js',
+        ]);
+
+        // Signs installed libdefs
+        const fooLibDefContents = await fs.readFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+          'utf8',
+        );
+        expect(fooLibDefContents).toContain('// flow-typed signature: ');
+        expect(fooLibDefContents).toContain('// flow-typed version: ');
+      });
+    });
+
+    it('warns conflicting versions', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await copyDir(path.join(FIXTURE_ROOT, 'with-conflict'), FLOWPROJ_DIR);
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          ignoreDeps: [],
+        });
+
+        // Installs libdefs
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual([
+          'a_vx.x.x.js',
+          'c_vx.x.x.js',
+          'flow-bin_v0.x.x.js',
+          'foo_v1.x.x.js',
+        ]);
+
+        // Signs installed libdefs
+        const fooLibDefContents = await fs.readFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+          'utf8',
+        );
+        expect(fooLibDefContents).toContain('// flow-typed signature: ');
+        expect(fooLibDefContents).toContain('// flow-typed version: ');
+        expect(console.log).toHaveBeenCalledWith(
+          colors.yellow(
+            "\t  Conflicting versions for '%s' between '%s' and '%s'",
+          ),
+          'foo',
+          '^1.1.0',
+          '^2.0.0',
+        );
+      });
+    });
+
+    it('supports flow-typed.config.json workspaces', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await copyDir(
+          path.join(FIXTURE_ROOT, 'flow-config-workspaces'),
+          FLOWPROJ_DIR,
+        );
+
+        // Run the install command
+        await run({
+          ...defaultRunProps,
+          ignoreDeps: [],
+        });
+
+        // Installs libdefs
+        expect(
+          await fs.readdir(path.join(FLOWPROJ_DIR, 'flow-typed', 'npm')),
+        ).toEqual([
+          'a_vx.x.x.js',
+          'bar_v1.x.x.js',
+          'c_vx.x.x.js',
+          'flow-bin_v0.x.x.js',
+          'foo_v1.x.x.js',
+        ]);
+
+        // Signs installed libdefs
+        const fooLibDefContents = await fs.readFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
+          'utf8',
+        );
+        expect(fooLibDefContents).toContain('// flow-typed signature: ');
+        expect(fooLibDefContents).toContain('// flow-typed version: ');
       });
     });
   });

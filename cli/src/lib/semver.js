@@ -2,7 +2,7 @@
 
 import * as semver from 'semver';
 
-type VersionRange = '>=' | '<=';
+export type VersionRange = '>=' | '<=';
 export type Version = {|
   range?: VersionRange,
   major: number | 'x',
@@ -22,15 +22,39 @@ export function emptyVersion(): Version {
   };
 }
 
+/**
+ * Find the lowest compatible explicit version based on a version range
+ * of a flow-typed definition
+ * ie: a type definition is 1.2.x, and the lower bound of that would be 1.2.0
+ */
 export function getRangeLowerBound(rangeRaw: string | semver.Range): string {
   const range =
     typeof rangeRaw === 'string' ? new semver.Range(rangeRaw) : rangeRaw;
+
+  // When the range only has one object in the set, it implicitly means
+  // there is a range of anything up to the upper bound.
+  // Therefore we return `'0.0.0'`.
+  if (range.set[0].length === 1) {
+    return '0.0.0';
+  }
   return range.set[0][0].semver.version;
 }
 
+/**
+ * Find the highest compatible explicit version based on a version range
+ * of a flow-typed definition
+ * ie: a type definition is 1.2.x, and the upper bound of that would be 1.3.0
+ */
 export function getRangeUpperBound(rangeRaw: string | semver.Range): string {
   const range =
     typeof rangeRaw === 'string' ? new semver.Range(rangeRaw) : rangeRaw;
+
+  // When the range only has one object in the set, it implicitly means
+  // there is a range of anything up to the upper bound.
+  // So we'll return the first object version representing the upper bound.
+  if (range.set[0].length === 1) {
+    return range.set[0][0].semver.version;
+  }
   return range.set[0][1].semver.version;
 }
 
@@ -48,12 +72,12 @@ export function stringToVersion(verStr: string): Version {
         '`',
     );
   }
-  let [
+  const [
     _1,
     range,
-    major,
-    minor,
-    patch,
+    majorStr,
+    minorStr,
+    patchStr,
     prerel,
     _2,
     upperRange,
@@ -71,43 +95,43 @@ export function stringToVersion(verStr: string): Version {
     );
   }
 
-  major = _validateVersionNumberPart(verStr, 'major', major);
-  if (minor !== 'x') {
-    minor = _validateVersionNumberPart(verStr, 'minor', minor);
-  }
-  if (patch !== 'x') {
-    patch = _validateVersionNumberPart(verStr, 'patch', patch);
-  }
+  const major = _validateVersionNumberPart(verStr, 'major', majorStr);
+  const minor =
+    minorStr !== 'x'
+      ? _validateVersionNumberPart(verStr, 'minor', minorStr)
+      : minorStr;
+  const patch =
+    patchStr !== 'x'
+      ? _validateVersionNumberPart(verStr, 'patch', patchStr)
+      : patchStr;
 
-  let upperBound;
-  if (upperMajor) {
-    upperMajor = _validateVersionNumberPart(
-      verStr,
-      'upper-bound major',
-      upperMajor,
-    );
-    if (upperMinor !== 'x') {
-      upperMinor = _validateVersionNumberPart(
-        verStr,
-        'upper-bound minor',
-        upperMinor,
-      );
-    }
-    if (upperPatch !== 'x') {
-      upperPatch = _validateVersionNumberPart(
-        verStr,
-        'upper-bound patch',
-        upperPatch,
-      );
-    }
-    upperBound = {
-      range: upperRange,
-      major: upperMajor,
-      minor: upperMinor,
-      patch: upperPatch,
-      prerel: upperPrerel.substr(1),
-    };
-  }
+  const upperBound = upperMajor
+    ? {
+        range: upperRange,
+        major: _validateVersionNumberPart(
+          verStr,
+          'upper-bound major',
+          upperMajor,
+        ),
+        minor:
+          upperMinor !== 'x'
+            ? _validateVersionNumberPart(
+                verStr,
+                'upper-bound minor',
+                upperMinor,
+              )
+            : upperMinor,
+        patch:
+          upperPatch !== 'x'
+            ? _validateVersionNumberPart(
+                verStr,
+                'upper-bound patch',
+                upperPatch,
+              )
+            : upperPatch,
+        prerel: upperPrerel.substr(1),
+      }
+    : undefined;
 
   if (range === '<=' && ((major === minor) === patch) === 0) {
     throw new Error(
@@ -115,11 +139,14 @@ export function stringToVersion(verStr: string): Version {
     );
   }
 
-  if (prerel != null) {
-    prerel = prerel.substr(1);
-  }
-
-  return {range, major, minor, patch, prerel, upperBound};
+  return {
+    range,
+    major,
+    minor,
+    patch,
+    prerel: prerel != null ? prerel.substr(1) : prerel,
+    upperBound,
+  };
 }
 
 export function versionToString(ver: Version): string {
@@ -129,7 +156,11 @@ export function versionToString(ver: Version): string {
   return `${rangeStr}v${ver.major}.${ver.minor}.${ver.patch}${prerel}${upperStr}`;
 }
 
-function _validateVersionNumberPart(context, partName, part) {
+function _validateVersionNumberPart(
+  context: string,
+  partName: string,
+  part: string,
+) {
   const num = parseInt(part, 10);
   if (String(num) !== part) {
     throw new Error(

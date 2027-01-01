@@ -1,36 +1,44 @@
 // @flow
 
-import { extract, parse, stringify, parseUrl } from 'query-string';
+import { extract, parse, parseUrl, stringify, stringifyUrl } from 'query-string';
 
 extract('?test');
 
-// $ExpectError: should be a string
+// $FlowExpectedError[incompatible-call]: should be a string
 extract({});
 
 parse('test');
 
 parse('test', { arrayFormat: 'bracket' });
 
-// $ExpectError: strict is not a parse option
+parse('test', { decode: true, sort: false, parseNumbers: true, parseBooleans: true });
+
+// $FlowExpectedError[prop-missing]: strict is not a parse option
 parse('test', { strict: true });
 
-// $ExpectError: should be a string
+// $FlowExpectedError[incompatible-call]: should be a string
 parse({ test: null });
 
-(parse('foo').foo: null | string | Array<string>);
+(parse('foo').foo: null | string | Array<string | number>);
 
-// $ExpectError: result props cannot be undefined
+// $FlowExpectedError[incompatible-cast]: result props cannot be undefined
 (parse('foo').foo: void);
 
 stringify({ test: null });
 
 stringify({ test: null }, { strict: true });
 
-// $ExpectError: should be an object
+// $FlowExpectedError[incompatible-call]: should be an object
 stringify('test');
 
-// $ExpectError: true is not a stringify option
+// $FlowExpectedError[prop-missing]: true is not a stringify option
 stringify({ test: null }, { test: true });
+
+stringify({ test: [1, 2, 3] }, { arrayFormat: 'bracket' });
+stringify(
+    { test: 1, empty: null },
+    { encode: true, strict: true, sort: false, skipNull: true }
+);
 
 stringify({ test: 1 });
 
@@ -41,6 +49,8 @@ stringify({ test: false });
 stringify({ test: null });
 
 stringify({ test: undefined });
+
+stringify({ test: 'test', empty: null }, { skipNull: true });
 
 // Check we can strongly type the query object.
 type Query = {|
@@ -57,8 +67,8 @@ type OptionalQuery = {|
 |};
 
 const query: Query = { parameter: 'foo' };
-const shapedQuery1: $Shape<Query> = { parameter: 'foo' };
-const shapedQuery2: $Shape<Query> = {};
+const shapedQuery1: Partial<Query> = { parameter: 'foo' };
+const shapedQuery2: Partial<Query> = {};
 const optionalQuery1: OptionalQuery = { parameter: 'foo' };
 const optionalQuery2: OptionalQuery = { parameter: 'foo', other: 'bar' };
 const readOnlyQuery: ReadOnlyQuery = { parameter: 'foo' };
@@ -73,8 +83,18 @@ parseUrl('test');
 
 parseUrl('test', { arrayFormat: 'bracket' });
 
-// $ExpectError: strict is not a parse option
+// $FlowExpectedError[prop-missing]: strict is not a parse option
 parseUrl('test', { strict: true });
 
-// $ExpectError: should be a string
+// $FlowExpectedError[incompatible-call]: should be a string
 parseUrl({ test: null });
+
+stringifyUrl({ url: 'https://example.com' });
+
+stringifyUrl(
+    { url: 'https://example.com', query: { test: [1, 2, 3] } },
+    { encode: true, strict: true, sort: false, skipNull: true }
+);
+
+// $FlowExpectedError[prop-missing]: missing url in first param. object
+stringifyUrl({ query: { value: 'test' } });

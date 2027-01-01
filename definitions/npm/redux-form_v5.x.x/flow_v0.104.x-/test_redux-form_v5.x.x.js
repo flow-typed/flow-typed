@@ -10,21 +10,21 @@ const Input = (props: InputProps) => {
     (props.onUpdate: (v: SyntheticEvent<any>) => mixed);
     (props.onBlur: (v: string) => mixed);
     (props.onBlur: (v: SyntheticEvent<any>) => mixed);
-    // $ExpectError
+    // $FlowExpectedError
     (props.onChange: (v: number) => mixed);
-    // $ExpectError
+    // $FlowExpectedError
     (props.onUpdate: (v: number) => void);
-    // $ExpectError
+    // $FlowExpectedError
     (props.onBlur: (v: number) => void);
 
     (props.onDragStart: Function);
     (props.onDrop: Function);
     (props.onFocus: Function);
-    // $ExpectError
+    // $FlowExpectedError
     (props.onDragStart: void);
-    // $ExpectError
+    // $FlowExpectedError
     (props.onDrop: void);
-    // $ExpectError
+    // $FlowExpectedError
     (props.onFocus: void);
     return (
         <input {...props}/>
@@ -37,13 +37,13 @@ const form = (): React$Element<any> => (
   </form>
 );
 
-const connected: React.ComponentType<*> = reduxForm({
+const connected: React.ComponentType<any> = reduxForm({
   form: 'name',
   fields: ['foobar']
 })(form);
 
-// $ExpectError
+// $FlowExpectedError
 reduxForm({})(React.Component);
 
-// $ExpectError
+// $FlowExpectedError
 reducer({}, null)

@@ -20,14 +20,48 @@ const os: Array<{ [k: string]: * }> = [{ a: 1, c: 'd' }, { b: 2 }];
 const str: string = 'hello world';
 
 //Logic
-// TODO: Fix flow issues
-// const isQueen = _.propEq("rank", "Q");
-// const isSpade = _.propEq("suit", "♠︎");
-// const isQueenOfSpades = _.allPass([isQueen, isSpade]);
+const isQueen: ({ rank: string, suit: string }) => boolean = _.propEq('rank', 'Q');
+const isSpade: ({ rank: string, suit: string }) => boolean = _.propEq('suit', '♠︎');
+const isQueenOfSpades = _.allPass([isQueen, isSpade]);
 
-//$ExpectError
+//$FlowExpectedError
 const allp: boolean = isQueenOfSpades(1);
 const allp1: boolean = isQueenOfSpades({ rank: 'Q', suit: '♣︎' });
+
+describe('allPass/anyPass with array literal of curried predicates (#3217)', () => {
+  it('accepts the issue example', () => {
+    type GridItem = { i: string, x: number, y: number, w: number, h: number };
+    const isLayoutValid: (Array<GridItem>) => boolean = _.allPass([
+      _.is(Array),
+      _.complement(_.isEmpty),
+      _.all(
+        _.allPass([
+          _.is(Object),
+          _.propIs(String, 'i'),
+          _.propIs(Number, 'x'),
+          _.propIs(Number, 'y'),
+          _.propIs(Number, 'w'),
+          _.propIs(Number, 'h'),
+        ])
+      ),
+    ]);
+    const valid: boolean = isLayoutValid([{ i: 'string', x: 0, y: 0, w: 1, h: 1 }]);
+  });
+
+  it('accepts unary, binary and ternary plain predicates', () => {
+    const bigEven = _.allPass([(x: number) => x > 10, (x: number) => x % 2 === 0]);
+    const be: boolean = bigEven(42);
+    // $FlowExpectedError
+    const beBad: boolean = bigEven('nope');
+    const bothPos = _.anyPass([
+      (x: number, y: number) => x > 0,
+      (x: number, y: number) => y > 0,
+    ]);
+    const bp: boolean = bothPos(1, 2);
+    const tri = _.allPass([(a: number, b: string, c: boolean) => a > 0]);
+    const t: boolean = tri(1, 'x', true);
+  });
+});
 
 const a: boolean = _.and(true, true);
 const a_: (a: boolean) => boolean = _.and(true);
@@ -38,16 +72,16 @@ const nonBooleanAnd_: (nonBooleanAnd: number) => * = _.and(69);
 const gte = _.anyPass([_.gt, _.equals]);
 const ge: boolean = gte(3, 2);
 
-//$ExpectError
+//$FlowExpectedError
 const gt10 = x => x > 10;
-//$ExpectError
+//$FlowExpectedError
 const even = x => x % 2 === 0;
 const f = _.both(gt10, even);
 
 const b: boolean = f('');
 const b_: boolean = f(100);
 
-//$ExpectError
+//$FlowExpectedError
 const isEven = n => n % 2 === 0;
 const isOdd = _.complement(isEven);
 
@@ -80,7 +114,7 @@ describe('ifElse', () => {
   it('checks the condition input matches the branch inputs', () => {
     const incCount = ifElse(x => x % 2 == 0, x => x + 1, x => x.toString());
     // Because the object literal ({}) isn't a number it
-    // $ExpectError
+    // $FlowExpectedError
     const ie: number | string = incCount({});
   })
 
@@ -104,7 +138,7 @@ describe('ifElse', () => {
       (s: string) => s.toUpperCase(),
       (s: string) => s.toLowerCase(),
     );
-    // $ExpectError
+    // $FlowExpectedError
     const result: void | string = ifElseFn(5)
   })
 
@@ -126,7 +160,7 @@ describe('ifElse', () => {
 const em: boolean = _.isEmpty([1, 2, 3]);
 
 const n: boolean = _.not(true);
-//$ExpectError
+//$FlowExpectedError
 const n1: boolean = _.not(1);
 
 const oor: boolean = _.or(true, true);
@@ -162,9 +196,20 @@ describe('propSatisfies', () => {
     it('should works with object', () => {
       const propSat: boolean = _.propSatisfies(x => x > 0, 'x', { x: 1, y: 2 });
     });
+    it('should works with object with properties of different types', () => {
+      const propSat: boolean = _.propSatisfies(x => x > 0, 'x', { x: 1, y: 2, str: 'different type' });
+      // same again but this time using a curried function
+      const propSatCurry: boolean = _.propSatisfies((x: number) => x > 0, 'x')({ x: 1, y: 2, str: 'different type' });
+    });
     it('should error when property does not exist', () => {
-      //$ExpectError
+      //$FlowExpectedError
       const propSat3: boolean = _.propSatisfies((x: number) => x > 0, 'z', { x: 1, y: 2 });
+    });
+    it('should error when condition param does not match property type', () => {
+      //$FlowExpectedError
+      const propSat: boolean = _.propSatisfies(x => x > 0, 'str', { x: 1, y: 2, str: 'different type' });
+      //$FlowExpectedError
+      const propSatCurry: boolean = _.propSatisfies((x: number) => x > 0, 'str')({ x: 1, y: 2, str: 'different type' });
     });
   });
   describe('with object as maps', () => {
@@ -173,7 +218,7 @@ describe('propSatisfies', () => {
       const propSat: boolean = _.propSatisfies((x: number) => x > 0, 'x', o);
     });
     it('should error when condition param does not match property type', () => {
-      //$ExpectError
+      //$FlowExpectedError
       const propSat2: boolean = _.propSatisfies((x: string) => x > 0, 'x', o);
     });
   });

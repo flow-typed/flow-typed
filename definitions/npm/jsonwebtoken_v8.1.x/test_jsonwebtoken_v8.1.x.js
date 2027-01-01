@@ -1,17 +1,17 @@
 // @flow
 
-const jwt = require('jsonwebtoken');
+import jwt from 'jsonwebtoken'
 
 const payload = {
   foo: 'bar'
 };
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.sign(payload);
 
 jwt.sign(payload, 'secret');
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.sign(payload, 'secret', (token: number) => undefined);
 
 jwt.sign(payload, 'secret', (token: Error | string) => undefined);
@@ -22,18 +22,18 @@ jwt.sign(payload, Buffer.from('secret'), {
   algorithm: 'RS256'
 });
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.sign(payload, Buffer.from('secret'), {
   algorithm: 'PEMDAS'
 });
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.sign(payload, { key: 'foo', passphrase: 'bar' });
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.sign(payload, { key: 'foo', passphrase: 'bar' }, { subject: 'missing algo' });
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.sign(payload, { key: 'foo', passphrase: 'bar' }, (foo) => undefined);
 
 jwt.sign(payload, { key: 'foo', passphrase: 'bar' }, { algorithm: 'ES512' }, (foo) => undefined);
@@ -42,10 +42,10 @@ jwt.verify('token', 'secret');
 
 jwt.verify('token', 'secret', (foo) => undefined);
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.verify('token', { key: 'secret', passphrase: 'foo' });
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.verify('token', { key: 'secret', passphrase: 'foo' }, { algorithms: ['not-real'] });
 
 jwt.verify('token', { key: 'secret', passphrase: 'foo' }, { algorithms: ['ES512'] });
@@ -56,5 +56,5 @@ jwt.decode('foo', {
   json: true
 });
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 jwt.decode(1234);

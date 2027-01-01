@@ -21,7 +21,7 @@ const z: {a: string, ...} = Either.of({a: 'alpha'}).merge();
 
 const concatC = a => b => a.concat(b);
 
-const applicative: Either<*, Array<string>> = Either.of(concatC)
+const applicative: Either<any, Array<string>> = Either.of(concatC)
   .ap(Either.of(['a']))
   .ap(Either.of(['b']));
 
@@ -32,40 +32,40 @@ const cata = Either.of('test').cata({
   Left: l => new Error(l),
   Right: r => r.concat('test')
 });
-const swap: Either<*, string> = Either.Left('swapped').swap();
-const bimap1: Either<number, *> = Either.Left('1').bimap(x => parseInt(x, 10), x => x);
-const bimap2: Either<*, number> = Either.Right('1').bimap(x => x, x => parseInt(x, 10));
-const leftMap: Either<number, *> = Either.Left('1').leftMap(x => parseInt(x, 10));
-const orElse: Either<number, *> = Either.Left('1').orElse(l => Either.Left(parseInt(l, 10)));
-const concat: Either<*, string[]> = Either.Right(['a']).concat(Either.of(['b']));
+const swap: Either<any, string> = Either.Left('swapped').swap();
+const bimap1: Either<number, any> = Either.Left('1').bimap(x => parseInt(x, 10), x => x);
+const bimap2: Either<any, number> = Either.Right('1').bimap(x => x, x => parseInt(x, 10));
+const leftMap: Either<number, any> = Either.Left('1').leftMap(x => parseInt(x, 10));
+const orElse: Either<number, any> = Either.Left('1').orElse(l => Either.Left(parseInt(l, 10)));
+const concat: Either<any, string[]> = Either.Right(['a']).concat(Either.of(['b']));
 
 // --- Errors
-// $ExpectError
+// $FlowExpectedError
 const _eq = a.isEqual('fail');
-// $ExpectError
+// $FlowExpectedError
 const _value: string = b.get();
-// $ExpectError
+// $FlowExpectedError
 const _x: string = Either.Left('fail').getOrElse(10);
-// $ExpectError
+// $FlowExpectedError
 const _y: number = Either.Left('fail').merge();
-// $ExpectError
+// $FlowExpectedError
 const _applicative = Either.of(concat).ap('a').ap('b');
-// $ExpectError
+// $FlowExpectedError
 const _map = b.map(1);
-// $ExpectError
+// $FlowExpectedError
 const _chain = b.chain(x => x + x);
-// $ExpectError
+// $FlowExpectedError
 const _fold: string = Either.of('test').fold((l): number => Number(l), (r): string => r);
-// $ExpectError
+// $FlowExpectedError
 const _cata = Either.of('test').cata({
   ALeft: l => new Error(l),
   ARight: r => r.concat('test')
 });
-// $ExpectError
-const _bimap: Either<*, number> = Either.Right('1').bimap(x => x);
-// $ExpectError
-const _leftMap: Either<number, *> = Either.Left('1').leftMap(x => x);
-// $ExpectError
-const _orElse: Either<number, *> = Either.Left('1').orElse(l => l);
-// $ExpectError
-const _concat: Either<*, string[]> = Either.Right(1).concat(['b']);
+// $FlowExpectedError
+const _bimap: Either<any, number> = Either.Right('1').bimap(x => x);
+// $FlowExpectedError
+const _leftMap: Either<number, any> = Either.Left('1').leftMap(x => x);
+// $FlowExpectedError
+const _orElse: Either<number, any> = Either.Left('1').orElse(l => l);
+// $FlowExpectedError
+const _concat: Either<any, string[]> = Either.Right(1).concat(['b']);

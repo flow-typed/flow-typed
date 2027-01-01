@@ -18,14 +18,14 @@ mkdirp.sync('/tmp/foo/bar/baz', { mode: 493 });
 mkdirp.sync('/tmp/foo/bar/baz', { fs: fs });
 mkdirp.sync('/tmp/foo/bar/baz', { mode: 493, fs: fs });
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 mkdirp();
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 mkdirp(1);
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 mkdirp.sync();
 
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 mkdirp.sync(1);

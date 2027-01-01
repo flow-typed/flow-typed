@@ -1,5 +1,5 @@
 // @flow
-
+import * as realFs from 'fs';
 import * as node_child_process from 'child_process';
 import * as node_https from 'https';
 import * as node_os from 'os';
@@ -21,7 +21,8 @@ export const child_process = {
         if (err) {
           rej(err);
         } else {
-          res({stdout: new Buffer(stdout), stderr: new Buffer(stderr)});
+          // $FlowFixMe[incompatible-call]
+          res({stdout: Buffer.from(stdout), stderr: Buffer.from(stderr)});
         }
       });
     });
@@ -51,7 +52,10 @@ export const child_process = {
           if (err) {
             rej(err);
           } else {
-            res({stdout: stdout, stderr: stderr});
+            res({
+              stdout: typeof stdout === 'string' ? Buffer.from(stdout) : stdout,
+              stderr: typeof stderr === 'string' ? Buffer.from(stderr) : stderr,
+            });
           }
         },
       );
@@ -82,13 +86,18 @@ export const child_process = {
 export const fs = {
   appendFile: fsExtra.appendFile,
   close: fsExtra.close,
+  copy: fsExtra.copy,
+  copyFile: fsExtra.copyFile,
   createReadStream: fsExtra.createReadStream,
   createWriteStream: fsExtra.createWriteStream,
   exists: fsExtra.exists,
+  existsSync: realFs.existsSync,
   mkdir: fsExtra.mkdir,
   open: fsExtra.open,
   readdir: fsExtra.readdir,
   readFile: fsExtra.readFile,
+  readFileSync: fsExtra.readFileSync,
+  readJson: fsExtra.readJson,
   rename: fsExtra.rename,
   rmdir: fsExtra.rmdir,
   stat: fsExtra.stat,
@@ -96,6 +105,7 @@ export const fs = {
   Stats: fsExtra.Stats,
   unlink: fsExtra.unlink,
   writeFile: fsExtra.writeFile,
+  writeJson: fsExtra.writeJson,
 };
 export const https = node_https;
 export const os = node_os;

@@ -1,17 +1,20 @@
-import * as http from 'http';
-import fs from 'fs';
-
 declare module 'webpack' {
-  declare class WebpackError extends Error {
+  import typeof { Server } from 'http';
+  import typeof { Stats as FsStats } from 'fs';
+
+  declare class $WebpackError extends Error {
     constructor(message: string): WebpackError;
     inspect(): string;
+    details: string;
   }
+
+  declare type WebpackError = $WebpackError;
 
   declare interface Stats {
     hasErrors(): boolean;
     hasWarnings(): boolean;
     toJson(options?: StatsOptions): any;
-    toString(options?: StatsOptions & { colors?: boolean, ... }): string;
+    toString(options?: { ...StatsOptionsObject, colors?: boolean, ... }): string;
   }
 
   declare type Callback = (error: WebpackError, stats: Stats) => void;
@@ -186,11 +189,10 @@ declare module 'webpack' {
 
   declare type WebpackPluginFunction = (compiler: WebpackCompiler) => void;
 
-  declare type WebpackPluginInstance = {
-    [k: string]: any,
-    apply: WebpackPluginFunction,
-    ...
-  };
+  declare interface WebpackPluginInstance {
+    apply: WebpackPluginFunction;
+    [k: string]: any;
+  }
 
   declare type OptimizationSplitChunksOptions = {
     automaticNameDelimiter?: string,
@@ -372,10 +374,7 @@ declare module 'webpack' {
 
   declare type FilterTypes = FilterItemTypes | Array<FilterItemTypes>;
 
-  declare type StatsOptions =
-    | boolean
-    | ('none' | 'errors-only' | 'minimal' | 'normal' | 'detailed' | 'verbose')
-    | {
+  declare type StatsOptionsObject = {
     all?: boolean,
     assets?: boolean,
     assetsSort?: string,
@@ -430,6 +429,11 @@ declare module 'webpack' {
     ...
   };
 
+  declare type StatsOptions =
+    | boolean
+    | ('none' | 'errors-only' | 'minimal' | 'normal' | 'detailed' | 'verbose')
+    | StatsOptionsObject;
+
   declare type WatchOptions = {
     aggregateTimeout?: number,
     ignored?: { [k: string]: any, ... },
@@ -445,9 +449,9 @@ declare module 'webpack' {
     context?: string,
     dependencies?: Array<string>,
     devServer?: {
-      after?: (app: any, server: http.Server) => void,
+      after?: (app: any, server: Server) => void,
       allowedHosts?: string[],
-      before?: (app: any, server: http.Server) => void,
+      before?: (app: any, server: Server) => void,
       bonjour?: boolean,
       clientLogLevel?: 'none' | 'info' | 'error' | 'warning',
       compress?: boolean,
@@ -509,9 +513,9 @@ declare module 'webpack' {
         maxAge?: number,
         redirect?: boolean,
         setHeaders?: (
-          res: http.OutgoingMessage,
+          res: any,
           path: string,
-          stat: fs.Stat
+          stat: FsStats,
         ) => void,
         ...
       },
@@ -566,6 +570,14 @@ declare module 'webpack' {
       | false,
     entry?: Entry,
     externals?: Externals,
+    infrastructureLogging?: {|
+      level?: 'none' | 'error' | 'warn' | 'info' | 'log' | 'verbose',
+      debug?:
+        | string
+        | RegExp
+        | ((string) => boolean)
+        | Array<string | RegExp | ((string) => boolean)>,
+    |},
     loader?: { [k: string]: any, ... },
     mode?: 'development' | 'production' | 'none',
     module?: ModuleOptions,
@@ -605,6 +617,66 @@ declare module 'webpack' {
     >;
   }
 
+  declare class DefinePlugin {
+    constructor({ [string]: string, ... }): $ElementType<
+      $NonMaybeType<$PropertyType<ResolveOptions, 'plugins'>>,
+      number
+    >;
+  }
+
+  declare class IgnorePlugin {
+    constructor(RegExp | {|
+      resourceRegExp: RegExp,
+      contextRegExp?: RegExp,
+    |}, void | RegExp): $ElementType<
+      $NonMaybeType<$PropertyType<ResolveOptions, 'plugins'>>,
+      number
+    >;
+  }
+
+  declare class SourceMapDevToolPlugin {
+    constructor({|
+      test?: ?(string | RegExp | Array<string | RegExp>),
+      include?: ?(string | RegExp | Array<string | RegExp>),
+      exclude?: ?(string | RegExp | Array<string | RegExp>),
+      filename?: ?string,
+      append?: ?(string | false),
+      moduleFilenameTemplate?: ?string,
+      fallbackModuleFilenameTemplate?: ?string,
+      namespace?: ?string,
+      module?: ?boolean,
+      columns?: ?boolean,
+      lineToLine?: ?(boolean | {|
+        test?: ?(string | RegExp | Array<string | RegExp>),
+        include?: ?(string | RegExp | Array<string | RegExp>),
+        exclude?: ?(string | RegExp | Array<string | RegExp>),
+      |}),
+      noSources?: ?boolean,
+      publicPath?: ?string,
+      fileContext?: ?string,
+    |}): $ElementType<
+      $NonMaybeType<$PropertyType<ResolveOptions, 'plugins'>>,
+      number
+    >;
+  }
+
+  declare class HotModuleReplacementPlugin {
+    constructor(): $ElementType<
+      $NonMaybeType<$PropertyType<ResolveOptions, 'plugins'>>,
+      number
+    >;
+  }
+
+  declare class ContextReplacementPlugin {
+    constructor(
+      resourceRegExp: RegExp,
+      newContentRegExp?: RegExp
+    ): $ElementType<
+      $NonMaybeType<$PropertyType<ResolveOptions, 'plugins'>>,
+      number
+    >;
+  }
+
   declare function builder(
     options: WebpackOptions,
     callback?: Callback
@@ -614,5 +686,13 @@ declare module 'webpack' {
     callback?: Callback
   ): WebpackMultiCompiler;
 
-  declare module.exports: typeof builder & { EnvironmentPlugin: typeof EnvironmentPlugin, ... };
+  declare module.exports: typeof builder & {
+    EnvironmentPlugin: typeof EnvironmentPlugin,
+    DefinePlugin: typeof DefinePlugin,
+    IgnorePlugin: typeof IgnorePlugin,
+    SourceMapDevToolPlugin: typeof SourceMapDevToolPlugin,
+    HotModuleReplacementPlugin: typeof HotModuleReplacementPlugin,
+    ContextReplacementPlugin: typeof ContextReplacementPlugin,
+    ...
+  };
 }

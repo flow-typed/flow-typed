@@ -2,44 +2,39 @@ declare module '@apollo/react-hooks' {
   import type { ComponentType, Element, Node } from 'react';
 
   /* start graphql types */
-  declare type DocumentNode = any;
-  declare type GraphQLError = any;
+  declare export type DocumentNode = any;
+  declare export type GraphQLError = any;
   /* end graphql types */
 
   /* start @apollo/react-common types */
-  declare export type ApolloProviderProps<TCache> = {
+  declare export type ApolloProviderProps<TCache> = {|
     client: ApolloClient<TCache>,
     children: Node | Node[] | null,
-    ...
-  };
+  |};
 
   declare export class ApolloProvider<TCache> extends React$Component<
     ApolloProviderProps<TCache>
   > {
-    childContextTypes: {
+    childContextTypes: {|
       client: ApolloClient<TCache>,
       operations: Map<
         string,
-        {
+        {|
           query: DocumentNode,
           variables: any,
-          ...
-        }
+        |}
       >,
-      ...
-    };
-    getChildContext(): {
+    |};
+    getChildContext(): {|
       client: ApolloClient<TCache>,
       operations: Map<
         string,
-        {
+        {|
           query: DocumentNode,
           variables: any,
-          ...
-        }
+        |}
       >,
-      ...
-    };
+    |};
   }
 
   declare export interface ApolloConsumerProps {
@@ -53,10 +48,7 @@ declare module '@apollo/react-hooks' {
   /* end @apollo/react-common types */
 
   /* start @apollo/react-hooks types */
-  declare type Record<T, U> = {
-    [key: $Keys<T>]: U,
-    ...,
-  };
+  declare export type Record<T, U> = {| [key: $Keys<T>]: U |};
 
   declare export function useQuery<TData, TVariables>(
     query: DocumentNode,
@@ -66,7 +58,10 @@ declare module '@apollo/react-hooks' {
   declare export function useLazyQuery<TData, TVariables>(
     query: DocumentNode,
     options?: LazyQueryHookOptions<TData, TVariables>
-  ): QueryTuple<TData, TVariables>;
+  ): [
+    (options?: QueryLazyOptions<TVariables>) => void,
+    QueryResult<TData, TVariables>
+  ];
 
   declare export function useSubscription<TData, TVariables>(
     query: DocumentNode,
@@ -97,140 +92,108 @@ declare module '@apollo/react-hooks' {
     execute(): QueryResult<TData, TVariables>;
     executeLazy(): QueryTuple<TData, TVariables>;
     fetchData(): Promise<ApolloQueryResult<any>> | boolean;
-    afterExecute({
-      lazy?: boolean,
-      ...
-    }): any;
+    afterExecute({| lazy?: boolean |}): any;
     cleanup(): void;
     getOptions(): any;
   }
 
   /* Common types */
-  declare export type CommonOptions<TOptions> = TOptions & {
+  declare export type CommonOptions<TOptions> = {|
+    ...TOptions,
     client?: ApolloClient<any>,
-    ...
-  };
+  |};
 
   /* Query types */
-  declare export type QueryOptions<TData, TVariables> = QueryFunctionOptions<
-    TData,
-    TVariables
-  > & {
+  declare export type QueryOptions<TData, TVariables> = {|
+    ...QueryFunctionOptions<TData, TVariables>,
     children?: (result: QueryResult<TData, TVariables>) => Node,
     query: DocumentNode,
-    ...
-  };
+  |};
 
-  declare export type QueryHookOptions<
-    TData,
-    TVariables
-  > = QueryFunctionOptions<TData, TVariables> & {
+  declare export type QueryHookOptions<TData, TVariables> = {|
+    ...QueryFunctionOptions<TData, TVariables>,
     query?: DocumentNode,
-    ...
-  };
+  |};
 
-  declare export type LazyQueryHookOptions<TData, TVariables> = $Diff<
-    QueryFunctionOptions<TData, TVariables>,
-    {
-      skip: any,
-      ...
-    }
-  > & {
+  declare export type LazyQueryHookOptions<TData, TVariables> = {|
+    ...$Diff<QueryFunctionOptions<TData, TVariables>, {| skip: any |}>,
     query?: DocumentNode,
-    ...
-  };
+  |};
 
-  declare export type QueryPreviousData<TData, TVariables> = {
+  declare export type QueryPreviousData<TData, TVariables> = {|
     client?: ApolloClient<any>,
     query?: DocumentNode,
     observableQueryOptions?: any,
     result?: ApolloQueryResult<TData> | null,
     loading?: boolean,
     options?: QueryOptions<TData, TVariables>,
-    ...
-  };
+  |};
 
-  declare export type QueryCurrentObservable<TData, TVariables> = {
+  declare export type QueryCurrentObservable<TData, TVariables> = {|
     query?: ObservableQuery<TData, TVariables> | null,
     subscription?: ZenObservableSubscription,
-    ...
-  };
+  |};
 
-  declare export type QueryLazyOptions<TVariables> = {
+  declare export type QueryLazyOptions<TVariables> = {|
     variables?: TVariables,
     context?: Context,
-    ...
-  };
+  |};
 
   declare export type QueryTuple<TData, TVariables> = [
     (options?: QueryLazyOptions<TVariables>) => void,
-    QueryResult<TData, TVariables>,
+    QueryResult<TData, TVariables>
   ];
 
   /* Mutation types */
-  declare export type MutationHookOptions<
-    TData,
-    TVariables
-  > = BaseMutationOptions<TData, TVariables> & {
+  declare export type MutationHookOptions<TData, TVariables> = {|
+    ...BaseMutationOptions<TData, TVariables>,
     mutation?: DocumentNode,
-    ...
-  };
+  |};
 
-  declare export type MutationOptions<TData, TVariables> = BaseMutationOptions<
-    TData,
-    TVariables
-  > & {
+  declare export type MutationOptions<TData, TVariables> = {|
+    ...BaseMutationOptions<TData, TVariables>,
     mutation: DocumentNode,
-    ...
-  };
+  |};
 
   declare export type MutationTuple<TData, TVariables> = [
     (
       options?: MutationFunctionOptions<TData, TVariables>
     ) => Promise<ExecutionResult<TData>>,
-    MutationResult<TData>,
+    MutationResult<TData>
   ];
 
   /* Subscription types */
-  declare export type SubscriptionHookOptions<
-    TData,
-    TVariables
-  > = BaseSubscriptionOptions<TData, TVariables> & {
+  declare export type SubscriptionHookOptions<TData, TVariables> = {|
+    ...BaseSubscriptionOptions<TData, TVariables>,
     subscription?: DocumentNode,
-    ...
-  };
+  |};
 
-  declare export type SubscriptionOptions<
-    TData,
-    TVariables
-  > = BaseSubscriptionOptions<TData, TVariables> & {
+  declare export type SubscriptionOptions<TData, TVariables> = {|
+    ...BaseSubscriptionOptions<TData, TVariables>,
     subscription: DocumentNode,
     children?:
       | null
       | ((result: SubscriptionResult<TData>) => Element<any> | null),
-    ...
-  };
+  |};
 
-  declare export type SubscriptionCurrentObservable = {
+  declare export type SubscriptionCurrentObservable = {|
     query?: Observable<any>,
     subscription?: ZenObservableSubscription,
-    ...
-  };
+  |};
 
   /* Common types */
   declare export type OperationVariables = Record<string, any>;
 
   declare export type Context = Record<string, any>;
 
-  declare export type ExecutionResult<T> = {
+  declare export type ExecutionResult<T> = {|
     data?: T,
     extensions?: Record<string, any>,
     errors?: GraphQLError[],
-    ...
-  };
+  |};
 
   /* Query types */
-  declare export type BaseQueryOptions<TVariables> = {
+  declare export type BaseQueryOptions<TVariables> = {|
     ssr?: boolean,
     variables?: TVariables,
     fetchPolicy?: FetchPolicy,
@@ -241,21 +204,17 @@ declare module '@apollo/react-hooks' {
     context?: Context,
     partialRefetch?: boolean,
     returnPartialData?: boolean,
-    ...
-  };
+  |};
 
-  declare export type QueryFunctionOptions<
-    TData,
-    TVariables
-  > = BaseQueryOptions<TVariables> & {
+  declare export type QueryFunctionOptions<TData, TVariables> = {|
+    ...BaseQueryOptions<TVariables>,
     displayName?: string,
     skip?: boolean,
     onCompleted?: (data: TData) => void,
     onError?: (error: ApolloError) => void,
-    ...
-  };
+  |};
 
-  declare export type ObservableQueryFields<TData, TVariables> = {
+  declare export type ObservableQueryFields<TData, TVariables> = {|
     startPolling: $PropertyType<
       ObservableQuery<TData, TVariables>,
       'startPolling'
@@ -274,39 +233,33 @@ declare module '@apollo/react-hooks' {
     >,
     refetch: $PropertyType<ObservableQuery<TData, TVariables>, 'refetch'>,
     variables: $PropertyType<ObservableQuery<TData, TVariables>, 'variables'>,
-    fetchMore: (<TVariables>(
-      fetchMoreOptions: FetchMoreQueryOptions<TVariables> &
-        FetchMoreOptions<TData, TVariables>
-    ) => Promise<ApolloQueryResult<TData>>) &
-      (<TData2, TVariables2>(
-        fetchMoreOptions: {
-          query?: DocumentNode,
-          ...
-        } & FetchMoreQueryOptions<TVariables2> &
-          FetchMoreOptions<TData2, TVariables2>
-      ) => Promise<ApolloQueryResult<TData2>>),
-    ...
-  };
+    fetchMore: (<TVariables>(fetchMoreOptions: {|
+      ...$Exact<FetchMoreQueryOptions<TVariables>>,
+      ...$Exact<FetchMoreOptions<TData, TVariables>>,
+    |}) => Promise<ApolloQueryResult<TData>>) &
+      (<TData2, TVariables2>(fetchMoreOptions: {|
+        query?: DocumentNode,
+        ...$Exact<FetchMoreQueryOptions<TVariables2>>,
+        ...$Exact<FetchMoreOptions<TData2, TVariables2>>,
+      |}) => Promise<ApolloQueryResult<TData2>>),
+  |};
 
-  declare export type QueryResult<TData, TVariables> = ObservableQueryFields<
-    TData,
-    TVariables
-  > & {
+  declare export type QueryResult<TData, TVariables> = {|
+    ...ObservableQueryFields<TData, TVariables>,
     client: ApolloClient<any>,
     data: ?TData,
     error?: ApolloError,
     loading: boolean,
     networkStatus: NetworkStatus,
     called: boolean,
-    ...
-  };
+  |};
 
   /* Mutation types */
   declare export type RefetchQueriesFunction = (
     ...args: any[]
   ) => Array<string | PureQueryOptions>;
 
-  declare export type BaseMutationOptions<TData, TVariables> = {
+  declare export type BaseMutationOptions<TData, TVariables> = {|
     variables?: TVariables,
     optimisticResponse?: TData | ((vars: TVariables) => TData),
     refetchQueries?: Array<string | PureQueryOptions> | RefetchQueriesFunction,
@@ -320,52 +273,49 @@ declare module '@apollo/react-hooks' {
     onError?: (error: ApolloError) => void,
     fetchPolicy?: FetchPolicy,
     ignoreResults?: boolean,
-    ...
-  };
+  |};
 
-  declare export type MutationFunctionOptions<TData, TVariables> = {
+  declare export type MutationFunctionOptions<TData, TVariables> = {|
     variables?: TVariables,
-    optimisticResponse?: TData | ((vars: TVariables | { ... }) => TData),
+    optimisticResponse?: TData | ((vars: TVariables | {||}) => TData),
     refetchQueries?: Array<string | PureQueryOptions> | RefetchQueriesFunction,
     awaitRefetchQueries?: boolean,
     update?: MutationUpdaterFn<TData>,
     context?: Context,
     fetchPolicy?: FetchPolicy,
-    ...
-  };
+  |};
 
-  declare export type MutationResult<TData> = {
+  declare export type MutationResult<TData> = {|
     data?: TData,
     error?: ApolloError,
     loading: boolean,
     called: boolean,
     client?: ApolloClient<any>,
-    ...
-  };
+  |};
 
   declare export type MutationFetchResult<
     TData = Record<string, any>,
     C = Record<string, any>,
     E = Record<string, any>
-  > = ExecutionResult<TData> & {
+  > = {|
+    ...ExecutionResult<TData>,
     extensions?: E,
     context?: C,
-    ...
-  };
+  |};
 
   declare export type MutationFunction<TData, TVariables> = (
     options?: MutationFunctionOptions<TData, TVariables>
   ) => Promise<MutationFetchResult<TData>>;
 
   /* Subscription types */
-  declare export type OnSubscriptionDataOptions<TData> = {
+  declare export type OnSubscriptionDataOptions<TData> = {|
     client: ApolloClient<any>,
     subscriptionData: SubscriptionResult<TData>,
-    ...
-  };
+  |};
 
-  declare export type BaseSubscriptionOptions<TData, TVariables> = {
+  declare export type BaseSubscriptionOptions<TData, TVariables> = {|
     variables?: TVariables,
+    skip?: boolean,
     fetchPolicy?: FetchPolicy,
     shouldResubscribe?:
       | boolean
@@ -373,26 +323,25 @@ declare module '@apollo/react-hooks' {
     client?: ApolloClient<any>,
     onSubscriptionData?: (options: OnSubscriptionDataOptions<TData>) => any,
     onSubscriptionComplete?: () => void,
-    ...
-  };
+  |};
 
-  declare export type SubscriptionResult<TData> = {
+  declare export type SubscriptionResult<TData> = {|
     loading: boolean,
     data?: TData,
     error?: ApolloError,
-    ...
-  };
+  |};
 
   /* end @apollo/react-hooks types */
 
   /* start apollo-client types */
 
-  declare class ObservableQuery<T> extends Observable<ApolloQueryResult<T>> {
+  declare class ObservableQuery<
+    T,
+    V = { [key: string]: any, ... }
+  > extends Observable<ApolloQueryResult<T>> {
     options: WatchQueryOptions;
     queryId: string;
-    variables: {
-      [key: string]: any, ...
-    };
+    variables: V;
     isCurrentlyPolling: boolean;
     shouldSubscribe: boolean;
     isTornDown: boolean;
@@ -402,30 +351,28 @@ declare module '@apollo/react-hooks' {
     subscriptionHandles: SubscriptionLINK[];
     lastResult: ApolloQueryResult<T>;
     lastError: ApolloError;
-    lastVariables: {
-      [key: string]: any, ...
-    };
-    constructor(data: {
+    lastVariables: V;
+    constructor(data: {|
       scheduler: QueryScheduler<any>,
       options: WatchQueryOptions,
       shouldSubscribe?: boolean,
-      ...
-    }): this;
+    |}): this;
     result(): Promise<ApolloQueryResult<T>>;
     currentResult(): ApolloCurrentResult<T>;
     getLastResult(): ApolloQueryResult<T>;
     getLastError(): ApolloError;
     resetLastResults(): void;
-    refetch(variables?: any): Promise<ApolloQueryResult<T>>;
-    fetchMore(
-      fetchMoreOptions: FetchMoreQueryOptions<any> & FetchMoreOptions<any, any>
-    ): Promise<ApolloQueryResult<T>>;
+    refetch(variables?: V): Promise<ApolloQueryResult<T>>;
+    fetchMore(fetchMoreOptions: {|
+      ...$Exact<FetchMoreQueryOptions<any>>,
+      ...$Exact<FetchMoreOptions<any>>,
+    |}): Promise<ApolloQueryResult<T>>;
     subscribeToMore(options: SubscribeToMoreOptions<any, any>): () => void;
     setOptions(
       opts: ModifiableWatchQueryOptions
     ): Promise<ApolloQueryResult<T>>;
     setVariables(
-      variables: any,
+      variables: V,
       tryFetch?: boolean,
       fetchResults?: boolean
     ): Promise<ApolloQueryResult<T>>;
@@ -442,15 +389,14 @@ declare module '@apollo/react-hooks' {
     mutationStore: MutationStore;
     queryStore: QueryStore;
     dataStore: DataStore<TStore>;
-    constructor({
+    constructor({|
       link: ApolloLink,
       queryDeduplication?: boolean,
       store: DataStore<TStore>,
       onBroadcast?: () => void,
       ssrMode?: boolean,
-      ...
-    }): this;
-    mutate<T>(options: MutationOptions<>): Promise<FetchResult<T>>;
+    |}): this;
+    mutate<T>(options: MutationOptions<T, any>): Promise<FetchResult<T>>;
     fetchQuery<T>(
       queryId: string,
       options: WatchQueryOptions,
@@ -492,12 +438,9 @@ declare module '@apollo/react-hooks' {
   }
 
   declare class QueryStore {
-    getStore(): {
-      [queryId: string]: QueryStoreValue,
-      ...,
-    };
+    getStore(): {| [queryId: string]: QueryStoreValue |};
     get(queryId: string): QueryStoreValue;
-    initQuery(query: {
+    initQuery(query: {|
       queryId: string,
       document: DocumentNode,
       storePreviousVariables: boolean,
@@ -506,8 +449,7 @@ declare module '@apollo/react-hooks' {
       isRefetch: boolean,
       metadata: any,
       fetchMoreForQueryId: string | void,
-      ...
-    }): void;
+    |}): void;
     markQueryResult(
       queryId: string,
       result: ExecutionResult<>,
@@ -524,24 +466,14 @@ declare module '@apollo/react-hooks' {
   }
 
   declare class QueryScheduler<TCacheShape> {
-    inFlightQueries: {
-      [queryId: string]: WatchQueryOptions,
-      ...,
-    };
-    registeredQueries: {
-      [queryId: string]: WatchQueryOptions,
-      ...,
-    };
-    intervalQueries: {
-      [interval: number]: string[],
-      ...,
-    };
+    inFlightQueries: {| [queryId: string]: WatchQueryOptions |};
+    registeredQueries: {| [queryId: string]: WatchQueryOptions |};
+    intervalQueries: {| [interval: number]: string[] |};
     queryManager: QueryManager<TCacheShape>;
-    constructor({
+    constructor({|
       queryManager: QueryManager<TCacheShape>,
       ssrMode?: boolean,
-      ...
-    }): this;
+    |}): this;
     checkInFlight(queryId: string): ?boolean;
     fetchQuery<T>(
       queryId: string,
@@ -581,35 +513,26 @@ declare module '@apollo/react-hooks' {
       document: DocumentNode,
       variables: any
     ): void;
-    markMutationInit(mutation: {
+    markMutationInit(mutation: {|
       mutationId: string,
       document: DocumentNode,
       variables: any,
-      updateQueries: {
-        [queryId: string]: QueryWithUpdater,
-        ...,
-      },
+      updateQueries: {| [queryId: string]: QueryWithUpdater |},
       update: ((proxy: DataProxy, mutationResult: any) => void) | void,
       optimisticResponse: any,
-      ...
-    }): void;
-    markMutationResult(mutation: {
+    |}): void;
+    markMutationResult(mutation: {|
       mutationId: string,
       result: ExecutionResult<>,
       document: DocumentNode,
       variables: any,
-      updateQueries: {
-        [queryId: string]: QueryWithUpdater,
-        ...,
-      },
+      updateQueries: {| [queryId: string]: QueryWithUpdater |},
       update: ((proxy: DataProxy, mutationResult: any) => void) | void,
-      ...
-    }): void;
-    markMutationComplete({
+    |}): void;
+    markMutationComplete({|
       mutationId: string,
       optimisticResponse?: any,
-      ...
-    }): void;
+    |}): void;
     markUpdateQueryResult(
       document: DocumentNode,
       variables: any,
@@ -618,13 +541,12 @@ declare module '@apollo/react-hooks' {
     reset(): Promise<void>;
   }
 
-  declare type QueryWithUpdater = {
+  declare export type QueryWithUpdater = {|
     updater: MutationQueryReducer<any>,
     query: QueryStoreValue,
-    ...
-  };
+  |};
 
-  declare interface MutationStoreValue {
+  declare export interface MutationStoreValue {
     mutationString: string;
     variables: any;
     loading: boolean;
@@ -632,10 +554,7 @@ declare module '@apollo/react-hooks' {
   }
 
   declare class MutationStore {
-    getStore(): {
-      [mutationId: string]: MutationStoreValue,
-      ...,
-    };
+    getStore(): {| [mutationId: string]: MutationStoreValue |};
     get(mutationId: string): MutationStoreValue;
     initMutation(
       mutationId: string,
@@ -644,56 +563,53 @@ declare module '@apollo/react-hooks' {
     ): void;
   }
 
-  declare interface FetchMoreOptions<TData, TVariables> {
+  declare export type FetchMoreOptions<TData, TVariables> = {
     updateQuery: (
       previousQueryResult: TData,
-      options: {
+      options: {|
         fetchMoreResult?: TData,
         variables: TVariables,
-        ...
-      }
-    ) => TData;
-  }
+      |}
+    ) => TData,
+  };
 
-  declare interface UpdateQueryOptions {
+  declare export interface UpdateQueryOptions {
     variables?: any;
   }
 
-  declare type ApolloCurrentResult<T> = {
-    data: T | { ... },
+  declare export type ApolloCurrentResult<T> = {|
+    data: T | {||},
     errors?: Array<GraphQLError>,
     loading: boolean,
     networkStatus: NetworkStatus,
     error?: ApolloError,
     partial?: boolean,
-    ...
-  };
+  |};
 
-  declare type ModifiableWatchQueryOptions = {
-    variables?: {
-      [key: string]: any, ...
-    },
+  declare export type ModifiableWatchQueryOptions = {|
+    variables?: {| [key: string]: any |},
     pollInterval?: number,
     fetchPolicy?: FetchPolicy,
     errorPolicy?: ErrorPolicy,
     fetchResults?: boolean,
     notifyOnNetworkStatusChange?: boolean,
-    ...
-  };
+  |};
 
-  declare type WatchQueryOptions = {
+  declare export type WatchQueryOptions = {|
     ...$Exact<ModifiableWatchQueryOptions>,
     query: DocumentNode,
     metadata?: any,
     context?: any,
-    ...
-  };
+  |};
 
-  declare type RefetchQueryDescription = Array<string | PureQueryOptions>;
+  declare export type RefetchQueryDescription = Array<
+    string | PureQueryOptions
+  >;
 
-  declare interface MutationBaseOptions<
+  declare export interface MutationBaseOptions<
     T = {
-      [key: string]: any, ...
+      [key: string]: any,
+      ...,
     }
   > {
     optimisticResponse?: any;
@@ -707,7 +623,7 @@ declare module '@apollo/react-hooks' {
     variables?: any;
   }
 
-  declare type FetchPolicy =
+  declare export type FetchPolicy =
     | 'cache-first'
     | 'cache-and-network'
     | 'network-only'
@@ -715,47 +631,42 @@ declare module '@apollo/react-hooks' {
     | 'no-cache'
     | 'standby';
 
-  declare type ErrorPolicy = 'none' | 'ignore' | 'all';
+  declare export type ErrorPolicy = 'none' | 'ignore' | 'all';
 
-  declare interface FetchMoreQueryOptions<TVariables> {
-    variables: $Shape<TVariables>;
-  }
+  declare export type FetchMoreQueryOptions<TVariables> = {
+    variables: $Shape<TVariables>,
+  };
 
-  declare type SubscribeToMoreOptions<
+  declare export type SubscribeToMoreOptions<
     TData,
     TSubscriptionData,
     TSubscriptionVariables = void
-  > = {
+  > = {|
     document?: DocumentNode,
     variables?: TSubscriptionVariables,
     updateQuery?: (
       previousResult: TData,
-      result: {
-        subscriptionData: {
-          data?: TSubscriptionData,
-          ...
-        },
+      result: {|
+        subscriptionData: {| data?: TSubscriptionData |},
         variables: TSubscriptionVariables,
-        ...
-      }
+      |}
     ) => TData,
     onError?: (error: Error) => void,
-    ...
-  };
+  |};
 
-  declare type MutationUpdaterFn<T = OperationVariables> = (
+  declare export type MutationUpdaterFn<T = OperationVariables> = (
     proxy: DataProxy,
     mutationResult: FetchResult<T>
   ) => void;
 
-  declare type NetworkStatus = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
+  declare export type NetworkStatus = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8;
 
-  declare type QueryListener = (
+  declare export type QueryListener = (
     queryStoreValue: QueryStoreValue,
     newData?: any
   ) => void;
 
-  declare type QueryStoreValue = {
+  declare export type QueryStoreValue = {|
     document: DocumentNode,
     variables: any,
     previousVariables: any,
@@ -763,75 +674,62 @@ declare module '@apollo/react-hooks' {
     networkError: Error | null,
     graphQLErrors: GraphQLError[],
     metadata: any,
-    ...
-  };
+  |};
 
-  declare type PureQueryOptions = {
+  declare export type PureQueryOptions = {|
     query: DocumentNode,
-    variables?: {
-      [key: string]: any, ...
-    },
-    ...
-  };
+    variables?: {| [key: string]: any |},
+  |};
 
-  declare type ApolloQueryResult<T> = {
+  declare export type ApolloQueryResult<T> = {|
     data: T,
     errors?: Array<GraphQLError>,
     loading: boolean,
     networkStatus: NetworkStatus,
     stale: boolean,
-    ...
-  };
+  |};
 
-  declare type FetchType = 1 | 2 | 3;
+  declare export type FetchType = 1 | 2 | 3;
 
-  declare type MutationQueryReducer<T> = (
-    previousResult: {
-      [key: string]: any, ...
-    },
-    options: {
+  declare export type MutationQueryReducer<T> = (
+    previousResult: {| [key: string]: any |},
+    options: {|
       mutationResult: FetchResult<T>,
       queryName: string | void,
-      queryVariables: {
-        [key: string]: any, ...
-      },
-      ...
-    }
-  ) => {
-    [key: string]: any, ...
-  };
+      queryVariables: {| [key: string]: any |},
+    |}
+  ) => {| [key: string]: any |};
 
-  declare type MutationQueryReducersMap<
+  declare export type MutationQueryReducersMap<
     T = {
-      [key: string]: any, ...
+      [key: string]: any,
+      ...,
     }
-  > = {
-    [queryName: string]: MutationQueryReducer<T>,
-    ...,
-  };
+  > = {| [queryName: string]: MutationQueryReducer<T> |};
 
-  declare class ApolloError extends Error {
+  declare class $ApolloError extends Error {
     message: string;
     graphQLErrors: Array<GraphQLError>;
     networkError: Error | null;
     extraInfo: any;
     constructor(info: ErrorConstructor): this;
   }
+  declare export type ApolloError = $ApolloError;
 
-  declare interface ErrorConstructor {
+  declare export interface ErrorConstructor {
     graphQLErrors?: Array<GraphQLError>;
     networkError?: Error | null;
     errorMessage?: string;
     extraInfo?: any;
   }
 
-  declare interface DefaultOptions {
+  declare export interface DefaultOptions {
     +watchQuery?: ModifiableWatchQueryOptions;
     +query?: ModifiableWatchQueryOptions;
     +mutate?: MutationBaseOptions<>;
   }
 
-  declare type ApolloClientOptions<TCacheShape> = {
+  declare export type ApolloClientOptions<TCacheShape> = {|
     link: ApolloLink,
     cache: ApolloCache<TCacheShape>,
     ssrMode?: boolean,
@@ -839,8 +737,7 @@ declare module '@apollo/react-hooks' {
     connectToDevTools?: boolean,
     queryDeduplication?: boolean,
     defaultOptions?: DefaultOptions,
-    ...
-  };
+  |};
 
   declare class ApolloClient<TCacheShape> {
     link: ApolloLink;
@@ -858,7 +755,7 @@ declare module '@apollo/react-hooks' {
     constructor(options: ApolloClientOptions<TCacheShape>): this;
     watchQuery<T>(options: WatchQueryOptions): ObservableQuery<T>;
     query<T>(options: WatchQueryOptions): Promise<ApolloQueryResult<T>>;
-    mutate<T>(options: MutationOptions<T>): Promise<FetchResult<T>>;
+    mutate<T>(options: MutationOptions<T, any>): Promise<FetchResult<T>>;
     subscribe<T, D>(options: SubscriptionOptions<T, D>): Observable<any>;
     readQuery<T, D>(options: DataProxyReadQueryOptions<D>): T | null;
     readFragment<TData, TVariables>(
@@ -909,56 +806,42 @@ declare module '@apollo/react-hooks' {
     ): Observable<FetchResult<>> | null;
   }
 
-  declare interface GraphQLRequest {
+  declare export interface GraphQLRequest {
     query: DocumentNode;
-    variables?: {
-      [key: string]: any, ...
-    };
+    variables?: {| [key: string]: any |};
     operationName?: string;
-    context?: {
-      [key: string]: any, ...
-    };
-    extensions?: {
-      [key: string]: any, ...
-    };
+    context?: {| [key: string]: any |};
+    extensions?: {| [key: string]: any |};
   }
 
-  declare interface Operation {
+  declare export interface Operation {
     query: DocumentNode;
-    variables: {
-      [key: string]: any, ...
-    };
+    variables: {| [key: string]: any |};
     operationName: string;
-    extensions: {
-      [key: string]: any, ...
-    };
-    setContext: (context: {
-      [key: string]: any, ...
-    }) => {
-      [key: string]: any, ...
-    };
-    getContext: () => {
-      [key: string]: any, ...
-    };
+    extensions: {| [key: string]: any |};
+    setContext: (context: {| [key: string]: any |}) => {| [key: string]: any |};
+    getContext: () => {| [key: string]: any |};
     toKey: () => string;
   }
 
-  declare type FetchResult<
-    C = {
-      [key: string]: any, ...
-    },
-    E = {
-      [key: string]: any, ...
-    }
-  > = ExecutionResult<C> & {
+  declare export type FetchResult<
+    C = {|
+      [key: string]: any,
+    |},
+    E = {|
+      [key: string]: any,
+    |}
+  > = {|
+    ...ExecutionResult<C>,
     extension?: E,
     context?: C,
-    ...
-  };
+  |};
 
-  declare type NextLink = (operation: Operation) => Observable<FetchResult<>>;
+  declare export type NextLink = (
+    operation: Operation
+  ) => Observable<FetchResult<>>;
 
-  declare type RequestHandler = (
+  declare export type RequestHandler = (
     operation: Operation,
     forward?: NextLink
   ) => Observable<FetchResult<>> | null;
@@ -983,42 +866,42 @@ declare module '@apollo/react-hooks' {
     of<R>(...args: Array<R>): Observable<R>;
   }
 
-  declare interface Observer<T> {
+  declare export interface Observer<T> {
     start?: (subscription: SubscriptionLINK) => any;
     next?: (value: T) => void;
     error?: (errorValue: any) => void;
     complete?: () => void;
   }
 
-  declare interface SubscriptionLINK {
+  declare export interface SubscriptionLINK {
     closed: boolean;
     unsubscribe(): void;
   }
 
-  declare interface ZenObservableSubscriptionObserver<T> {
+  declare export interface ZenObservableSubscriptionObserver<T> {
     closed: boolean;
     next(value: T): void;
     error(errorValue: any): void;
     complete(): void;
   }
 
-  declare interface ZenObservableSubscription {
+  declare export interface ZenObservableSubscription {
     closed: boolean;
     unsubscribe(): void;
   }
 
-  declare interface ZenObservableObserver<T> {
+  declare export interface ZenObservableObserver<T> {
     start?: (subscription: ZenObservableSubscription) => any;
     next?: (value: T) => void;
     error?: (errorValue: any) => void;
     complete?: () => void;
   }
 
-  declare type ZenObservableSubscriber<T> = (
+  declare export type ZenObservableSubscriber<T> = (
     observer: ZenObservableSubscriptionObserver<T>
   ) => void | (() => void) | SubscriptionLINK;
 
-  declare interface ZenObservableObservableLike<T> {
+  declare export interface ZenObservableObservableLike<T> {
     subscribe?: ZenObservableSubscriber<T>;
   }
   /* apollo-link types */
@@ -1058,67 +941,72 @@ declare module '@apollo/react-hooks' {
     writeData<TData>(options: CacheWriteDataOptions<TData>): void;
   }
 
-  declare type Transaction<T> = (c: ApolloCache<T>) => void;
+  declare export type Transaction<T> = (c: ApolloCache<T>) => void;
 
-  declare type CacheWatchCallback = (newData: any) => void;
+  declare export type CacheWatchCallback = (newData: any) => void;
 
-  declare interface CacheEvictionResult {
+  declare export interface CacheEvictionResult {
     success: boolean;
   }
 
-  declare interface CacheReadOptions extends DataProxyReadQueryOptions {
+  declare export interface CacheReadOptions
+    extends DataProxyReadQueryOptions<any> {
     rootId?: string;
     previousResult?: any;
     optimistic: boolean;
   }
 
-  declare interface CacheWriteOptions extends DataProxyReadQueryOptions {
+  declare export interface CacheWriteOptions
+    extends DataProxyReadQueryOptions<any> {
     dataId: string;
     result: any;
   }
 
-  declare interface CacheDiffOptions extends CacheReadOptions {
+  declare export interface CacheDiffOptions extends CacheReadOptions {
     returnPartialData?: boolean;
   }
 
-  declare interface CacheWatchOptions extends CacheReadOptions {
+  declare export interface CacheWatchOptions extends CacheReadOptions {
     callback: CacheWatchCallback;
   }
 
-  declare interface CacheEvictOptions extends DataProxyReadQueryOptions {
+  declare export interface CacheEvictOptions
+    extends DataProxyReadQueryOptions<any> {
     rootId?: string;
   }
 
-  declare type CacheDiffResult<T> = DataProxyDiffResult<T>;
-  declare type CacheWriteQueryOptions<
+  declare export type CacheDiffResult<T> = DataProxyDiffResult<T>;
+  declare export type CacheWriteQueryOptions<
     TData,
     TVariables
   > = DataProxyWriteQueryOptions<TData, TVariables>;
-  declare type CacheWriteFragmentOptions<
+  declare export type CacheWriteFragmentOptions<
     TData,
     TVariables
   > = DataProxyWriteFragmentOptions<TData, TVariables>;
-  declare type CacheWriteDataOptions<TData> = DataProxyWriteDataOptions<TData>;
+  declare export type CacheWriteDataOptions<
+    TData
+  > = DataProxyWriteDataOptions<TData>;
 
-  declare interface DataProxyReadQueryOptions {
+  declare export interface DataProxyReadQueryOptions<D> {
     query: DocumentNode;
-    variables?: any;
+    variables?: D;
   }
 
-  declare interface DataProxyReadFragmentOptions<TVariables> {
+  declare export interface DataProxyReadFragmentOptions<TVariables> {
     id: string;
     fragment: DocumentNode;
     fragmentName?: string;
     variables?: TVariables;
   }
 
-  declare interface DataProxyWriteQueryOptions<TData, TVariables> {
+  declare export interface DataProxyWriteQueryOptions<TData, TVariables> {
     data: TData;
     query: DocumentNode;
     variables?: TVariables;
   }
 
-  declare interface DataProxyWriteFragmentOptions<TData, TVariables> {
+  declare export interface DataProxyWriteFragmentOptions<TData, TVariables> {
     data: TData;
     id: string;
     fragment: DocumentNode;
@@ -1126,18 +1014,17 @@ declare module '@apollo/react-hooks' {
     variables?: TVariables;
   }
 
-  declare interface DataProxyWriteDataOptions<TData> {
+  declare export interface DataProxyWriteDataOptions<TData> {
     data: TData;
     id?: string;
   }
 
-  declare type DataProxyDiffResult<T> = {
+  declare export type DataProxyDiffResult<T> = {|
     result?: T,
     complete?: boolean,
-    ...
-  };
+  |};
 
-  declare interface DataProxy {
+  declare export interface DataProxy {
     readQuery<QueryType, TVariables>(
       options: DataProxyReadQueryOptions<TVariables>,
       optimistic?: boolean

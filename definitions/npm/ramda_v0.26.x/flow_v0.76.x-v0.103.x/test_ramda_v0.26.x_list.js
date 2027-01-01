@@ -2,16 +2,26 @@
 /*eslint-disable no-undef, no-unused-vars, no-console*/
 import _, {
   type RefineFilter,
+  adjust,
   append,
+  chain,
   compose,
-  pipe,
+  concat,
+  contains,
   curry,
   filter,
   find,
+  groupBy,
+  includes,
+  last,
   length,
+  nth,
+  pipe,
   reduce,
   repeat,
   subtract,
+  uniq,
+  without,
   zipWith
 } from "ramda";
 import { describe, it } from 'flow-typed-test';
@@ -30,7 +40,7 @@ const str: string = "hello world";
 {
   const xs: Array<number> = _.adjust(2, x => x + 1, ns);
   const xs1: Array<number> = _.adjust(2, x => x + 1)(ns);
-  //$ExpectError
+  //$FlowExpectedError
   const xs3: Array<string> = _.adjust(2)(x => x + 1)(ns);
 
   const as: boolean = _.all(x => x > 1, ns);
@@ -42,14 +52,31 @@ const str: string = "hello world";
 
   const newXs1: Array<number> = _.prepend(1)(ns);
 
-  const concatxs1: Array<number> = _.concat([4, 5, 6], [1, 2, 3]);
-  const concatxs2: string = _.concat("ABC", "DEF");
+  describe('concat', () => {
+    it('should support array', () => {
+      const r1: Array<number> = concat([4, 5, 6], [1, 2, 3]);
+      const r2: Array<number> = concat([4, 5, 6])([1, 2, 3]);
+    });
+    it('should supports strings', () => {
+      const r1: string = concat("ABC", "DEF");
+      const r2: string = concat("ABC")("DEF");
+    });
+    it('should support readonly arrays', () => {
+      const arr1: $ReadOnlyArray<number> = [4, 5, 6];
+      const arr2: $ReadOnlyArray<string> = ['1', '2', '3'];
+      const r1: Array<number|string> = concat(arr1, arr2);
+      const r2: Array<number|string> = concat(arr1)(arr2);
 
-  const cont1: boolean = _.contains("s", ss);
-  const cont2: boolean = _.contains("s")(ss);
-
-  const inc1: boolean = _.includes("s", ss);
-  const inc2: boolean = _.includes("s")(ss);
+      // $FlowExpectedError
+      const r3: Array<number> = concat(arr1)(arr2);
+      // $FlowExpectedError
+      const r4: Array<string> = concat(arr1)(arr2);
+    });
+    it('should error when concat array with string', () => {
+      // $FlowExpectedError
+      concat("ABC", ["DEF"]);
+    });
+  });
 
   const dropxs: Array<string> = _.drop(4, ss);
   const dropxs1: string = _.drop(3)(str);
@@ -59,6 +86,84 @@ const str: string = "hello world";
   const dropxs5: Array<string> = _.dropRepeats(ss);
   const dropxs6: Array<number> = _.dropRepeatsWith(_.eqBy(Math.abs), ns);
   const dropxs7: Array<number> = _.dropWhile(x => x === 1, ns);
+
+  // The contains libdef is the same as includes, and tests should be duplicated
+  // across the two. As of 0.26.0 contains is deprecated, but still present.
+  describe('contains', () => {
+    describe('uncurried form', () => {
+      it('returns a boolean for an Array and its element type', () => {
+        const xs: Array<number> = [1]
+        const result: boolean = contains(2, xs)
+      })
+
+      it('returns a boolean for a $ReadOnlyArray and its element type', () => {
+        const xs: $ReadOnlyArray<number> = [1]
+        const result: boolean = contains(2, xs)
+      })
+
+      it('does not allow a mismatched element type to the Array', () => {
+        const xs: Array<number> = [1]
+        // It is not understood why this fails to be flagged as an error when
+        // the 0.26.x libdef passes with the same declaration. The curried form
+        // works reliably though.
+        //
+        // $ShouldExpectErrorButInsteadWorksPleaseFix
+        const result: boolean = contains('foo', xs)
+      })
+
+      it('does not allow a mismatched element type to the $ReadOnlyArray', () => {
+        const xs: $ReadOnlyArray<string> = ['bar']
+        // It is not understood why this fails to be flagged as an error when
+        // the 0.26.x libdef passes with the same declaration. The curried form
+        // works reliably though.
+        //
+        // $ShouldExpectErrorButInsteadWorksPleaseFix
+        const result: boolean = contains(1, xs)
+      })
+
+      it('returns a boolean for two strings', () => {
+        const result: boolean = contains('foo', 'bar')
+      })
+
+      it('disallows a mismatched string and anything else', () => {
+        // $FlowExpectedError
+        const result: boolean = contains(1, 'bar')
+      })
+    })
+
+    describe('1 arg curried form', () => {
+      it('returns a boolean for an Array and its element type', () => {
+        const xs: Array<number> = [1]
+        const result: boolean = contains(2)(xs)
+      })
+
+      it('returns a boolean for a $ReadOnlyArray and its element type', () => {
+        const xs: $ReadOnlyArray<number> = [1]
+        const result: boolean = contains(2)(xs)
+      })
+
+      it('does not allow a mismatched element type to the Array', () => {
+        const xs: Array<number> = [1]
+        // $FlowExpectedError
+        const result: boolean = contains('foo')(xs)
+      })
+
+      it('does not allow a mismatched element type to the $ReadOnlyArray', () => {
+        const xs: $ReadOnlyArray<number> = [1]
+        // $FlowExpectedError
+        const result: boolean = contains('foo')(xs)
+      })
+
+      it('returns a boolean for two strings', () => {
+        const result: boolean = contains('foo')('bar')
+      })
+
+      it('disallows a mismatched string and anything else', () => {
+        // $FlowExpectedError
+        const result: boolean = contains(1)('bar')
+      })
+    })
+  })
 
   describe('startsWith', () => {
     it('checks to see if one string is inside of another', () => {
@@ -82,7 +187,7 @@ const str: string = "hello world";
     })
 
     it('catches mismatches between the first set and the second', () => {
-      // $ExpectError
+      // $FlowExpectedError
       _.startsWith("1", [1, 2, 3])
     })
 
@@ -115,7 +220,7 @@ const str: string = "hello world";
     })
 
     it('catches mismatches between the first set and the second', () => {
-      // $ExpectError
+      // $FlowExpectedError
       _.endsWith("1", [1, 2, 3])
     })
 
@@ -138,7 +243,7 @@ const str: string = "hello world";
   );
   // Ramda doesn't strictly break if you pass it an object, but it always
   // returns undefined.
-  // $ExpectError
+  // $FlowExpectedError
   const findObj = find(o => o == "bar", { foo: "bar" });
 
   const findxs2: ?{ [k: string]: number | string } = _.findLast(
@@ -174,24 +279,24 @@ const str: string = "hello world";
     })
     describe('fails on', () => {
       it('null and undefined', () => {
-        // $ExpectError
+        // $FlowExpectedError
         length(null)
-        // $ExpectError
+        // $FlowExpectedError
         length()
       })
       it('types that has no length', () => {
-        // $ExpectError
+        // $FlowExpectedError
         length(123)
       })
       it('non-numeric .length property', () => {
-        // $ExpectError
+        // $FlowExpectedError
         length({length: 'size'})
       })
     })
   })
 
   const s4 = _.find(x => x === "2", ["1", "2"]);
-  //$ExpectError
+  //$FlowExpectedError
   const s5: ?{ [key: string]: string } = _.find(x => x === "2", { a: 1, b: 2 });
   const s6: number = _.findIndex(x => x === "2", ["1", "2"]);
   const s7: number = _.findIndex(x => x === "2", { a: "1", b: "2" });
@@ -199,14 +304,42 @@ const str: string = "hello world";
 
   const forEachObj = _.forEachObjIndexed((value, key) => {}, { x: 1, y: 2 });
 
-  const groupedBy: { [k: string]: Array<number> } = _.groupBy(
-    x => (x > 1 ? "more" : "less"),
-    ns
-  );
-  //$ExpectError
-  const groupedBy1: { [k: string]: Array<string> } = _.groupBy(
-    x => (x > 1 ? "more" : "less")
-  )(ns);
+  describe('groupBy', () => {
+    it('should work with basic array', () => {
+      const fn = x => `${x}`;
+      const groupedBy: { [k: string]: Array<number> } = groupBy(fn, [1, 2, 3]);
+      const groupedBy1: { [k: string]: Array<string> } = groupBy(fn)(['one', 'two', 'three']);
+    });
+    it('group function should return string', () => {
+      const fn: number => number = x => x;
+
+      // $FlowExpectedError
+      groupBy(fn, [1,2,3]);
+      // $FlowExpectedError
+      groupBy(fn)([1,2,3]);
+    });
+    it('group function param should match array element', () => {
+      const fn: string => string = x => x;
+
+      // $FlowExpectedError
+      groupBy(fn, [1,2,3]);
+      // $FlowExpectedError
+      groupBy(fn)([1,2,3]);
+    });
+    it('should support readonly array', () => {
+      const fn: (number | string) => string = x => `${x}`;
+      const arr: $ReadOnlyArray<number> = [1, 2, 3];
+      const groupedBy: { [k: string]: Array<number> } = groupBy(fn, arr);
+      const arr1: $ReadOnlyArray<number|string> = [1, 'two', 3];
+      const groupedBy1: { [k: string]: Array<number|string> } = groupBy(fn)(arr1);
+
+      const fn1: number => string = x => `${x}`;
+      // $FlowExpectedError
+      groupBy(fn1, arr1);
+      // $FlowExpectedError
+      const groupedBy2: { [k: string]: Array<number> } = groupBy(fn)(arr1);
+    });
+  });
 
   const groupedWith: Array<Array<number>> = _.groupWith(x => x > 1, ns);
   const groupedWith1: Array<Array<string>> = _.groupWith(x => x === "one")(ss);
@@ -216,7 +349,7 @@ const str: string = "hello world";
       it('should returns MaybeOf element type', () => {
         const fn = (arr: number[]) => {
           const xOfXs: ?number = _.head(arr);
-          //$ExpectError
+          //$FlowExpectedError
           const xOfXs: number = _.head(arr);
         }
       });
@@ -230,11 +363,11 @@ const str: string = "hello world";
       it('should works with mixed-type arrays', () => {
         const fn = (arr: Array<number|string>) => {
           const xOfXs: ?(number|string) = _.head(arr);
-          //$ExpectError
+          //$FlowExpectedError
           const xOfXs: ?number = _.head(arr);
           if (arr.length > 0) {
             const xOfXs: number|string = _.head(arr);
-            //$ExpectError
+            //$FlowExpectedError
             const xOfXs: number = _.head(arr);
           }
         }
@@ -250,9 +383,9 @@ const str: string = "hello world";
   const transducer = _.compose(_.map(_.add(1)), _.take(2));
 
   const txs: Array<number> = _.into([], transducer, ns);
-  //$ExpectError
+  //$FlowExpectedError
   const txs1: string = _.into([], transducer, ns);
-  //$ExpectError
+  //$FlowExpectedError
   const txs2: string = _.into([], transducer, ss);
 
   const ind: number = _.indexOf(1, ns);
@@ -313,11 +446,6 @@ const str: string = "hello world";
 
   const nxs: boolean = _.none(x => x > 1, ns);
 
-  const nthxs: ?string = _.nth(2, ["curry"]);
-  const nthxs1: ?string = _.nth(2)(["curry"]);
-  //$ExpectError
-  const nthxs2: string = _.nth(2, [1, 2, 3]);
-
   describe('append', () => {
     it('should supports arrays', () => {
       const appendResult1: Array<number> = append(1, [1, 2, 3]);
@@ -331,28 +459,17 @@ const str: string = "hello world";
       const readOnly: $ReadOnlyArray<number> = [1, 2, 3];
       const appendResult1: $ReadOnlyArray<number|string> = append('s', readOnly);
       const appendResult2: $ReadOnlyArray<number|string> = append('s')(readOnly);
-      
-      //$ExpectError
+
+      //$FlowExpectedError
       const appendResult3: $ReadOnlyArray<number|null> = append('s', readOnly);
-      //$ExpectError
+      //$FlowExpectedError
       const appendResult4: $ReadOnlyArray<number> = append('s')(readOnly);
     });
   });
-  
+
   const xxxs: Array<number> = _.intersperse(1, [1, 2, 3]);
 
   const pairxs: [number, string] = _.pair(2, "str");
-
-  const partxs: [Array<string>, Array<string>] = _.partition(_.contains("s"), [
-    "sss",
-    "ttt",
-    "foo",
-    "bars"
-  ]);
-  const partxs1: [
-    { [k: string]: string },
-    { [k: string]: string }
-  ] = _.partition(_.contains("s"), { a: "sss", b: "ttt", foo: "bars" });
 
   describe('pluck', () => {
     it('should works on array of objects as maps', () => {
@@ -368,15 +485,15 @@ const str: string = "hello world";
       const pl: number[] = _.pluck('key', arr);
     });
     it('should fails on non existing property', () => {
-      //$ExpectError
+      //$FlowExpectedError
       const pl = _.pluck('notExistingKey', [{ key: 42 }, { key: 28, other: 'string' }]);
-      //$ExpectError
+      //$FlowExpectedError
       const pl = _.pluck('other', [{ key: 42 }, { key: 28, other: 'string' }]);
     });
     it('should returns union type of selected property', () => {
       const arr = [{ key: 42 }, { key: 'string', other: 'string' }];
       const pl: Array<number | string> = _.pluck('key', arr);
-      //$ExpectError
+      //$FlowExpectedError
       const pl: number[] = _.pluck('key', arr);
     });
   });
@@ -393,8 +510,8 @@ const str: string = "hello world";
 
   // reduce
   const redxs: number = reduce(_.add, 10, ns);
-  const redxs1: string = reduce(_.concat, "", ss);
-  const redxs2: Array<string> = reduce(_.concat, [])(_.map(x => [x], ss));
+  const redxs1: string = reduce(concat, "", ss);
+  const redxs2: Array<string> = reduce<string[], string[]>(concat, [])(_.map(x => [x], ss));
   // Example used in docs: http://ramdajs.com/docs/#reduce
   const redxs4: number = reduce(subtract, 0, [1, 2, 3, 4]);
   // Using accumulator type that differs from the element type (A and B).
@@ -411,9 +528,9 @@ const str: string = "hello world";
     0,
     ["1", "2", "3"]
   );
-  // $ExpectError
+  // $FlowExpectedError
   const redxs8: number = reduce(
-    // $ExpectError
+    // $FlowExpectedError
     (acc, s) => acc < 4 ? acc + parseInt(s) : _.reduced(s),
     0,
     ["1", "2", "3"]
@@ -424,20 +541,20 @@ const str: string = "hello world";
   // $ReadOnlyArray with curried permutations:
   const redxsReadOnly3: number = reduce(subtract, 0, readOnlyArray);
   const redxsReadOnly2_1: number = reduce(subtract, 0)(readOnlyArray);
-  const redxsReadOnly1_2: number = reduce(subtract)(0, readOnlyArray);
+  const redxsReadOnly1_2: number = reduce<number, number>(subtract)(0, readOnlyArray);
   const redxsReadOnly1_1_1: number = reduce(subtract)(0)(readOnlyArray);
 
-  // $ExpectError reduce will not work with an object.
+  // $FlowExpectedError reduce will not work with an object.
   reduce(subtract, 0, { foo: 1, bar: 2 });
 
   // reduceRight
   const redrxs1: number = _.reduceRight(_.add, 10, ns);
-  const redrxs2: string = _.reduceRight(_.concat, "", ss);
-  const redrxs3: Array<string> = _.reduceRight(_.concat, [])(
+  const redrxs2: string = _.reduceRight(concat, "", ss);
+  const redrxs3: Array<string> = _.reduceRight(concat, [])(
     _.map(x => [x], ss)
   );
   const redrxs3a: string = _.reduceRight(
-    //$ExpectError
+    //$FlowExpectedError
     (acc: string, value: number): string => acc,
     "",
     ns
@@ -448,9 +565,9 @@ const str: string = "hello world";
     ns
   );
 
-  // $ExpectError reduceRight does not support reduced.
+  // $FlowExpectedError reduceRight does not support reduced.
   const redrxs4: number = _.reduceRight(
-    // $ExpectError reduceRight does not support reduced.
+    // $FlowExpectedError reduceRight does not support reduced.
     (acc, n) => acc < 4 ? acc + n : _.reduced(acc),
     0,
     ns
@@ -460,10 +577,10 @@ const str: string = "hello world";
   const scanxs7: Array<number> = _.scan(_.add, 10)(ns);
   const scanxs8: Array<number> = _.scan(_.add)(10, ns);
   const scanxs9: Array<number> = _.scan(_.add, 10, ns);
-  const scanxs10: Array<string> = _.scan(_.concat)("")(ss);
-  const scanxs11: Array<string> = _.scan(_.concat, "")(ss);
-  const scanxs12: Array<string> = _.scan(_.concat)("", ss);
-  const scanxs13: Array<string> = _.scan(_.concat, "", ss);
+  const scanxs10: Array<string> = _.scan(concat)("")(ss);
+  const scanxs11: Array<string> = _.scan(concat, "")(ss);
+  const scanxs12: Array<string> = _.scan(concat)("", ss);
+  const scanxs13: Array<string> = _.scan(concat, "", ss);
 
   const reduceToNamesBy = _.reduceBy(
     (acc, student) => acc.concat(student.name),
@@ -521,7 +638,7 @@ const str: string = "hello world";
   const f = n => (n > 50 ? false : [-n, n + 10]);
   const unf11: Array<number> = _.unfold(f, 10);
 
-  //$ExpectError
+  //$FlowExpectedError
   const unf2 = _.unfold(x => x.length > 10 || [x, x + "0"], 2);
 
   const unby: Array<number> = _.uniqBy(Math.abs)([-1, -5, 2, 10, 1, 2]);
@@ -533,18 +650,41 @@ const str: string = "hello world";
   const unw2 = _.uniqWith(strEq)([1, "1", 1]);
   const unw3 = _.uniqWith(strEq)(["1", 1, 1]);
 
-  //$ExpectError
+  //$FlowExpectedError
   const ys6: { [key: string]: string } = _.fromPairs([["h", 2]]);
 
-  const withoutxs: Array<number> = _.without([1, 2], ns);
-  const withoutxs1: Array<string> = _.without(["a"], ss);
+  describe('without', () => {
+    it('should work with basic array', () => {
+      const arr1: Array<number> = without([1, 2], [1, 2, 3, 4, 5]);
+      const arr2: Array<string> = without(['a'])(['a', 'b', 'c']);
+    });
+    it('should fail when first list does not match second list type', () => {
+      // $FlowExpectedError
+      const arr1: Array<number> = without(['1', '2'], [1, 2, 3, 4, 5]);
+      // $FlowExpectedError
+      const arr2: Array<string> = without([1])(['a', 'b', 'c']);
+    });
+    it('should work with readonly array', () => {
+      const list1: $ReadOnlyArray<number|string> =  [1, 'four', 5];
+      const list2: $ReadOnlyArray<number|string> =  [1, 'two', 3, 'four', 5];
+      const arr1: Array<number|string> = without(list1, list2);
+      const arr2: Array<number|string> = without(list1)(list2);
+    });
+    it('should list1 be a subset of list2', () => {
+      const list1: $ReadOnlyArray<number> =  [1, 3, 5];
+      const list2: $ReadOnlyArray<number|string> =  [1, 'four', 5];
+      const arr1: Array<number|string> = without(list1, list2);
+      // $FlowExpectedError
+      const arr2: Array<number> = without(list2, list1);
+    });
+  });
 
   const xprodxs: Array<[number, string]> = _.xprod([1, 2], ["a", "b", "c"]);
   const xprodxs1: Array<[boolean, string]> = _.xprod([true, false])(["a", "b"]);
 
   const zipxs: Array<[number, string]> = _.zip([1, 2, 3], ["a", "b", "c"]);
 
-  //$ExpectError
+  //$FlowExpectedError
   const zipxs1: Array<[number, string]> = _.zip([true, false])(["a", "b"]);
 
   const zipos: { [k: string]: number } = _.zipObj(["a", "b", "c"], [1, 2, 3]);
@@ -563,4 +703,154 @@ const str: string = "hello world";
     s: a,
     y: b
   }))([1, 2, 3])(["1", "2", "3"]);
+
+  describe('chain', () => {
+    it('should accept read only list as input', () => {
+      const arr:$ReadOnlyArray<string> = ['1', '2', '3'];
+      const duplicate = n => [n, n];
+      const result1: Array<string> = chain(duplicate, arr);
+      const result2: Array<string> = chain(duplicate)(arr);
+    });
+
+    it('should fail when input out type mismatch', () => {
+      const arr:$ReadOnlyArray<string> = ['1', '2', '3'];
+      const castType = n => (parseInt(n): number);
+      //$FlowExpectedError
+      const result: Array<string> = chain(castType, arr);
+    });
+
+    it('should take second argument as function', () => {
+      const arr:$ReadOnlyArray<string> = ['1', '2', '3'];
+      const result: Array<?string> = chain(append, x => x[x.length -1])(arr)
+    });
+
+    it('should error out when second arugment is function but type mismatches', () => {
+      const arr:$ReadOnlyArray<string> = ['1', '2', '3'];
+      const castType = n => (parseInt(n): number);
+      //$FlowExpectedError
+      const result: Array<string> = chain(append, castType)(arr)
+    });
+  });
+                 
+  describe('nth', () => {
+    it('should get a maybe type back on input is an array of given types', () => {
+      const nthxs1: ?number = nth(2, [1,2,3]);
+      const nthxs2: ?number = nth(2)([1,2]);
+      const nthxs3: ?number = nth(3)([1,2]);
+      const nthxs4: ?string = nth(2, ["curry"]);
+      const nthxs5: ?string = nth(2)(["curry", "bean"]);
+      const nthxs6: ?string = nth(3)(['foo', 'bar']);
+    });
+
+    it('should get a string back when input is string', () => {
+      const nthxs: string = nth(2)("curry");
+      const nthxs1: string = nth(2, "curry");
+    });
+
+    it('should take read only array as second argument', () => {
+      const readOnlyArray: $ReadOnlyArray<number>  = [1, 2, 3];
+      const nthxs = nth(2)(readOnlyArray)
+      const nthxs1 = nth(2, readOnlyArray)
+    });
+
+    it('should take a mutable array as second arugment', () => {
+      const array: Array<string> = ['foo', 'bar'];
+      const nthxs = nth(1)(array)
+      const nthxs1 = nth(1, array)
+      const nthxs2 = nth(1)(array)
+    });
+
+    it('should take tuple as second argument', () => {
+      const tuple:[number, boolean] = [1, true]
+      const n  = nth(0, tuple)
+      const ns = nth(1)(tuple)
+    });
+
+    it('should fail on expecting return type to be a maybe type of the element of the input list', () => {
+      const arr: Array<number> = [1, 2, 3]
+      //$FlowExpectedError
+      const nthxs: ?string = nth(2)(arr);
+      //$FlowExpectedError
+      const nthxs1: ?boolean = nth(1)(arr);
+    });
+
+    it('should fail on expecting return type to mismatch the input array type', () => {
+      const arr: Array<number> = [1, 2, 3]
+      //$FlowExpectedError
+      const nthxs: string = nth(2, arr);
+      //$FlowExpectedError
+      const nthxs1: string = nth(2)(arr);
+      //$FlowExpectedError
+      const nthxs2: string = nth(1, ['foo'])
+      //$FlowExpectedError
+      const nthxs3: number = nth(1, arr);
+      //$FlowExpectedError
+      const nthxs4: number = nth(1)(arr);
+      //$FlowExpectedError
+      const nthxs5: number = nth(1, [1])
+      //$FlowExpectedError
+      const nthxs: ?number = nth(2)(['foo']);
+    });
+
+    it('should fail on passing a non-number to first argument', () => {
+      //$FlowExpectedError
+      const nthxs = nth('foo')(['foo', 'bar'])
+    });
+
+    it('should fail on passing a non-array to second argument', () => {
+      //$FlowExpectedError
+      const nthxs = nth(2)({})
+      });
+  });
+                 
+  describe('adjust', () => {
+    it('should allow both Array and $ReadOnlyArray output', () => {
+      const arr: Array<number> = [1, 2, 3]
+      const ro: $ReadOnlyArray<number> = [1, 2, 3]
+      const result: $ReadOnlyArray<number> = adjust(1, x => x + 1, arr)
+      const result1: Array<number> = adjust(1, x => x + 1, arr)
+      const result2: $ReadOnlyArray<number> = adjust(1, x => x + 1, ro)
+      const result3: Array<number> = adjust(1, x => x + 1, ro)
+    });
+  });
+
+  describe('uniq', () => {
+    it('should accept read only array', () => {
+      const readOnlyNumbers: $ReadOnlyArray<number> = [1,1,2,3,4,3];
+      const result:$ReadOnlyArray<number> = uniq(readOnlyNumbers);
+    });
+
+    it('should fail when element type mismatches', () => {
+      const readOnlyNumbers: $ReadOnlyArray<number> = [1,1,2,3,4,3];
+      //$FlowExpectedError
+      const result:$ReadOnlyArray<string> = uniq(readOnlyNumbers);
+
+      const mix = ['1', 2, true];
+      //$FlowExpectedError
+      const result: $ReadOnlyArray<string> = uniq(mix);
+    });
+
+    it('should accept read only array when expecting mutable array as output', () => {
+      const readOnlyNumbers: $ReadOnlyArray<number> = [1,1,2,3,4,3];
+      const result: Array<number> = uniq(readOnlyNumbers);
+    });
+
+    it('should accept mutable array as input and read only array as output', () => {
+      const readOnlyStrings: Array<string> = ['foo', 'bar'];
+      const result1: $ReadOnlyArray<string> = uniq(readOnlyStrings)
+    });
+
+    it('should accept mutable array', () => {
+      const arr: Array<string> = ['1', '2', '3'];
+      const result: Array<string> = uniq(arr);
+    });
+
+    it('should accept a mixed element type array', () => {
+      const arr: Array<string|number|boolean> = ['foo', 1, false]
+      const result: Array<string|number|boolean> = uniq(arr)
+    });
+
+    //Reason not to test the other way around, namely, Array<A> to $ReadOnlyArray<A> is because
+    //$ReadOnlyArray is a supertype of Array https://flow.org/en/docs/types/arrays/#toc-readonlyarray
+  })
 }

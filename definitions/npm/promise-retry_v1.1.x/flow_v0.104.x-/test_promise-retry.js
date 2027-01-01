@@ -1,7 +1,7 @@
 // @flow
 import promiseRetry from 'promise-retry';
 
-function promiseFn (retry: (err: Error) => void, attemptNumber: Number): Promise<string> {
+function promiseFn (retry: (err: Error) => void, attemptNumber: number): Promise<string> {
    return Promise.resolve('foo');
 }
 
@@ -18,11 +18,11 @@ promiseRetry(promiseFn, {
   console.log(str);
 });
 
-// $ExpectError
+// $FlowExpectedError
 promiseRetry(2);
 
-// $ExpectError
+// $FlowExpectedError
 promiseRetry(function () { /* noop */ }, {retries: 'banana'});
 
-// $ExpectError
+// $FlowExpectedError
 promiseRetry(promiseFn).then(function (num: number) { console.log(num); });

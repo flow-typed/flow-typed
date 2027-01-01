@@ -8,31 +8,43 @@ import {determineFlowVersion} from './npm/npmProjectUtils';
 import {findPackageJsonPath} from './npm/npmProjectUtils';
 import {format} from 'util';
 import {fs} from './node';
-import globAsync from 'glob';
+import {glob as globAsync} from 'glob';
 import {getPackageJsonData} from './npm/npmProjectUtils';
-import {getPackageJsonDependencies} from './npm/npmProjectUtils';
+import {
+  getPackageJsonDependencies,
+  type PnpResolver,
+  type PkgJson,
+} from './npm/npmProjectUtils';
 import {mkdirp} from './fileUtils';
 import {path} from './node';
 import {signCode} from './codeSign';
 import {verifySignedCode} from './codeSign';
 import {versionToString} from './semver';
+import {listItem} from './logger';
 
-export function glob(pattern: string, options: Object): Promise<Array<string>> {
-  return new Promise((resolve, reject) =>
-    globAsync(pattern, options, (err, files) => {
-      if (err) {
-        reject(err);
-      } else {
-        resolve(files);
-      }
-    }),
-  );
+export async function glob(
+  pattern: string,
+  options: Object,
+): Promise<Array<string>> {
+  // glob >= 9 no longer sorts results; keep the previous deterministic order.
+  return (await globAsync(pattern, options)).sort();
 }
 
 async function resolvePkgDirPath(
   pkgName: string,
   pkgJsonDirPath: string,
-): Promise<null | string> {
+  pnpjs: PnpResolver | null,
+): Promise<string> {
+  if (pnpjs != null) {
+    const pnpResolvedDirPath = pnpjs.resolveToUnqualified(
+      pkgName,
+      pkgJsonDirPath,
+    );
+    if (pnpResolvedDirPath != null) {
+      return pnpResolvedDirPath;
+    }
+  }
+
   let prevNodeModulesDirPath;
   let nodeModulesDirPath = path.resolve(pkgJsonDirPath, 'node_modules');
   while (true) {
@@ -53,7 +65,7 @@ async function resolvePkgDirPath(
     }
   }
   throw new Error(
-    'Unable to find `node_modules/' +
+    'Unable to find `' +
       pkgName +
       '/` install directory! ' +
       'Did you forget to run `npm install` before running `flow-typed install`?',
@@ -87,7 +99,7 @@ const spaceByI = (i: number): string => '  '.repeat(i);
 const keyTypeTemplate = `  %s: %s,\n`;
 
 function objectToTypedTemplate(
-  obj: mixed,
+  obj: {...},
   currentDepth: number,
   maxDepth: number,
   functionHeader?: string,
@@ -164,6 +176,8 @@ function objectToType(
   currentDepth: number = 0,
   deep: boolean = true,
 ): string {
+  if (obj === null) return 'null';
+
   // Every function that depends on objectToTypedTemplate need to check deep first
   if (deep) {
     if (typeof obj === 'object')
@@ -182,7 +196,7 @@ function guessedStubFor(
   packagePath: string,
   maxDepth: number = 1,
 ): string {
-  const module: mixed = (require: any)(packagePath);
+  const module: {...} = (require: any)(packagePath);
   const formattedTemplate: string = format(
     guessedModuleStubTemplate,
     moduleName,
@@ -195,6 +209,7 @@ async function writeStub(
   projectRoot: string,
   packageName: string,
   packageVersion: string,
+  packageFolder: string | null,
   overwrite: boolean,
   files: Array<string>,
   libdefDir: string,
@@ -268,7 +283,6 @@ declare module '%s' {
     ' * https://github.com/flowtype/flow-typed',
     ' */\n\n',
   ].join('\n');
-  let packageFolder = await resolvePkgDirPath(packageName, process.cwd());
   if (packageFolder !== null && false) {
     try {
       output += guessedStubFor(packageName, packageFolder, maxDepth);
@@ -292,7 +306,7 @@ declare module '%s' {
 `;
 
     const [fileDecls, aliases] = files.reduce(
-      ([fileDecls, aliases], file) => {
+      ([fileDecls, aliases]: [Array<string>, Array<string>], file) => {
         const ext = path.extname(file);
         const name = file.substr(0, file.length - ext.length);
         const moduleName = `${packageName}/${name}`;
@@ -329,8 +343,8 @@ declare module '%s' {
   if (!overwrite) {
     const exists = await fs.exists(filename);
     if (exists) {
-      const existingStub = await fs.readFile(filename);
-      if (!verifySignedCode(existingStub.toString())) {
+      const existingStub = await fs.readFile(filename, 'utf8');
+      if (!verifySignedCode(existingStub)) {
         throw new Error(
           'Stub already exists and has been modified. ' +
             'Use --overwrite to overwrite',
@@ -348,18 +362,62 @@ declare module '%s' {
   return filename;
 }
 
+/**
+ * Look across a project root node_modules as well as
+ * each workspace's node_modules to find the dependency
+ * to determine if it is flow typed.
+ */
 export async function pkgHasFlowFiles(
   projectRoot: string,
   packageName: string,
-): Promise<boolean> {
-  let pathToPackage = await resolvePkgDirPath(packageName, projectRoot);
+  pnpjs: PnpResolver | null,
+  workspacesPkgJsonData: Array<PkgJson>,
+): Promise<{|
+  isFlowTyped: boolean,
+  pkgPath?: string,
+|}> {
+  const findTypedFiles = async (path: string): Promise<void | string> => {
+    try {
+      let pathToPackage = await resolvePkgDirPath(packageName, path, pnpjs);
 
-  const files = await glob('**/*.flow', {
-    cwd: pathToPackage,
-    ignore: 'node_modules/**',
-  });
+      const typedFiles = await glob('**/*.flow', {
+        cwd: pathToPackage,
+        ignore: 'node_modules/**',
+      });
 
-  return files.length > 0;
+      if (typedFiles.length > 0) {
+        return pathToPackage;
+      }
+    } catch (e) {
+      return undefined;
+    }
+  };
+
+  const rootTypedPath = await findTypedFiles(projectRoot);
+
+  if (rootTypedPath) {
+    return {
+      isFlowTyped: true,
+      pkgPath: rootTypedPath,
+    };
+  }
+
+  const typedWorkspacePaths = await Promise.all(
+    workspacesPkgJsonData.map(async pkgJson =>
+      findTypedFiles(path.dirname(pkgJson.pathStr)),
+    ),
+  );
+  const workspacePath = typedWorkspacePaths.find(o => !!o);
+  if (workspacePath) {
+    return {
+      isFlowTyped: true,
+      pkgPath: workspacePath,
+    };
+  }
+
+  return {
+    isFlowTyped: false,
+  };
 }
 
 async function getDefinitelyTypedPackage(
@@ -387,11 +445,12 @@ export async function createStub(
   packageName: string,
   explicitVersion: string | null,
   overwrite: boolean,
+  pnpjs: PnpResolver | null,
   typescript: boolean,
   libdefDir?: string,
   maxDepth?: number,
 ): Promise<boolean> {
-  let files = [];
+  let files: Array<string> = [];
   let resolutionError = null;
   let pathToPackage = null;
   let version = explicitVersion || null;
@@ -401,7 +460,7 @@ export async function createStub(
   const typedefDir = libdefDir || 'flow-typed';
 
   try {
-    pathToPackage = await resolvePkgDirPath(packageName, process.cwd());
+    pathToPackage = await resolvePkgDirPath(packageName, projectRoot, pnpjs);
 
     files = await glob('**/*.{js,jsx}', {
       cwd: pathToPackage,
@@ -446,11 +505,21 @@ export async function createStub(
     }
 
     if (typescriptTypingsPath == null) {
-      const response = await getDefinitelyTypedPackage(
-        packageName,
-        explicitVersion,
-      );
-      typescriptTypingsContent = response.body;
+      try {
+        const response = await getDefinitelyTypedPackage(
+          packageName,
+          explicitVersion,
+        );
+        typescriptTypingsContent = response.body;
+      } catch (e) {
+        console.log(
+          colors.red("❌\t%s%s': %s"),
+          packageName,
+          version ? '@' + version : '',
+          e.message,
+        );
+        return false;
+      }
     }
   }
 
@@ -461,6 +530,7 @@ export async function createStub(
       const pkgJsonData = await getPackageJsonData(pkgJsonPathStr);
       const rootDependencies = await getPackageJsonDependencies(
         pkgJsonData,
+        [],
         [],
       );
       version = rootDependencies[packageName] || null;
@@ -478,6 +548,7 @@ export async function createStub(
       projectRoot,
       packageName,
       version,
+      pathToPackage,
       overwrite,
       files,
       typedefDir,
@@ -486,22 +557,15 @@ export async function createStub(
       typescriptTypingsContent,
     );
     const terseFilename = path.relative(projectRoot, filename);
-    console.log(
-      colors.bold('  • %s@%s\n' + '    └> %s'),
-      packageName,
-      version,
+    listItem(
+      `${packageName}@${version}`,
       colors.red(terseFilename),
+      resolutionError
+        ? colors.yellow(
+            `Unable to stub all files in ${packageName}, so only created a stub for the main module (${resolutionError.message})`,
+          )
+        : undefined,
     );
-    if (resolutionError) {
-      console.log(
-        colors.yellow(
-          "\t  Unable to stub all files in '%s', " +
-            'so only created a stub for the main module (%s)',
-        ),
-        packageName,
-        resolutionError.message,
-      );
-    }
     return true;
   } catch (e) {
     console.log(

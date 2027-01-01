@@ -22,51 +22,51 @@ import type {
 
 const TitleTaggedTemplateLiteral: ReactComponentStyledTaggedTemplateLiteral<{...}> = styled.h1;
 
-const TitleStyled: ReactComponentStyled<*> = styled.h1`
+const TitleStyled: ReactComponentStyled<any> = styled.h1`
   font-size: 1.5em;
 `;
 
-const TitleGeneric: ReactComponentIntersection<*> = styled.h1`
+const TitleGeneric: ReactComponentIntersection<any> = styled.h1`
   font-size: 1.5em;
 `;
 ``
-const TitleFunctional: ReactComponentFunctional<*> = styled.h1`
+const TitleFunctional: ReactComponentFunctional<any> = styled.h1`
   font-size: 1.5em;
 `;
 
-const TitleClass: ReactComponentClass<*> = styled.h1`
+const TitleClass: ReactComponentClass<any> = styled.h1`
   font-size: 1.5em;
 `;
 
-declare var needsReactComponentFunctional: ReactComponentFunctional<*> => void
-declare var needsReactComponentClass: ReactComponentClass<*> => void
+declare var needsReactComponentFunctional: ReactComponentFunctional<any> => void
+declare var needsReactComponentClass: ReactComponentClass<any> => void
 
 needsReactComponentFunctional(TitleStyled)
 needsReactComponentClass(TitleStyled)
 
-const ExtendedTitle: ReactComponentIntersection<*> = styled(TitleStyled)`
+const ExtendedTitle: ReactComponentIntersection<any> = styled(TitleStyled)`
   font-size: 2em;
 `;
 
-const Wrapper: ReactComponentIntersection<*> = styled.section`
+const Wrapper: ReactComponentIntersection<any> = styled.section`
   padding: 4em;
   background: ${({theme}) => theme.background};
 `;
 
 // ---- EXTEND ----
-const Attrs0ReactComponent: ReactComponentStyled<*> = styled.div.extend``;
-const Attrs0ExtendReactComponent: ReactComponentIntersection<*> = Attrs0ReactComponent.extend``;
+const Attrs0ReactComponent: ReactComponentStyled<any> = styled.div.extend``;
+const Attrs0ExtendReactComponent: ReactComponentIntersection<any> = Attrs0ReactComponent.extend``;
 
-const Attrs0SyledComponent: ReactComponentStyledTaggedTemplateLiteral<*> = styled.div;
-const Attrs0ExtendStyledComponent: ReactComponentIntersection<*> = Attrs0SyledComponent.extend``;
+const Attrs0SyledComponent: ReactComponentStyledTaggedTemplateLiteral<any> = styled.div;
+const Attrs0ExtendStyledComponent: ReactComponentIntersection<any> = Attrs0SyledComponent.extend``;
 
 // ---- ATTRIBUTES ----
-const Attrs1: ReactComponentStyledTaggedTemplateLiteral<*> = styled.section.attrs({
+const Attrs1: ReactComponentStyledTaggedTemplateLiteral<any> = styled.section.attrs({
   testProp: 'foo'
 });
 
-// $ExpectError
-const Attrs1Error: ReactComponentStyledTaggedTemplateLiteral<*> = styled.section.attrs({
+// $FlowExpectedError
+const Attrs1Error: ReactComponentStyledTaggedTemplateLiteral<any> = styled.section.attrs({
   testProp: 'foo'
 })``;
 
@@ -75,10 +75,10 @@ declare var needsString: string => void
 needsReactComponentFunctional(styled.section.attrs({})``)
 needsReactComponentClass(styled.section.attrs({})``)
 
-// $ExpectError
+// $FlowExpectedError
 needsString(styled.section.attrs({})``)
 
-const Attrs2: ReactComponentStyledTaggedTemplateLiteral<*> = styled.section
+const Attrs2: ReactComponentStyledTaggedTemplateLiteral<any> = styled.section
   .attrs({
     testProp1: 'foo'
   })
@@ -86,25 +86,25 @@ const Attrs2: ReactComponentStyledTaggedTemplateLiteral<*> = styled.section
     testProp2: 'bar'
   });
 
-const Attrs3Styled: ReactComponentStyled<*> = styled.section.attrs({
+const Attrs3Styled: ReactComponentStyled<any> = styled.section.attrs({
   testProp: 'foo'
 })`
   background-color: red;
 `;
 
-const Attrs3Generic: ReactComponentIntersection<*> = styled.section.attrs({
+const Attrs3Generic: ReactComponentIntersection<any> = styled.section.attrs({
   testProp: 'foo'
 })`
   background-color: red;
 `;
 
-const Attrs3Functional: ReactComponentFunctional<*> = styled.section.attrs({
+const Attrs3Functional: ReactComponentFunctional<any> = styled.section.attrs({
   testProp: 'foo'
 })`
   background-color: red;
 `;
 
-const Attrs3Class: ReactComponentClass<*> = styled.section.attrs({
+const Attrs3Class: ReactComponentClass<any> = styled.section.attrs({
   testProp: 'foo'
 })`
   background-color: red;
@@ -115,30 +115,30 @@ const theme: Theme = {
 };
 
 // ---- WithComponent ----
-const withComponent1: ReactComponentStyled<*> = styled.div.withComponent('a');
-const withComponent2: ReactComponentStyled<*> = styled.div.withComponent(withComponent1);
-const withComponent3: ReactComponentStyled<*> = styled.div.withComponent(Attrs3Class);
-const withComponent4: ReactComponentStyled<*> = styled('div').withComponent('a');
-const withComponent5: ReactComponentStyled<*> = styled('div').withComponent(withComponent1);
-const withComponent6: ReactComponentStyled<*> = styled('div').withComponent(Attrs3Class);
-// $ExpectError
-const withComponentError1: ReactComponentStyled<*> = styled.div.withComponent(0);
-// $ExpectError
-const withComponentError2: ReactComponentStyled<*> = styled.div.withComponent('NotHere');
+const withComponent1: ReactComponentStyled<any> = styled.div.withComponent('a');
+const withComponent2: ReactComponentStyled<any> = styled.div.withComponent(withComponent1);
+const withComponent3: ReactComponentStyled<any> = styled.div.withComponent(Attrs3Class);
+const withComponent4: ReactComponentStyled<any> = styled('div').withComponent('a');
+const withComponent5: ReactComponentStyled<any> = styled('div').withComponent(withComponent1);
+const withComponent6: ReactComponentStyled<any> = styled('div').withComponent(Attrs3Class);
+// $FlowExpectedError
+const withComponentError1: ReactComponentStyled<any> = styled.div.withComponent(0);
+// $FlowExpectedError
+const withComponentError2: ReactComponentStyled<any> = styled.div.withComponent('NotHere');
 
 class CustomComponentError3 extends React.Component<{ foo: string, ... }> {
   render() { return <div />; }
 }
 
-// $ExpectError
+// $FlowExpectedError
 const withComponentError3 = styled(CustomComponentError3).withComponent('a');
-// $ExpectError
+// $FlowExpectedError
 const withComponentError4 = styled(CustomComponentError3).withComponent(withComponent1);
-// $ExpectError
+// $FlowExpectedError
 const withComponentError5 = styled(CustomComponentError3).withComponent(Attrs3Class);
-// $ExpectError
+// $FlowExpectedError
 const withComponentError6 = styled(CustomComponentError3).withComponent(0);
-// $ExpectError
+// $FlowExpectedError
 const withComponentError7 = styled(CustomComponentError3).withComponent('NotHere');
 
 // ---- WithTheme ----
@@ -165,7 +165,7 @@ const OpacityKeyFrame: string = keyframes`
   100% { opacity: 1; }
 `;
 
-// $ExpectError
+// $FlowExpectedError
 const NoExistingElementWrapper = styled.nonexisting`
   padding: 4em;
   background: papayawhip;
@@ -173,13 +173,13 @@ const NoExistingElementWrapper = styled.nonexisting`
 
 const num: 9 = 9
 
-// $ExpectError
+// $FlowExpectedError
 const NoExistingComponentWrapper = styled()`
   padding: 4em;
   background: papayawhip;
 `;
 
-// $ExpectError
+// $FlowExpectedError
 const NumberWrapper = styled(num)`
   padding: 4em;
   background: papayawhip;
@@ -222,23 +222,23 @@ const StyledClass: ReactComponentClass<{
 
 const NeedsFoo1Class: ReactComponentClass<{ foo: string, ... }, { theme: Theme, ... }> = withTheme(NeedsThemeReactClass);
 
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo0ClassError: ReactComponentClass<{ foo: string, ... }> = withTheme(ReactClass);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo1ClassError: ReactComponentClass<{ foo: string, ... }> = withTheme(NeedsFoo1Class);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo1ErrorClass: ReactComponentClass<{ foo: number, ... }> = withTheme(NeedsThemeReactClass);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo2ErrorClass: ReactComponentClass<{ foo: string, ... }, { theme: string, ... }> = withTheme(NeedsThemeReactClass);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo3ErrorClass: ReactComponentClass<{
   foo: string,
   theme: Theme,
   ...
 }> = withTheme(NeedsFoo1Class);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo4ErrorClass: ReactComponentClass<{ foo: number, ... }> = withTheme(NeedsFoo1Class);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo5ErrorClass: ReactComponentClass<{
   foo: string,
   theme: string,
@@ -250,7 +250,7 @@ const interpolation: Array<Interpolation> = styled.css`
   background-color: red;
 `;
 
-// $ExpectError
+// $FlowExpectedError
 const interpolationError: Array<Interpolation | boolean> = styled.css`
   background-color: red;
 `;
@@ -261,7 +261,7 @@ const defaultComponent: ReactComponentIntersection<{...}> = styled.div`
   background-color: red;
 `;
 
-// $ExpectError
+// $FlowExpectedError
 const defaultComponentError: {...} => string = styled.div`
   background-color: red;
 `;
@@ -280,7 +280,7 @@ const NeedsFoo1: ReactComponentFunctionalUndefinedDefaultProps<{
 }> = styled(FunctionalComponent)`
   background-color: red;
 `;
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo1Error: ReactComponentFunctionalUndefinedDefaultProps<{ foo: number, ... }> = styled(FunctionalComponent)`
   background-color: red;
 `;
@@ -292,7 +292,7 @@ const NeedsFoo2: ReactComponentFunctionalUndefinedDefaultProps<{
 }> = styled(NeedsFoo1)`
   background-color: red;
 `;
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo2Error: ReactComponentFunctionalUndefinedDefaultProps<{ foo: number, ... }> = styled(NeedsFoo1)`
   background-color: red;
 `;
@@ -314,19 +314,19 @@ const NeedsFoo1FunctionalDefaultProps: ReactComponentFunctional<{
 }, { theme: Theme, ... }> = withTheme(FunctionalComponent);
 const NeedsFoo2FunctionalDefaultProps: ReactComponentFunctional<{ foo: string, ... }, { theme: Theme, ... }> = withTheme(NeedsFoo1FunctionalDefaultProps);
 
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo1ErrorFunctional: ReactComponentFunctionalUndefinedDefaultProps<{ foo: number, ... }> = withTheme(FunctionalComponent);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo2ErrorFunctional: ReactComponentFunctional<{ foo: string, ... }, { theme: string, ... }> = withTheme(FunctionalComponent);
-// $ExpectError``
+// $FlowExpectedError``
 const NeedsFoo3ErrorFunctional: ReactComponentFunctionalUndefinedDefaultProps<{
   foo: number,
   theme: Theme,
   ...
 }> = withTheme(FunctionalComponent);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo4ErrorFunctional: ReactComponentFunctionalUndefinedDefaultProps<{ foo: number, ... }> = withTheme(NeedsFoo1Functional);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo5ErrorFunctional: ReactComponentFunctional<{ foo: string, ... }, { theme: string, ... }> = withTheme(NeedsFoo1Functional);
-// $ExpectError
+// $FlowExpectedError
 const NeedsFoo6ErrorFunctional: ReactComponentFunctional<{ foo: number, ... }, { theme: Theme, ... }> = withTheme(NeedsFoo1Functional);

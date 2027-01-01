@@ -2,15 +2,17 @@
 
 import semver from 'semver';
 
-import {cloneInto, rebaseRepoMaster} from './git.js';
-import {mkdirp} from './fileUtils.js';
+import {cloneInto, rebaseRepoMainline} from './git.js';
+import {mkdirp, isExcludedFile} from './fileUtils.js';
 import {fs, path, os} from './node.js';
-import {versionToString} from './semver.js';
+import {versionToString, type Version} from './semver.js';
 import {
   disjointVersionsAll,
   parseDirString as parseFlowDirString,
   toSemverString as flowVerToSemver,
   toDirString as flowVerToDirString,
+  parseDirString,
+  compareFlowVersionAsc,
 } from './flowVersion.js';
 import type {FlowVersion} from './flowVersion.js';
 import {ValidationError} from './ValidationError';
@@ -20,19 +22,20 @@ const P = Promise;
 export type LibDef = {|
   pkgName: string,
   pkgVersionStr: string,
+  configPath: string | null,
   flowVersion: FlowVersion,
   flowVersionStr: string,
   path: string,
   testFilePaths: Array<string>,
 |};
 
-export const TEST_FILE_NAME_RE = /^test_.*\.js$/;
+export const TEST_FILE_NAME_RE: RegExp = /^test_.*\.js$/;
 
 const CACHE_DIR = path.join(os.homedir(), '.flow-typed');
-const CACHE_REPO_DIR = path.join(CACHE_DIR, 'repo');
+const CACHE_REPO_DIR: string = path.join(CACHE_DIR, 'repo');
 
 const REMOTE_REPO_URL = 'https://github.com/flowtype/flow-typed.git';
-const LAST_UPDATED_FILE = path.join(CACHE_DIR, 'lastUpdated');
+const LAST_UPDATED_FILE: string = path.join(CACHE_DIR, 'lastUpdated');
 
 async function cloneCacheRepo(verbose?: VerboseOutput) {
   await mkdirp(CACHE_REPO_DIR);
@@ -45,14 +48,14 @@ async function cloneCacheRepo(verbose?: VerboseOutput) {
   await fs.writeFile(LAST_UPDATED_FILE, String(Date.now()));
 }
 
-const CACHE_REPO_GIT_DIR = path.join(CACHE_REPO_DIR, '.git');
+const CACHE_REPO_GIT_DIR: string = path.join(CACHE_REPO_DIR, '.git');
 async function rebaseCacheRepo(verbose?: VerboseOutput) {
   if (
     (await fs.exists(CACHE_REPO_DIR)) &&
     (await fs.exists(CACHE_REPO_GIT_DIR))
   ) {
     try {
-      await rebaseRepoMaster(CACHE_REPO_DIR);
+      await rebaseRepoMainline(CACHE_REPO_DIR);
     } catch (e) {
       writeVerbose(
         verbose,
@@ -71,7 +74,7 @@ async function rebaseCacheRepo(verbose?: VerboseOutput) {
 /**
  * Utility wrapper for ensureCacheRepo with an update expiry of 0 hours.
  */
-async function updateCacheRepo(verbose?: VerboseOutput) {
+async function updateCacheRepo(verbose?: VerboseOutput): Promise<void> {
   return await ensureCacheRepo(verbose, 0);
 }
 
@@ -82,7 +85,7 @@ async function updateCacheRepo(verbose?: VerboseOutput) {
 const CACHE_REPO_EXPIRY = 1000 * 60; // 1 minute
 export const _cacheRepoAssure: {
   lastAssured: number,
-  pendingAssure: Promise<*>,
+  pendingAssure: Promise<void>,
 } = {
   lastAssured: 0,
   pendingAssure: Promise.resolve(),
@@ -90,7 +93,7 @@ export const _cacheRepoAssure: {
 async function ensureCacheRepo(
   verbose?: VerboseOutput,
   cacheRepoExpiry: number = CACHE_REPO_EXPIRY,
-) {
+): Promise<void> {
   // Only re-run rebase checks if a check hasn't been run in the last 5 minutes
   if (_cacheRepoAssure.lastAssured + 5 * 1000 * 60 >= Date.now()) {
     return _cacheRepoAssure.pendingAssure;
@@ -151,7 +154,7 @@ export {
   REMOTE_REPO_URL as _REMOTE_REPO_URL,
 };
 
-async function addLibDefs(pkgDirPath, libDefs: Array<LibDef>) {
+async function addLibDefs(pkgDirPath: string, libDefs: Array<LibDef>) {
   const parsedDirItem = parseRepoDirItem(pkgDirPath);
   (await parseLibDefsFromPkgDir(parsedDirItem, pkgDirPath)).forEach(libDef =>
     libDefs.push(libDef),
@@ -159,13 +162,15 @@ async function addLibDefs(pkgDirPath, libDefs: Array<LibDef>) {
 }
 
 /**
- * Given a 'definitions/npm' dir, return a list of LibDefs that it contains.
+ * Given a 'definitions/...' dir, return a list of LibDefs that it contains.
  */
-export async function getLibDefs(defsDir: string) {
+export async function getLibDefs(defsDir: string): Promise<Array<LibDef>> {
   const libDefs: Array<LibDef> = [];
   const defsDirItems = await fs.readdir(defsDir);
   await P.all(
     defsDirItems.map(async item => {
+      if (isExcludedFile(item)) return;
+
       const itemPath = path.join(defsDir, item);
       const itemStat = await fs.stat(itemPath);
       if (itemStat.isDirectory()) {
@@ -175,13 +180,15 @@ export async function getLibDefs(defsDir: string) {
           const defsDirItems = await fs.readdir(itemPath);
           await P.all(
             defsDirItems.map(async item => {
+              if (isExcludedFile(item)) return;
+
               const itemPath = path.join(defsDir, scope, item);
               const itemStat = await fs.stat(itemPath);
               if (itemStat.isDirectory()) {
                 // itemPath is a lib dir
                 await addLibDefs(itemPath, libDefs);
               } else {
-                const error = `Expected only directories in the 'definitions/npm/@<scope>' directory!`;
+                const error = `Expected only directories in the 'definitions/npm/@<scope>' directory! Please remove or change ${itemPath}`;
                 throw new ValidationError(error);
               }
             }),
@@ -191,7 +198,7 @@ export async function getLibDefs(defsDir: string) {
           await addLibDefs(itemPath, libDefs);
         }
       } else {
-        const error = `Expected only directories in the 'definitions/npm' directory!`;
+        const error = `Expected only directories in the 'definitions/npm' directory! Please remove or change ${itemPath}`;
         throw new ValidationError(error);
       }
     }),
@@ -199,7 +206,7 @@ export async function getLibDefs(defsDir: string) {
   return libDefs;
 }
 
-function parsePkgFlowDirVersion(pkgFlowDirPath): FlowVersion {
+function parsePkgFlowDirVersion(pkgFlowDirPath: string): FlowVersion {
   const pkgFlowDirName = path.basename(pkgFlowDirPath);
   return parseFlowDirString(pkgFlowDirName);
 }
@@ -210,8 +217,14 @@ function parsePkgFlowDirVersion(pkgFlowDirPath): FlowVersion {
  * flow-versioned definition file.
  */
 async function parseLibDefsFromPkgDir(
-  {pkgName, pkgVersion},
-  pkgDirPath,
+  {
+    pkgName,
+    pkgVersion,
+  }: {
+    pkgName: string,
+    pkgVersion: Version,
+  },
+  pkgDirPath: string,
 ): Promise<Array<LibDef>> {
   const pkgVersionStr = versionToString(pkgVersion);
   const pkgDirItems = await fs.readdir(pkgDirPath);
@@ -240,21 +253,26 @@ async function parseLibDefsFromPkgDir(
   });
 
   if (!disjointVersionsAll(flowDirs.map(([_, ver]) => ver))) {
-    throw new ValidationError('Flow versions not disjoint!');
+    throw new ValidationError(`Flow versions not disjoint on ${pkgName}`);
   }
 
   if (flowDirs.length === 0) {
-    throw new ValidationError('No libdef files found!');
+    throw new ValidationError(`No libdef files found in ${pkgDirPath}!`);
   }
 
   const libDefs = [];
   await P.all(
     flowDirs.map(async ([flowDirPath, flowVersion]) => {
       const testFilePaths = [].concat(commonTestFiles);
-      const basePkgName =
+      const basePkgName: string =
+        // $FlowFixMe[incompatible-type]
         pkgName.charAt(0) === '@' ? pkgName.split(path.sep).pop() : pkgName;
-      const libDefFileName = `${basePkgName}_${pkgVersionStr}.js`;
+      const libDefFileName =
+        pkgVersionStr === 'vx.x.x'
+          ? `${basePkgName}.js`
+          : `${basePkgName}_${pkgVersionStr}.js`;
       let libDefFilePath;
+      let configPath;
       (await fs.readdir(flowDirPath)).forEach(flowDirItem => {
         const flowDirItemPath = path.join(flowDirPath, flowDirItem);
         const flowDirItemStat = fs.statSync(flowDirItemPath);
@@ -266,6 +284,11 @@ async function parseLibDefsFromPkgDir(
           }
 
           if (path.extname(flowDirItem) === '.swp') {
+            return;
+          }
+
+          if (flowDirItem === 'config.json') {
+            configPath = path.join(flowDirPath, flowDirItem);
             return;
           }
 
@@ -288,7 +311,7 @@ async function parseLibDefsFromPkgDir(
       if (libDefFilePath == null) {
         libDefFilePath = path.join(flowDirPath, libDefFileName);
         if (pkgName !== 'ERROR') {
-          const error = 'No libdef file found!';
+          const error = `No libdef file found in ${flowDirPath}`;
           throw new ValidationError(error);
         }
         return;
@@ -297,6 +320,7 @@ async function parseLibDefsFromPkgDir(
       libDefs.push({
         pkgName,
         pkgVersionStr,
+        configPath: configPath ?? null,
         flowVersion: flowVersion,
         flowVersionStr: flowVerToDirString(flowVersion),
         path: libDefFilePath,
@@ -312,8 +336,27 @@ async function parseLibDefsFromPkgDir(
  * directory's name into a package name and version.
  */
 const REPO_DIR_ITEM_NAME_RE = /^(.*)_v([0-9]+)\.([0-9]+|x)\.([0-9]+|x)(-.*)?$/;
-export function parseRepoDirItem(dirItemPath: string) {
+export function parseRepoDirItem(
+  dirItemPath: string,
+): {|
+  pkgName: string,
+  pkgVersion: Version,
+|} {
   const dirItem = path.basename(dirItemPath);
+
+  // env definitions don't have versions nor need any sort of name validation
+  if (dirItemPath.includes('definitions/environments')) {
+    return {
+      pkgName: dirItem,
+      pkgVersion: {
+        major: 'x',
+        minor: 'x',
+        patch: 'x',
+        prerel: null,
+      },
+    };
+  }
+
   const itemMatches = dirItem.match(REPO_DIR_ITEM_NAME_RE);
   if (itemMatches == null) {
     const error =
@@ -322,29 +365,31 @@ export function parseRepoDirItem(dirItemPath: string) {
     throw new ValidationError(error);
   }
 
-  let [_, pkgName, major, minor, patch, prerel] = itemMatches;
-  const item = path
+  const [_, pkgName, majorStr, minorStr, patchStr, prerel] = itemMatches;
+  // $FlowFixMe[incompatible-type]
+  const item: string = path
     .dirname(dirItemPath)
     .split(path.sep)
     .pop();
-  if (item.charAt(0) === '@') {
-    pkgName = `${item}${path.sep}${pkgName}`;
-  }
-  major = validateVersionNumPart(major, 'major', dirItemPath);
-  minor = validateVersionPart(minor, 'minor', dirItemPath);
-  patch = validateVersionPart(patch, 'patch', dirItemPath);
+  const major = validateVersionNumPart(majorStr, 'major', dirItemPath);
+  const minor = validateVersionPart(minorStr, 'minor', dirItemPath);
+  const patch = validateVersionPart(patchStr, 'patch', dirItemPath);
 
-  if (prerel != null) {
-    prerel = prerel.substr(1);
-  }
-
-  return {pkgName, pkgVersion: {major, minor, patch, prerel}};
+  return {
+    pkgName: item.charAt(0) === '@' ? `${item}${path.sep}${pkgName}` : pkgName,
+    pkgVersion: {
+      major,
+      minor,
+      patch,
+      prerel: prerel != null ? prerel.substr(1) : prerel,
+    },
+  };
 }
 
 /**
  * Given a path to an assumed test file, ensure that it is named as expected.
  */
-function validateTestFile(testFilePath) {
+function validateTestFile(testFilePath: string) {
   const testFileName = path.basename(testFilePath);
   return TEST_FILE_NAME_RE.test(testFileName);
 }
@@ -353,7 +398,11 @@ function validateTestFile(testFilePath) {
  * Given a number-only part of a version string (i.e. the `major` part), parse
  * the string into a number.
  */
-function validateVersionNumPart(part, partName, context) {
+function validateVersionNumPart(
+  part: string,
+  partName: string,
+  context: string,
+) {
   const num = parseInt(part, 10);
   if (String(num) !== part) {
     const error = `'${context}': Invalid ${partName} number: '${part}'. Expected a number.`;
@@ -366,7 +415,7 @@ function validateVersionNumPart(part, partName, context) {
  * Given a number-or-wildcard part of a version string (i.e. a `minor` or
  * `patch` part), parse the string into either a number or 'x'.
  */
-function validateVersionPart(part, partName, context) {
+function validateVersionPart(part: string, partName: string, context: string) {
   if (part === 'x') {
     return part;
   }
@@ -377,9 +426,9 @@ function validateVersionPart(part, partName, context) {
  * Given a path to a 'definitions' dir, assert that the currently-running
  * version of the CLI is compatible with the repo.
  */
-async function verifyCLIVersion(defsDirPath) {
+async function verifyCLIVersion(defsDirPath: string) {
   const metadataFilePath = path.join(defsDirPath, '.cli-metadata.json');
-  const metadata = JSON.parse(String(await fs.readFile(metadataFilePath)));
+  const metadata = await fs.readJson(metadataFilePath);
   if (!metadata.compatibleCLIRange) {
     throw new Error(
       `Unable to find the 'compatibleCLIRange' property in ` +
@@ -389,7 +438,12 @@ async function verifyCLIVersion(defsDirPath) {
   }
   const minCLIVersion = metadata.compatibleCLIRange;
   const thisCLIVersion = require('../../package.json').version;
-  if (!semver.satisfies(thisCLIVersion, minCLIVersion)) {
+  if (
+    !semver.satisfies(
+      semver.coerce(thisCLIVersion) ?? thisCLIVersion,
+      minCLIVersion,
+    )
+  ) {
     throw new Error(
       `Please upgrade your CLI version! This CLI is version ` +
         `${thisCLIVersion}, but the latest flow-typed definitions are only ` +
@@ -403,7 +457,11 @@ async function verifyCLIVersion(defsDirPath) {
  * provided.
  */
 type VerboseOutput = stream$Writable | tty$WriteStream;
-function writeVerbose(stream, msg, writeNewline = true) {
+function writeVerbose(
+  stream?: VerboseOutput,
+  msg: string,
+  writeNewline: boolean = true,
+) {
   if (stream != null) {
     stream.write(msg + (writeNewline ? '\n' : ''));
   }
@@ -418,7 +476,7 @@ function writeVerbose(stream, msg, writeNewline = true) {
 const CACHE_REPO_DEFS_DIR = path.join(CACHE_REPO_DIR, 'definitions', 'npm');
 export async function getCacheLibDefs(
   verbose?: VerboseOutput = process.stdout,
-) {
+): Promise<Array<LibDef>> {
   await ensureCacheRepo(verbose);
   await verifyCLIVersion(path.join(CACHE_REPO_DIR, 'definitions'));
   return getLibDefs(CACHE_REPO_DEFS_DIR);
@@ -562,6 +620,18 @@ export function filterLibDefs(
     .sort((a, b) => {
       const aZeroed = a.pkgVersionStr.replace(/x/g, '0');
       const bZeroed = b.pkgVersionStr.replace(/x/g, '0');
-      return semver.gt(aZeroed, bZeroed) ? -1 : 1;
+      const pkgCompare = semver.compare(aZeroed, bZeroed);
+      if (pkgCompare !== 0) return -pkgCompare;
+
+      const aFlowVersionStr: ?string = a.flowVersionStr;
+      const bFlowVersionStr: ?string = b.flowVersionStr;
+
+      if (aFlowVersionStr == null) return 1;
+      if (bFlowVersionStr == null) return -1;
+
+      const aFlowVersion = parseDirString(aFlowVersionStr);
+      const bFlowVersion = parseDirString(bFlowVersionStr);
+
+      return -1 * compareFlowVersionAsc(aFlowVersion, bFlowVersion);
     });
 }

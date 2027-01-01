@@ -4,27 +4,26 @@ import Remarkable from 'remarkable';
 
 /* Trivial case */
 
-// $ExpectError
+// $FlowExpectedError[cannot-resolve-name]
 remarkable.foo();
 
 const rmk = new Remarkable();
 
-// $ExpectError
+// $FlowExpectedError[prop-missing]
 rmk.foo();
-
 
 /* Remarkable#parse() */
 rmk.parse('');
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 rmk.parse(true);
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 rmk.parse(1);
 
 /* Remarkable#parseInline() */
 rmk.parseInline('');
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 rmk.parseInline(true);
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 rmk.parseInline(1);
 
 /* Remarkable#set() */
@@ -39,10 +38,10 @@ rmk.set({ highlight: (str: string, lang: string) => '' });
 
 /* Remarkable#render() */
 rmk.render('');
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 rmk.render(true);
 
 /* Remarkable#renderInline() */
 rmk.renderInline('');
-// $ExpectError
+// $FlowExpectedError[incompatible-call]
 rmk.renderInline(true);
