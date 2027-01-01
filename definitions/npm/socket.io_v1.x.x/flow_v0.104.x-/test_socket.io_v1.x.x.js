@@ -67,3 +67,11 @@ namespace = io.write({timeout: 30});
 
 namespace = io.clients();
 namespace = io.compress();
+
+const space: SocketIO$Namespace = io.of('/space');
+const emitted: SocketIO$Namespace = space.emit('testing', 1, {timeout: 30});
+space.emit('testing');
+space.to('alpha').emit('testing', 1).send('hello');
+
+// $FlowExpectedError[incompatible-type]
+const notANumber: number = space.emit('testing');

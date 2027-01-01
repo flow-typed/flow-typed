@@ -416,6 +416,15 @@ declare type SocketIO$Namespace = {
     in (room: string): SocketIO$Namespace,
 
     /**
+     * Emits an event to all the clients connected to this Namespace
+     * @param event The event that we want to emit
+     * @param args Any number of optional arguments to pass with the event. Acks
+     * are not supported when broadcasting, so the last argument can't be a function
+     * @return  This Namespace
+     */
+    emit(event: string, ...args: any[]): SocketIO$Namespace,
+
+    /**
      * Sends a 'message' event
      * @see  emit( event, ...args )
      * @return  This Namespace
