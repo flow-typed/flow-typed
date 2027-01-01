@@ -343,7 +343,7 @@ declare module "redux-saga" {
 
   declare export type ForkEffect<
     Ctx,
-    Fn: : (...args: Array<any>) => any,
+    Fn: (...args: Array<any>) => any,
     D: { detached: true, ... } | void,
     Args: $ReadOnlyArray<any>
   > = IEffect<
@@ -361,7 +361,7 @@ declare module "redux-saga" {
     effect: ForkEffect<T1, T2, any, T3>
   ): ForkEffect<T1, T2, { detached: true, ... }, T3>;
 
-  declare export type CpsEffect<Ctx, Fn: : (...args: Array<any>) => any, Args: $ReadOnlyArray<any>> = IEffect<
+  declare export type CpsEffect<Ctx, Fn: (...args: Array<any>) => any, Args: $ReadOnlyArray<any>> = IEffect<
     "CPS",
     $ReadOnly<{|
       context: Ctx,
