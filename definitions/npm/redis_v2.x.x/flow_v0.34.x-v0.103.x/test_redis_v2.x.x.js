@@ -245,4 +245,7 @@ describe('client', () => {
     // $FlowExpectedError
     client.publish('topic', 'value', (error: ?Error, numReceivers: string) => {});
   })
+  describe('publishAsync', () => {
+    const receivers: Promise<number> = client.publishAsync('topic', 'value');
+  })
 })
