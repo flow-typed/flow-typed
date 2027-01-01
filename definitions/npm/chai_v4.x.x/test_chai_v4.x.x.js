@@ -116,6 +116,11 @@ assert("1" === "1");
 // $FlowExpectedError[incompatible-call]
 assert("1" === "1", 2);
 
+assert.sameMembers([1, 2], [2, 1]);
+assert.sameMembers([1, "a"], ["a", 1], "with message");
+assert.sameDeepMembers([{ a: 1 }, { b: 2 }], [{ b: 2 }, { a: 1 }]);
+assert.sameDeepMembers([{ a: 1 }], [{ a: 1 }], "with message");
+
 // test standard assert function with overloaded message
 assert.fail(1, 2, "numbers are not the same");
 assert.fail("aa", "a");
