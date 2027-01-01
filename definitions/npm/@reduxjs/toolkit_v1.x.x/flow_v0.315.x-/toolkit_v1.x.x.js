@@ -394,7 +394,7 @@ declare module '@reduxjs/toolkit' {
    */
   declare function createReducer<S>(
     initialState: S,
-    actionsMap: { [key: string]: (state: S, action: AnyAction) => S | void, ... }
+    actionsMap: { readonly [key: string]: (state: S, action: any) => S | void, ... }
   ): (state: S | void, action: AnyAction) => S;
 
   /**
@@ -414,10 +414,12 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare function createReducer<S>(
+  // `A` only types the actions of the returned reducer. The object map form has no
+  // such type argument, because its second one is the map in Redux Toolkit itself.
+  declare function createReducer<S, A = AnyAction>(
     initialState: S,
     builderCallback: (builder: ActionReducerMapBuilder<S>) => void,
-  ): (state: S | void, action: AnyAction) => S;
+  ): (state: S | void, action: A) => S;
 
   /**
    * Callback function type, to be used in `ConfigureStoreOptions.enhancers`

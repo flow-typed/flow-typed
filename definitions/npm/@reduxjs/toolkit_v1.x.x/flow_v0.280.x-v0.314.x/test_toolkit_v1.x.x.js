@@ -7,6 +7,7 @@ import {
   type Middleware,
   type Store,
   type GetDefaultMiddleware,
+  type PayloadAction,
 } from '@reduxjs/toolkit';
 import type { Action } from 'redux';
 
@@ -65,6 +66,41 @@ describe('@redux/toolkit', () => {
           state.foo;
         },
       });
+    });
+
+    it('accepts case reducers that annotate their action', () => {
+      createReducer({ name: 'Pelle' }, {
+        'a': (state: { name: string, ... }, action: PayloadAction<string>) => {
+          state.name = action.payload;
+        },
+      });
+    });
+
+    it('accepts an object map that is declared beforehand', () => {
+      type State = { name: string, ... };
+      const initialState: State = { name: 'Pelle' };
+      const caseReducers = {
+        'a': (state: State, action: PayloadAction<string>): State => state,
+      };
+      declare var readOnlyCaseReducers: {
+        +[key: string]: (state: State, action: any) => State,
+        ...
+      };
+
+      createReducer(initialState, caseReducers);
+      createReducer(initialState, readOnlyCaseReducers);
+    });
+
+    it('takes the type of the actions as the second type argument', () => {
+      type State = { name: string, ... };
+      type SetName = { type: 'SET_NAME', payload: string, ... };
+      const initialState: State = { name: 'Pelle' };
+
+      const reducer = createReducer<State, SetName>(initialState, builder => {});
+
+      reducer(undefined, { type: 'SET_NAME', payload: 'a' });
+      // $FlowExpectedError[incompatible-type] not one of the actions
+      reducer(undefined, { type: 'OTHER', payload: 'a' });
     });
 
     it('supports being called with an builder callback', () => {
