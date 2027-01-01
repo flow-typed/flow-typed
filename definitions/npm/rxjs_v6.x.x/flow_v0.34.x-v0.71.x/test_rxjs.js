@@ -26,6 +26,7 @@ import {
   distinct,
   startWith,
   repeat,
+  mergeAll,
   mergeMap,
   concatMap,
   switchMap,
@@ -248,3 +249,8 @@ of(1).pipe(
 
 (combineLatest(of(1), of(2), of(3)): rxjs$Observable<[number, number, number]>);
 (combineLatest(of(1), of(2), of(3), (a, b, c) => ({ a, b, c })): rxjs$Observable<{ a: number, b: number, c: number }>);
+
+of(numbers, numbers).pipe(mergeAll());
+of(numbers, numbers).pipe(mergeAll(2));
+// $FlowExpectedError concurrent must be a number
+of(numbers, numbers).pipe(mergeAll("2"));

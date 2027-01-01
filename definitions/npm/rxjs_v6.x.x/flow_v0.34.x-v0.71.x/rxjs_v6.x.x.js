@@ -1102,7 +1102,7 @@ declare module "rxjs/operators" {
 
     merge<+T>(other: rxjs$Observable<T>): rxjs$Observable<T> => rxjs$Observable<T>;
 
-    mergeAll<+T, U>(): rxjs$Observable<T> => rxjs$Observable<U>;
+    mergeAll<+T, U>(concurrent?: number): rxjs$Observable<T> => rxjs$Observable<U>;
 
     mergeMap: (<+T, U>(
       project: (value: T, index: number) => rxjs$ObservableInput<U>,

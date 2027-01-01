@@ -570,7 +570,7 @@ declare class rxjs$Observable<+T> {
 
   merge(other: rxjs$Observable<T>): rxjs$Observable<T>;
 
-  mergeAll<U>(): rxjs$Observable<U>;
+  mergeAll<U>(concurrent?: number): rxjs$Observable<U>;
 
   mergeMap<U>(
     project: (value: T, index: number) => rxjs$ObservableInput<U>,
