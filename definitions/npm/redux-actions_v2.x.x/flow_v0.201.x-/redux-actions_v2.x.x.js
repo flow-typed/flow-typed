@@ -141,7 +141,7 @@ declare module "redux-actions" {
     | ReducerMap<State, Action>, ... };
 
   declare function handleAction<State, Action: { type: any, ... }>(
-    type: $ElementType<Action, 'type'>,
+    type: Action['type'],
     reducer: ReducerDefinition<State, Action>,
     defaultState: State,
   ): ReduxReducer<State, Action>;
