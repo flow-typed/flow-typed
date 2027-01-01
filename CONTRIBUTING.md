@@ -12,7 +12,7 @@ Contributing library definitions is as easy as sending a pull request!
   * [Create tests](#4-write-a-test-file-whose-name-starts-with-test_-in-the-flow-version-directory)
   * [Run tests](#5-run-your-tests)
   * [Raise pull request](#6-send-a-pull-request)
-  * [Environment definitions](environment-definitions)
+  * [Environment definitions](#environment-definitions)
 * [Libdef best practices](#libdef-best-practices)
   * [Read flow docs](#read-flow-docs)
   * [Importing types from other libdefs](#importing-types-from-other-libdefs)
