@@ -140,7 +140,7 @@ app.use((err: Error, req: express$Request, res: express$Response, next: express$
     req.is('json');
     if (typeof req.query.foo === 'string')
       console.log((req.query.foo: string));
-    else
+    else if (req.query.foo)
       console.log((req.query.foo: Array<string>));
     // test response
     res.redirect('/somewhere');
@@ -148,6 +148,24 @@ app.use((err: Error, req: express$Request, res: express$Response, next: express$
     next();
     next(err);
 });
+
+const readRequest = (req: express$Request) => {
+  // Anything the client didn't send is undefined
+  const { session } = req.cookies;
+  const { user } = req.signedCookies;
+  const { page } = req.query;
+
+  // $FlowExpectedError[incompatible-type]
+  const uncheckedSession: string = session;
+  // $FlowExpectedError[incompatible-type]
+  const uncheckedUser: string = user;
+  // $FlowExpectedError[incompatible-type]
+  const uncheckedPage: string | Array<string> = page;
+
+  const checkedSession: string = session || '';
+  const checkedUser: string = user || '';
+  const checkedPage: string | Array<string> = page || '1';
+};
 
 // $FlowExpectedError[incompatible-type] path could not be an Object
 const invalidPath: express$Path = {};

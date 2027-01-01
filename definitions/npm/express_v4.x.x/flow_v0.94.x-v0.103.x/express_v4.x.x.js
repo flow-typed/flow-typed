@@ -43,7 +43,7 @@ declare type express$RequestParams = {
 declare class express$Request extends http$IncomingMessage mixins express$RequestResponseBase {
   baseUrl: string;
   body: mixed;
-  cookies: {[cookie: string]: string};
+  cookies: {[cookie: string]: string | void};
   connection: net$Socket;
   fresh: boolean;
   hostname: string;
@@ -54,10 +54,10 @@ declare class express$Request extends http$IncomingMessage mixins express$Reques
   params: express$RequestParams;
   path: string;
   protocol: 'https' | 'http';
-  query: {[name: string]: string | Array<string>};
+  query: {[name: string]: string | Array<string> | void};
   route: string;
   secure: boolean;
-  signedCookies: {[signedCookie: string]: string};
+  signedCookies: {[signedCookie: string]: string | void};
   stale: boolean;
   subdomains: Array<string>;
   xhr: boolean;
