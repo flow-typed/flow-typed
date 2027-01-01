@@ -74,6 +74,12 @@ export class AdminDoc /*:: extends Mongoose$Document */ {
 
 AdminSchema.loadClass(AdminDoc);
 
+AdminSchema.query.byName = function(name: string) {
+  return Admin.find({ name });
+};
+// $FlowExpectedError[incompatible-type]
+AdminSchema.query = 123;
+
 AdminSchema.post("save", (doc, next) => {
   doc.name = "Abc";
   // $FlowExpectedError

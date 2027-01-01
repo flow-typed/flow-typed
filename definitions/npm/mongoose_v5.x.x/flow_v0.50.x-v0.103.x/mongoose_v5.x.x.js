@@ -101,6 +101,10 @@ type Mongoose$SchemaStatics = {
   [name: string]: Function
 };
 
+type Mongoose$SchemaQueryHelpers = {
+  [name: string]: Function
+};
+
 type VirtualType = Object;
 
 type Mongoose$SchemaHookTypes =
@@ -141,6 +145,7 @@ declare class Mongoose$Schema<Doc> {
   index(fields: IndexFields, opts?: IndexOpts): this;
   methods: Mongoose$SchemaMethods;
   statics: Mongoose$SchemaStatics;
+  query: Mongoose$SchemaQueryHelpers;
   virtual(fieldName: string): Mongoose$SchemaVirtualField;
   pre(
     hookType: Mongoose$SchemaHookTypes,
