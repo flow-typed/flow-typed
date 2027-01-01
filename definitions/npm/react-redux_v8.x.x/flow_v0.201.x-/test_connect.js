@@ -821,3 +821,51 @@ function testNestedComponent() {
     </Wrapper>
   );
 }
+
+function connectedPropsCanBeSubtypesOfComponentProps() {
+  type Thing = { foo: string, ... };
+  type EnhancedThing = { foo: string, bar: number, ... };
+  type State = { thing: EnhancedThing, ... };
+  type Props = {
+    optionalString?: string,
+    optionalBoolean?: boolean,
+    thing: Thing,
+    callback: () => mixed,
+    ...
+  };
+  class Com extends React.Component<Props> {}
+  const FunctionCom = (props: Props) => <div>{props.optionalString}</div>;
+
+  const mapStateToProps = (state: State): {|
+    optionalString: string,
+    optionalBoolean: boolean,
+    thing: EnhancedThing,
+  |} => ({
+    optionalString: 'str',
+    optionalBoolean: true,
+    thing: state.thing,
+  });
+  const mapDispatchToProps = (dispatch: any): {| callback: () => string |} => ({
+    callback: () => 'str',
+  });
+
+  const Connected = connect<Props, {||}, _, _, _, any>(mapStateToProps, mapDispatchToProps)(Com);
+  e.push(Connected);
+  <Connected />;
+  const ConnectedFunction = connect<Props, {||}, _, _, _, any>(mapStateToProps, mapDispatchToProps)(FunctionCom);
+  e.push(ConnectedFunction);
+  <ConnectedFunction />;
+}
+
+function connectedPropsCannotBeWiderThanComponentProps() {
+  type Props = { requiredString: string, ... };
+  class Com extends React.Component<Props> {}
+
+  const mapStateToProps = (state: {...}): {| requiredString: string | void |} => ({
+    requiredString: undefined,
+  });
+
+  //$FlowExpectedError[incompatible-type-arg] undefined is incompatible with string
+  const Connected = connect<Props, {||}, _, _, _, any>(mapStateToProps)(Com);
+  e.push(Connected);
+}

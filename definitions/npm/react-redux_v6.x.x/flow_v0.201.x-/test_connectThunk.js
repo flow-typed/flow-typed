@@ -101,7 +101,6 @@ function onlyDispatchObject_sameDispatchPropsAreErroneous() {
   class Com extends React.Component<Props> {}
 
   //$FlowExpectedError[prop-missing] here the property returns a thunk...
-  //$FlowExpectedError[incompatible-type-arg]
   const Connected = connect<Props, {||}, _,DispatchProps,_,Dispatch>(null, mapDispatchToProps)(Com);
   e.push(Connected);
   <Connected />;

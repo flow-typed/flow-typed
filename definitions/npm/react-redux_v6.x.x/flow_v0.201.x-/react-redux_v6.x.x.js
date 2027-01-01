@@ -68,9 +68,10 @@ declare module "react-redux" {
     getWrappedInstance(): React$ElementRef<WC>;
   }
   // The connection of the Wrapped Component and the Connected Component
-  // happens here in `MP: P`. It means that type wise MP belongs to P,
-  // so to say MP >= P.
-  declare type Connector<P, OP, MP: P> = <WC: React$ComponentType<P>>(
+  // happens here in `MP: $ReadOnly<P>`. It means that type wise MP belongs to P,
+  // so to say MP >= P. Components only read their props, so each prop may be
+  // a subtype of the declared one, e.g. `string` for an optional `?: string`.
+  declare type Connector<P, OP, MP: $ReadOnly<P>> = <WC: React$ComponentType<P>>(
     WC,
   ) => Class<ConnectedComponent<OP, WC>> & WC;
 
