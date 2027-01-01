@@ -55,7 +55,7 @@ export async function add(repoPath: string, pathToAdd: string) {
   try {
     await child_process.spawnP(gitPath, ['add', pathToAdd], {cwd: repoPath});
   } catch (e) {
-    throw new Error(`Error adding staged file(s) to git repo: ${e.message}`);
+    throw new Error(`Error adding staged file(s) to git repo: ${e.stderr}`);
   }
 }
 
@@ -133,7 +133,7 @@ export async function cloneInto(gitURL: string, destDirPath: string) {
       await checkoutToMainlineBranch(destDirPath);
     }
   } catch (e) {
-    throw new Error(`Error cloning repo: ${e.message}`);
+    throw new Error(`Error cloning repo: ${e.stderr || e.message}`);
   }
 }
 
@@ -142,7 +142,7 @@ export async function init(dirPath: string) {
   try {
     await child_process.spawnP(gitPath, ['init'], {cwd: dirPath});
   } catch (e) {
-    throw new Error(`Error init-ing git repo: ${e.message}`);
+    throw new Error(`Error init-ing git repo: ${e.stderr}`);
   }
 }
 
@@ -160,7 +160,7 @@ export async function findLatestFileCommitHash(
     return stdout.trim();
   } catch (e) {
     throw new Error(
-      `Error finding latest commit hash for ${filePath}: ${e.message}`,
+      `Error finding latest commit hash for ${filePath}: ${e.stderr}`,
     );
   }
 }
@@ -176,10 +176,9 @@ export async function rebaseRepoMainline(repoDirPath: string) {
       cwd: repoDirPath,
     });
   } catch (e) {
-    const {stderr} = e;
     throw new Error(
       `Error rebasing the \`${mainlineBranch}\` branch of the following repo:\n` +
-        `${repoDirPath}\n\n${stderr}`,
+        `${repoDirPath}\n\n${e.message}`,
     );
   }
 }
