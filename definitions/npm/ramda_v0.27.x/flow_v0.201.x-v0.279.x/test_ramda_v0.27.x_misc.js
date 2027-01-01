@@ -24,7 +24,7 @@ const str: string = "hello world";
 {
   const partDiv: (a: number) => number = _.divide(6);
   const div: number = _.divide(6, 2);
-  //$FlowExpectedError
+  //$FlowExpectedError[incompatible-call]
   const div2: number = _.divide(6, true);
 }
 
@@ -69,13 +69,8 @@ const str: string = "hello world";
   const x: boolean = _.is(Number, 1);
   const x1: boolean = isNil(1);
 
-  // should refine type
-  const x1a: ?{ a: number, ... } = { a: 1 };
-  //$FlowExpectedError
-  x1a.a;
-  if (!isNil(x1a)) {
-    x1a.a;
-  }
+  // Refining with isNil isn't tested: Flow removed %checks part way through the
+  // versions this file supports.
 
   const x2: boolean = _.propIs(1, "num", { num: 1 });
 }

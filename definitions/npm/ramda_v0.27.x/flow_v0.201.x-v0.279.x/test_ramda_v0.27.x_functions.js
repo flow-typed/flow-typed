@@ -21,16 +21,15 @@ const str: string = "hello world";
 // const g7: boolean = g(__, '2')(1, {p: 3})
 // const g8: boolean = g(__, '2')(__, {p: 3})(1)
 
-type R = {
+type R = {|
   sum: number,
-  nested: { mul: number, ... },
-  ...
-};
+  nested: {| mul: number |},
+|};
 // TODO: "Gap" Functions: Started failing in v31...
 // const greet: string = _.replace('{name}', _.__, 'Hello, {name}!')('John')
 const truth: boolean = _.T("ddd");
 const lie: boolean = _.F("ddd");
-const mapIndexed = _.addIndex(_.map);
+const mapIndexed = _.addIndex<string, string>(_.map);
 
 const mi: Array<string> = mapIndexed((val, idx) => idx + "-" + val, [
   "f",
@@ -46,7 +45,7 @@ const app: Array<number> = _.ap([_.multiply(2), _.add(3)], [1, 2, 3]);
 const app1: Array<string | number> = _.ap([_.toString, _.add(3)], [1, 2, 3]);
 
 const nums = [1, 2, 3, -99, 42, 6, 7];
-const applied: number = _.apply(Math.max, nums);
+const applied: number = _.apply((...xs: Array<number>) => Math.max(...xs), nums);
 const spec = {
   sum: _.add,
   nested: { mul: _.multiply }
@@ -54,53 +53,53 @@ const spec = {
 
 const applyToResult1 = applyTo(5, value => {
   (value: number);
-  // $FlowExpectedError
+  // $FlowExpectedError[incompatible-cast]
   (value: string);
   return String(value)
 });
 (applyToResult1: string);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-cast]
 (applyToResult1: number);
 
 const applyToResult2 = applyTo(5)(value => {
   (value: number);
-  // $FlowExpectedError
+  // $FlowExpectedError[incompatible-cast]
   (value: string);
   return String(value)
 });
 (applyToResult2: string);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-cast]
 (applyToResult2: number);
 
 const getMetrics = _.applySpec(spec);
-const apspec: $Shape<R> = getMetrics(2, 2);
+const apspec: R = getMetrics(2, 2);
 
 const applyToResult3 = _.applyTo(5, value => {
   (value: number);
-  // $FlowExpectedError
+  // $FlowExpectedError[incompatible-cast]
   (value: string);
   return String(value)
 });
 (applyToResult3: string);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-cast]
 (applyToResult3: number);
 
 const applyToResult4 = _.applyTo(5)(value => {
   (value: number);
-  // $FlowExpectedError
+  // $FlowExpectedError[incompatible-cast]
   (value: string);
   return String(value)
 });
 (applyToResult4: string);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-cast]
 (applyToResult4: number);
 
-const cmp: (x: Object, y: Object) => number = _.comparator(
+const cmp: (x: { age: number, ... }, y: { age: number, ... }) => number = _.comparator(
   (a, b) => a.age < b.age
 );
 const compf: number = _.compose(_.inc, _.negate)(2);
 
-const fn = compose(_.add);
+const fn = compose((n: number) => _.add(n));
 const fn1: (n: number) => number = fn(2);
 const add2 = _.compose(_.add(2));
 const four: number = add2(2);
@@ -114,7 +113,7 @@ const str2: string = _.compose(_.replace("3", "4"), _.toLower, _.trim)(
   " 1,2,3 "
 );
 
-const fn2: (n: number) => (n: number) => number = pipe(_.add);
+const fn2: (n: number) => (n: number) => number = pipe((n: number) => _.add(n));
 const fn3: (n: number) => number = fn2(2);
 const add2p = _.pipe(_.add(2));
 const b: number = add2p(2);
@@ -126,9 +125,9 @@ const str4: Array<string> = _.pipe(_.toLower, _.trim, _.split(","))(" 1,2,3 ");
 const str5: string = _.pipe(_.replace("3", "4"), _.toLower, _.trim)(" 1,2,3 ");
 
 // --- Curry ---
-declare var bar1: string => "bar1";
-declare var bar2: (string, number) => "bar2";
-declare var bar6: (string, number, boolean, null, {...}, []) => "bar6";
+declare var bar1: (x: string) => "bar1";
+declare var bar2: (a: string, b: number) => "bar2";
+declare var bar6: (a: string, b: number, c: boolean, d: null, e: {...}, f: []) => "bar6";
 
 const foo1 = curry(bar1);
 const foo2 = curry(bar2);
@@ -155,136 +154,136 @@ const foo6_14: "bar6" = foo6("")(0, true, null)({}, []);
 const foo6_15: "bar6" = foo6("", 0)(true, null, {})([]);
 const foo6_16: "bar6" = foo6("")(0, true, null, {})([]);
 
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_1_Error1: "bar6" = foo6(false, 0, true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_2_Error1: "bar6" = foo6(false)(0, true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_3_Error1: "bar6" = foo6(false, 0)(true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_4_Error1: "bar6" = foo6(false, 0, true)(null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_5_Error1: "bar6" = foo6(false, 0, true, null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_6_Error1: "bar6" = foo6(false, 0, true, null, {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_7_Error1: "bar6" = foo6(false)(0)(true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_8_Error1: "bar6" = foo6(false, 0)(true)(null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_9_Error1: "bar6" = foo6(false, 0, true)(null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_10_Error1: "bar6" = foo6(false, 0, true, null)({})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_11_Error1: "bar6" = foo6(false)(0, true)(null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_12_Error1: "bar6" = foo6(false, 0)(true, null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_13_Error1: "bar6" = foo6(false, 0, true)(null, {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_14_Error1: "bar6" = foo6(false)(0, true, null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_15_Error1: "bar6" = foo6(false, 0)(true, null, {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_16_Error1: "bar6" = foo6(false)(0, true, null, {})([]);
 
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_1_Error2: "bar6" = foo6("", 0, true, "", {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_2_Error2: "bar6" = foo6("")(0, true, "", {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_3_Error2: "bar6" = foo6("", 0)(true, "", {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_4_Error2: "bar6" = foo6("", 0, true)("", {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_5_Error2: "bar6" = foo6("", 0, true, "")({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_6_Error2: "bar6" = foo6("", 0, true, "", {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_7_Error2: "bar6" = foo6("")(0)(true, "", {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_8_Error2: "bar6" = foo6("", 0)(true)("", {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_9_Error2: "bar6" = foo6("", 0, true)("")({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_10_Error2: "bar6" = foo6("", 0, true, "")({})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_11_Error2: "bar6" = foo6("")(0, true)("", {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_12_Error2: "bar6" = foo6("", 0)(true, "")({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_13_Error2: "bar6" = foo6("", 0, true)("", {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_14_Error2: "bar6" = foo6("")(0, true, "")({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_15_Error2: "bar6" = foo6("", 0)(true, "", {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_16_Error2: "bar6" = foo6("")(0, true, "", {})([]);
 
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_1_Error3: "bar6" = foo6("", 0, true, null, {}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_2_Error3: "bar6" = foo6("")(0, true, null, {}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_3_Error3: "bar6" = foo6("", 0)(true, null, {}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_4_Error3: "bar6" = foo6("", 0, true)(null, {}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_5_Error3: "bar6" = foo6("", 0, true, null)({}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_6_Error3: "bar6" = foo6("", 0, true, null, {})("");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_7_Error3: "bar6" = foo6("")(0)(true, null, {}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_8_Error3: "bar6" = foo6("", 0)(true)(null, {}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_9_Error3: "bar6" = foo6("", 0, true)(null)({}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_10_Error3: "bar6" = foo6("", 0, true, null)({})("");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_11_Error3: "bar6" = foo6("")(0, true)(null, {}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_12_Error3: "bar6" = foo6("", 0)(true, null)({}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_13_Error3: "bar6" = foo6("", 0, true)(null, {})("");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_14_Error3: "bar6" = foo6("")(0, true, null)({}, "");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_15_Error3: "bar6" = foo6("", 0)(true, null, {})("");
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const foo6_16_Error3: "bar6" = foo6("")(0, true, null, {})("");
 
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_1_Error4: "error" = foo6("", 0, true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_2_Error4: "error" = foo6("")(0, true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_3_Error4: "error" = foo6("", 0)(true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_4_Error4: "error" = foo6("", 0, true)(null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_5_Error4: "error" = foo6("", 0, true, null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_6_Error4: "error" = foo6("", 0, true, null, {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_7_Error4: "error" = foo6("")(0)(true, null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_8_Error4: "error" = foo6("", 0)(true)(null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_9_Error4: "error" = foo6("", 0, true)(null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_10_Error4: "error" = foo6("", 0, true, null)({})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_11_Error4: "error" = foo6("")(0, true)(null, {}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_12_Error4: "error" = foo6("", 0)(true, null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_13_Error4: "error" = foo6("", 0, true)(null, {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_14_Error4: "error" = foo6("")(0, true, null)({}, []);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_15_Error4: "error" = foo6("", 0)(true, null, {})([]);
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-type]
 const foo6_16_Error4: "error" = foo6("")(0, true, null, {})([]);
 
 // -------------
@@ -317,21 +316,21 @@ const doStuff: (
   z: boolean,
   obj: typeof obb
 ) => number = _.invoker(3, "doStuff");
-//$FlowExpectedError
 const doLessStuff: (
   x: string,
   y: number,
   z: boolean,
   obj: typeof obb
+//$FlowExpectedError[incompatible-call]
 ) => number = _.invoker(3, "doLStuff");
 const stuffDone: number = doStuff("dd", 1, true, obb);
 
-const range = _.juxt([_.toString, Math.min, Math.max]);
+const range = _.juxt([_.toString, (...xs: Array<number>) => Math.min(...xs), (...xs: Array<number>) => Math.max(...xs)]);
 const ju: Array<number | string> = range(3, 4, 9, -3);
 
 
 let _memoizeWith = 0;
-const _memoizeWithFactorial = _.memoizeWith(_.identity, n => {
+const _memoizeWithFactorial = _.memoizeWith(_.identity, (n: number) => {
   _memoizeWith += 1;
   return _.product(_.range(1, n + 1));
 });
@@ -339,27 +338,27 @@ const memWith: number = _memoizeWithFactorial(5);
 
 const narg: string | number = _.nthArg(1)(1, "b", "c");
 
-const nameIs = ({ first, last }) => `The name's ${last}, ${first} ${last}`;
+const nameIs = ({ first, last }: { first: string, last: string, ... }) => `The name's ${last}, ${first} ${last}`;
 const o1: string = _.o(_.toUpper, nameIs)({ first: "James", last: "Bond" });
 const oNum: number = _.o(_.multiply(10), _.add(10))(-4);
 
 const oof: Array<Array<number>> = _.of([42]);
 
-const unap: string = _.unapply(JSON.stringify)(1, 2, 3);
+const unap: string = _.unapply((xs: $ReadOnlyArray<number>) => JSON.stringify(xs))(1, 2, 3);
 
-const greetName = name => "Hello " + name;
+const greetName = (name: string) => "Hello " + name;
 
 // Uncurry
-const needs3: string => string => string => string = a => b => c => a + b + c;
+const needs3: (x: string) => (x: string) => (x: string) => string = a => b => c => a + b + c;
 
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const needs3_error1: number = uncurryN(3, needs3)("", "", "");
 
-//$FlowExpectedError
-const needs3_error2: string => string = uncurryN(3, needs3)("", "", "");
+//$FlowExpectedError[incompatible-type]
+const needs3_error2: (x: string) => string = uncurryN(3, needs3)("", "", "");
 
-//$FlowExpectedError
-const needs3_error3: string => string => string = uncurryN(3, needs3)(
+//$FlowExpectedError[incompatible-type]
+const needs3_error3: (x: string) => (x: string) => string = uncurryN(3, needs3)(
   "",
   "",
   ""
@@ -370,52 +369,53 @@ const needs3_no_error: string = uncurryN(3, needs3)("", "", "");
 // -------------
 
 // --- TryCatch ---
-const tryFn: boolean => string = a => String(a);
+const tryFn: (x: boolean) => string = a => String(a);
 
-const tryFn_2: boolean => boolean = a => a;
+const tryFn_2: (x: boolean) => boolean = a => a;
 
-const catchFn: (Error, boolean) => string = (e, a) => e.message;
+const catchFn: (a: Error, b: boolean) => string = (e, a) => e.message;
 
-const catchFn_2: (Error, boolean) => boolean = (e, a) => a;
+const catchFn_2: (a: Error, b: boolean) => boolean = (e, a) => a;
 
 const tc1: string = tryCatch(tryFn, catchFn, true);
-const tc2: boolean => string = tryCatch(tryFn, catchFn);
+const tc2: (x: boolean) => string = tryCatch(tryFn, catchFn);
 const tc3: string = tc2(true);
 //const tc7: string = tryCatch(tryFn)(catchFn)(true);
 const tc4: string = tryCatch(tryFn)(catchFn, true);
 const tc5: string = tryCatch(tryFn)(catchFn)(true);
 
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error1: boolean = tryCatch(tryFn, catchFn, true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const tc_error2: boolean = tryCatch(tryFn, catchFn)(true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error3: boolean = tryCatch(tryFn)(catchFn, true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const tc_error4: boolean = tryCatch(tryFn)(catchFn)(true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error5: string = tryCatch(tryFn_2, catchFn, "string");
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
+//$FlowExpectedError[incompatible-type]
 const tc_error6: string = tryCatch(tryFn_2, catchFn)("string");
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error7: string = tryCatch(tryFn_2)(catchFn, "string");
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error8: string = tryCatch(tryFn_2)(catchFn)("string");
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error9: string = tryCatch(tryFn_2, catchFn, true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const tc_error10: string = tryCatch(tryFn_2, catchFn)(true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error11: string = tryCatch(tryFn_2)(catchFn, true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error12: string = tryCatch(tryFn_2)(catchFn)(true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error13: string = tryCatch(tryFn, catchFn_2, true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const tc_error14: string = tryCatch(tryFn, catchFn_2)(true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error15: string = tryCatch(tryFn)(catchFn_2, true);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const tc_error16: string = tryCatch(tryFn)(catchFn_2)(true);
 
 // -------------

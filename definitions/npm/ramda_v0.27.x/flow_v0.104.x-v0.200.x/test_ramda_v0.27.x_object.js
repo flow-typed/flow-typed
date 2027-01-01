@@ -137,7 +137,7 @@ describe("Object", () => {
         a: 'foo',
       }
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-call]
       const result = over(lensProp('b'), s => s.toUpperCase(), data)
     })
 
@@ -146,13 +146,13 @@ describe("Object", () => {
         a: 'foo',
       }
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-call]
       const result = over(lensProp('a'), (s: number) => s + 1, data)
     })
 
     it('requires the mapping function provides the correct type (non-object)', () => {
       const xs: Array<number> = [1, 2, 3]
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-call]
       const result: Array<number> = over(lensIndex(0), (x: string) => x.toUpperCase(), xs)
     })
 
@@ -212,7 +212,7 @@ describe("Object", () => {
     // This scenario doesn't work in the present form.
     it('produces an output type that results from the mapping function and input (functor)', () => {
       const data: [number] = [0]
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-call]
       const result: [string] = over(lensIndex(0), 'foo', data)
     })
 
@@ -222,7 +222,7 @@ describe("Object", () => {
         a: 'foo',
       }
 
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-call]
       const result: Data = set(lensProp('b'), 'FOO', data)
     })
   })
@@ -272,14 +272,14 @@ describe("Object", () => {
     it('fails when the lensProp refers to a non-existent field', () => {
       type Data = { a: string, ... }
       const data = { a: 'foo' }
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-call]
       const result: string = view(lensProp('b'), data)
     })
 
     it('produces the correct result type', () => {
       type Data = { a: string, ... }
       const data = { a: 'foo' }
-      // $FlowExpectedError
+      // $FlowExpectedError[incompatible-type]
       const result: number = view(lensProp('a'), data)
     })
   })
@@ -316,19 +316,19 @@ const objects = [{}, {}, {}];
 const objectsClone: Array<Object> = _.clone(objects);
 const objectsClone1: number = _.clone(1);
 const objectsClone2: typeof tomato = _.clone(tomato);
-//$FlowExpectedError
+//$FlowExpectedError[prop-missing]
 const objectsClone3: $Shape<typeof tomato1> = _.clone(tomato);
 const objectsClone4: $Shape<typeof tomato1> = _.clone(tomato1);
 
 const id = objectsClone2.id;
-//$FlowExpectedError
+//$FlowExpectedError[prop-missing]
 const idE = objectsClone4.id;
 
 const dissocd: { a: number, ... } = _.dissoc("b", { a: 1, b: 2 });
 const dissocd2: { a: number, ... } = _.dissoc("b")({ a: 1, b: 2 });
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const dissocd3: { a: string, ... } = _.dissoc("b", { a: 1, b: 2 });
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const dissocd4: { a: string, ... } = _.dissoc("b")({ a: 1, b: 2 });
 
 const dissocPathd: { a: { b: number, ... }, ... } = _.dissocPath(["a", "c"], {
@@ -340,12 +340,12 @@ const dissocPathd2: { a: { b: number, ... }, ... } = _.dissocPath(["a", "c"])({
 const dissocPathd3: { a: { b: number, ... }, ... } = _.dissocPath(["a", "c", 0])({
   a: { b: 1, c: [2] }
 });
-//$FlowExpectedError
 const dissocPathd4: { a: { b: string, ... }, ... } = _.dissocPath(["a", "c"], {
+  //$FlowExpectedError[incompatible-type]
   a: { b: 1, c: 2 }
 });
-//$FlowExpectedError
 const dissocPathd5: { a: { b: string, ... }, ... } = _.dissocPath(["a", "c"])({
+  //$FlowExpectedError[incompatible-type]
   a: { b: 1, c: 2 }
 });
 
@@ -389,9 +389,9 @@ const evolved4 = _.evolve({
 })({
   bar: 1
 });
-//$FlowExpectedError
+//$FlowExpectedError[prop-missing]
 const evolved5: number = evolved4.foo;
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const evolved6 = _.evolve(["foo"]);
 
 const has: boolean = _.has("id", tomato);
@@ -400,13 +400,17 @@ const has2: boolean = _.has("id")(tomato);
 const hasPath1: boolean = _.hasPath(['a', 'b'], {a: {b: 2}});
 const hasPath2: boolean = _.hasPath(['a', 0, 'c'])({a: [{c: 2}]});
 
-function Rectangle(width, height) {
-  this.width = width;
-  this.height = height;
+class Rectangle {
+  width: number;
+  height: number;
+  constructor(width: number, height: number) {
+    this.width = width;
+    this.height = height;
+  }
+  area(): number {
+    return this.width * this.height;
+  }
 }
-Rectangle.prototype.area = function() {
-  return this.width * this.height;
-};
 
 const square = new Rectangle(2, 2);
 const hasIn: boolean = _.hasIn("width", square);
@@ -427,13 +431,13 @@ const ksMaybe: Array<string> = _.keys(null)
 const ksi: Array<string> = _.keysIn(square);
 
 const xs = { x: 1, y: 2, z: 3 };
-const prependKeyAndDouble = (num, key, obj) => key + num * 2;
+const prependKeyAndDouble = (num: number, key: string, obj: { ... }) => key + num * 2;
 
 const obI: { [k: string]: string, ... } = _.mapObjIndexed(
   prependKeyAndDouble,
   xs
 );
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const obI2: { [k: string]: number, ... } = _.mapObjIndexed(
   prependKeyAndDouble,
   xs
@@ -441,33 +445,33 @@ const obI2: { [k: string]: number, ... } = _.mapObjIndexed(
 
 const ob1 = { a: 1 };
 const ob2 = { b: 3 };
-const ob3 = mergeRight(ob1, ob2);
-//$FlowExpectedError
+const ob3 = _.mergeRight(ob1, ob2);
+//$FlowExpectedError[incompatible-use]
 const propX = ob3.x;
 const propA = ob3.a;
-
-const mLeft: Object = _.mergeLeft({ 'age': 40 }, { 'name': 'fred', 'age': 10 });
-const mLeftName: string = mLeft.name;
-const mLeftAge: number = mLeft.age;
-const mLeft2: Object = _.mergeLeft({x: 0})({x: 5, y: 2});
-const mLeftX: number = mLeft2.x;
-const mLeftY: number = mLeft2.y;
 
 type User = {
   name: string,
   age: number,
   ...
 }
-const mRight: User = mergeRight({ 'name': 'fred', 'age': 10 }, { 'age': 40 });
-const mRightName: string = mRight.name;
-// $FlowExpectedError
-const mRightAge: number = mRight.name;
+const mLeft: User = _.mergeLeft({ 'age': 40 }, { 'name': 'fred', 'age': 10 });
+const mLeftName: string = mLeft.name;
+const mLeftAge: number = mLeft.age;
 type Point = {
   x: number,
   y: number,
   ...
 }
-const mRight2: Point = mergeRight({x: 0, y: 0})({y: 2});
+const mLeft2: Point = _.mergeLeft({x: 0})({x: 5, y: 2});
+const mLeftX: number = mLeft2.x;
+const mLeftY: number = mLeft2.y;
+
+const mRight: User = _.mergeRight({ 'name': 'fred', 'age': 10 }, { 'age': 40 });
+const mRightName: string = mRight.name;
+// $FlowExpectedError[incompatible-type]
+const mRightAge: number = mRight.name;
+const mRight2: Point = _.mergeRight({x: 0, y: 0})({y: 2});
 const mRightX: number = mRight2.x;
 const mRightY: number = mRight2.y;
 
@@ -492,7 +496,7 @@ const mDwith = _.mergeDeepWith(
 );
 const propmDwithB: boolean = mDwith.b;
 
-const concatValues = (k, l, r) => k == 'values' ? _.concat(l, r) : r
+const concatValues = (k: string, l: any, r: any) => k == 'values' ? _.concat(l, r) : r
 const mDwithKey = _.mergeDeepWithKey(
   concatValues,
   { a: true, c: { thing: 'foo', values: [10, 20] }},
@@ -517,7 +521,7 @@ const propB6: boolean = mDRight.b;
 const propB7: 15 = mDRight.values[0];
 
 const objA = _.objOf("a", false);
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const propAA: number = objA.a;
 
 const om: Object = _.omit(["a", "d", "h"], { a: 1, b: 2, c: 3, d: 4 });
@@ -539,28 +543,28 @@ describe('pick', () => {
     const a: number = pck.a;
     const d: string = pck.d;
 
-    //$FlowExpectedError
+    //$FlowExpectedError[prop-missing]
     const e = pck.e;
   });
   it('should fail with not existing props', () => {
-    //$FlowExpectedError
+    //$FlowExpectedError[prop-missing]
     const pck = _.pick(["b", "r"], { a: 1, b: 2, c: 3, d: '4' });
   });
 });
 
 
 const ooo = { a: 1, b: 2, A: 3, B: 4 };
-const isUpperCase = (val, key) => key.toUpperCase() === key;
+const isUpperCase = (val: number, key: string) => key.toUpperCase() === key;
 const pb: Object = _.pickBy(isUpperCase, ooo);
 
 const ppp: number = _.prop("x", { x: 100 });
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-call]
 const ppp1: number = _.prop("y", { x: 100 });
 const ppp2: number = _.prop("x")({ x: 100 });
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const ppp3: string = _.prop("x", { x: 100 });
 const ppp4: number = _.prop(_.__, { x: 100 })("x");
-//$FlowExpectedError
+//$FlowExpectedError[prop-missing]
 const ppp5: number = _.prop(_.__, { x: 100 })("y");
 const ppp6: number = _.prop("x", ({ x: 1, y: "a" }: {
   x: number,
@@ -568,7 +572,7 @@ const ppp6: number = _.prop("x", ({ x: 1, y: "a" }: {
   ...
 }));
 const ppp7: number = _.prop("x", ({ x: 1 }: { [string]: number, ... }));
-//$FlowExpectedError
+//$FlowExpectedError[incompatible-type]
 const ppp8: string = _.prop("x", ({ x: 1 }: { [string]: number, ... }));
 
 const alice = {
@@ -597,34 +601,34 @@ const pss2: Array<number | boolean> = _.props(
 );
 const pss3: Array<number> = _.props(["y"], { x: true, y: 2, z: "foo" });
 const pss4: Array<number> = _.props(["y"], ({ y: 2 }: { [string]: number, ... }));
-//$FlowExpectedError -- wrong key
+//$FlowExpectedError[prop-missing] -- wrong key
 const pssE1: Array<number | boolean> = _.props(["d", "y"], {
   x: true,
   y: 2,
   z: "foo"
 });
-//$FlowExpectedError -- wrong type
+//$FlowExpectedError[incompatible-type] -- wrong type
 const pssE2: Array<string | boolean> = _.props(["x", "y"], {
   x: true,
   y: 2,
   z: "foo"
 });
-//$FlowExpectedError -- wrong type on indexer value
+//$FlowExpectedError[incompatible-type] -- wrong type on indexer value
 const pssE3: Array<string> = _.props(["y"], ({ y: 2 }: { [string]: number, ... }));
 
 const top: Array<["a" | "b" | "c", number]> = _.toPairs({ a: 1, b: 2, c: 3 });
 
-//$FlowExpectedError
+//$FlowExpectedError[prop-missing]
 const topE: Array<["a" | "b" | "c" | "z", number]> = _.toPairs({
   a: 1,
   b: 2,
   c: 3
 });
 
-const F = function() {
-  this.x = "X";
-};
-F.prototype.y = "Y";
+class F {
+  x: string = "X";
+  y: string = "Y";
+}
 const f = new F();
 const topin = _.toPairsIn(f);
 
