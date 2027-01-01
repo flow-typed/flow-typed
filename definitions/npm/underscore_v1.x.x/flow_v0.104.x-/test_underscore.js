@@ -156,3 +156,9 @@ _({a: {t: 'a'}, b: {t: 'b'}}).findKey((v) => v.s === 'a');
 _({a: {t: 'a'}, b: {t: 'b'}}).findKey((v: { t: string, ... }, k: number) => (k === 1) && (v.t === 'a'));
 // $FlowExpectedError
 _({a: {t: 'a'}, b: {t: 'b'}}).findKey((v, k, o: { t: string, ... }) => k === 'a' && v.t === 'a' && o.t === v);
+
+// UnderscoreWrappedList used to be declared twice, each declaration missing some methods
+const wrappedFilter: Array<number> = _([1, 2, 3]).filter((v: number): boolean => v > 1);
+const wrappedFind: ?number = _([1, 2, 3]).find((v) => v === 2);
+const wrappedIsMatch: boolean = _([1, 2, 3]).isMatch({length: 3});
+const wrappedIsArray: boolean = _([1, 2, 3]).isArray();

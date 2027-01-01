@@ -107,3 +107,9 @@ var composedFail: (prop: {num: number}) => number = _.compose(
   (num: number) => num + '',
   (prop: {num: number}) => prop.num,
 );
+
+// UnderscoreWrappedList used to be declared twice, each declaration missing some methods
+const wrappedFilter: Array<number> = _([1, 2, 3]).filter((v: number): boolean => v > 1);
+const wrappedFind: ?number = _([1, 2, 3]).find((v) => v === 2);
+const wrappedIsMatch: boolean = _([1, 2, 3]).isMatch({length: 3});
+const wrappedIsArray: boolean = _([1, 2, 3]).isArray();
