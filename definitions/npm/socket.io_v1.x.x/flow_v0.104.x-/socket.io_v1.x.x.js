@@ -567,6 +567,15 @@ declare type SocketIO$Socket = {
   */
  in (room: string): SocketIO$Socket,
  /**
+  * Emits an event to this client
+  * @param event The event that we want to emit
+  * @param args Any number of optional arguments to pass with the event. If the
+  * last argument is a function, it will be called as an ack, with whatever data
+  * the client replies with. Acks are not supported when broadcasting
+  * @return  This Socket
+  */
+ emit(event: string, ...args: any[]): SocketIO$Socket,
+ /**
   * Sends a 'message' event
   * @see  emit( event, ...args )
   */

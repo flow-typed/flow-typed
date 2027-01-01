@@ -75,3 +75,14 @@ space.to('alpha').emit('testing', 1).send('hello');
 
 // $FlowExpectedError[incompatible-type]
 const notANumber: number = space.emit('testing');
+
+const onConnection = (socket: SocketIO$Socket) => {
+  const emittedSocket: SocketIO$Socket = socket.emit('testing', 1, {timeout: 30});
+  socket.emit('testing', 1);
+  socket.emit('testing', 1, (reply: string) => {});
+  socket.broadcast.to('alpha').emit('testing').send('hello');
+
+  // $FlowExpectedError[incompatible-type]
+  const notASocket: number = socket.emit('testing');
+};
+space.on('connection', onConnection);
