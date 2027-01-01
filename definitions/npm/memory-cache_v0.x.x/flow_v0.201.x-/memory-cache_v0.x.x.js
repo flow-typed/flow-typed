@@ -1,7 +1,7 @@
 declare module 'memory-cache' {
   declare class MemoryCache {
   	put(key: string, value: any, time?: number, timeoutCallback?: (key: string, value: any) => void): void;
-    : (key: string) => any;
+    get(key: string): any;
     del(key: string): boolean;
     clear(): void;
     size(): number;
