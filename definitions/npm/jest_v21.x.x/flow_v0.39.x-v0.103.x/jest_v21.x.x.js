@@ -568,7 +568,28 @@ type JestPrettyFormatOptions = {|
   |},
 |};
 
-type JestPrettyFormatPlugin = {
+type JestPrettyFormatConfig = {
+  callToJSON: boolean,
+  colors: JestPrettyFormatColors,
+  escapeRegex: boolean,
+  indent: string,
+  maxDepth: number,
+  min: boolean,
+  plugins: JestPrettyFormatPlugins,
+  printFunctionName: boolean,
+  spacingInner: string,
+  spacingOuter: string,
+};
+
+type JestPrettyFormatPrinter = (
+  val: any,
+  config: JestPrettyFormatConfig,
+  indentation: string,
+  depth: number,
+  refs: JestPrettyFormatRefs,
+) => string;
+
+type JestPrettyFormatOldPlugin = {
   print: (
     val: any,
     serialize: JestPrettyFormatPrint,
@@ -578,6 +599,20 @@ type JestPrettyFormatPlugin = {
   ) => string,
   test: any => boolean,
 };
+
+type JestPrettyFormatNewPlugin = {
+  serialize: (
+    val: any,
+    config: JestPrettyFormatConfig,
+    indentation: string,
+    depth: number,
+    refs: JestPrettyFormatRefs,
+    printer: JestPrettyFormatPrinter,
+  ) => string,
+  test: (val: any) => boolean,
+};
+
+type JestPrettyFormatPlugin = JestPrettyFormatOldPlugin | JestPrettyFormatNewPlugin;
 
 type JestPrettyFormatPlugins = Array<JestPrettyFormatPlugin>;
 
