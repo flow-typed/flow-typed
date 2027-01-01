@@ -236,6 +236,47 @@ declare class JQueryXHR {
   status?: number;
 
   /**
+   * Status text of the response
+   */
+  statusText?: string;
+
+  /**
+   * State of the request, as in XMLHttpRequest
+   */
+  readyState: number;
+
+  /**
+   * Get a response header, or null if it is missing or the request has not completed.
+   */
+  getResponseHeader(name: string): string | null;
+
+  /**
+   * Get all response headers as one string, or null if the request has not completed.
+   */
+  getAllResponseHeaders(): string | null;
+
+  /**
+   * Set a request header. Only has an effect before the request is sent, such as in beforeSend.
+   */
+  setRequestHeader(name: string, value: string): JQueryXHR;
+
+  /**
+   * Add callbacks to run when the response has the given status codes.
+   */
+  statusCode(map: { [code: string]: Function }): JQueryXHR;
+
+  /**
+   * Add a callback to run when the request finishes, whether it succeeds or fails.
+   */
+  always(
+    alwaysCallback: (
+      dataOrJqXHR: any,
+      textStatus: string,
+      jqXHROrErrorThrown: any
+    ) => any
+  ): JQueryXHR;
+
+  /**
    * A function to be called if the request fails.
    */
   error(xhr: JQueryXHR, textStatus: string, errorThrown: string): void;
