@@ -9,35 +9,47 @@ import {
 } from '../runTests';
 import {path} from '../../lib/node';
 
+const runTest = async (
+  mockConsole: boolean,
+  testPattern: string = 'regression-1385_v1.x.x',
+) => {
+  if (mockConsole) {
+    jest.spyOn(console, 'log').mockImplementation(jest.fn());
+  }
+  const args = {
+    testPatterns: [testPattern],
+    numberOfFlowVersions: 2, // this can be reduced to 1 when latest flow release is not ignored
+    path: path.join(__dirname, '__runTests-fixtures__'),
+  };
+  return await run(args);
+};
+
 describe('run-tests (command)', () => {
   describe('regression 1385', () => {
-    const origConsoleLog = console.log;
-    let status;
-    beforeEach(async () => {
-      (console: any).log = jest.fn();
-      const args = {
-        testPatterns: ['regression-1385_v1.x.x'],
-        numberOfFlowVersions: 2, //this can be reduced to 1 when latest flow release is not ignored
-        path: path.join(__dirname, '__runTests-fixtures__'),
-      };
-      status = await run(args);
-    }, 30000);
-
     afterEach(() => {
-      (console: any).log = origConsoleLog;
+      jest.resetAllMocks();
     });
 
+    // This first run is what fetches the flow release list and downloads the
+    // flow binaries it tests against, so it needs a generous timeout.
     it("returns error code if $FlowExpectedError test doesn't fail", async () => {
+      const status = await runTest(false);
       expect(status).toEqual(1);
-    });
+    }, 60000);
 
     it('console logs about unused suppression', async () => {
+      await runTest(true);
+
       const expectedError = `Unused suppression`;
       const calls = ((console.log: any): JestMockFn<any, any>).mock.calls;
       const lastErrorMsg = calls[calls.length - 1][1];
       expect(lastErrorMsg).toContain(expectedError);
     });
   });
+
+  it('runs definitions whose config has deps but no envDeps', async () => {
+    expect(await runTest(true, 'config-deps_v1.x.x')).toEqual(0);
+  }, 60000);
 
   describe('writeFlowConfig', () => {
     const fixtureBasePath = path.join(
@@ -67,7 +79,7 @@ describe('run-tests (command)', () => {
     });
 
     afterAll(() => {
-      fs.rmdirSync(testDir, {recursive: true});
+      fs.rmSync(testDir, {force: true, recursive: true});
     });
 
     it('writes the file correctly', async () => {
@@ -79,6 +91,7 @@ describe('run-tests (command)', () => {
         /.*cli\/src\/commands\/__tests__\/__util__\/tdd_framework\.js$/,
         '',
         '[options]',
+        'all=true',
         'include_warnings=true',
         'server.max_workers=0',
         '',
@@ -107,6 +120,7 @@ describe('run-tests (command)', () => {
         /.*cli\/src\/commands\/__tests__\/__util__\/tdd_framework\.js$/,
         '',
         '[options]',
+        'all=true',
         'include_warnings=true',
         'server.max_workers=0',
         '',
@@ -135,6 +149,7 @@ describe('run-tests (command)', () => {
         /.*cli\/src\/commands\/__tests__\/__util__\/tdd_framework\.js$/,
         '',
         '[options]',
+        'all=true',
         'include_warnings=true',
         'server.max_workers=0',
         '',
@@ -163,6 +178,7 @@ describe('run-tests (command)', () => {
         /.*cli\/src\/commands\/__tests__\/__util__\/tdd_framework\.js$/,
         '',
         '[options]',
+        'all=true',
         'include_warnings=true',
         'server.max_workers=0',
         '',
@@ -191,6 +207,7 @@ describe('run-tests (command)', () => {
         /.*cli\/src\/commands\/__tests__\/__util__\/tdd_framework\.js$/,
         '',
         '[options]',
+        'all=true',
         'include_warnings=true',
         'server.max_workers=0',
         '',
@@ -210,6 +227,77 @@ describe('run-tests (command)', () => {
       });
     });
 
+    it('drops options and ignores that modern flow versions reject', async () => {
+      const flowConfigSplit = await createFlowConfig('0.328.0');
+
+      const matches = [
+        '[libs]',
+        'def',
+        /.*cli\/src\/commands\/__tests__\/__util__\/tdd_framework\.js$/,
+        '',
+        '[options]',
+        'all=true',
+        'include_warnings=true',
+        'server.max_workers=1',
+        'exact_by_default=true',
+        // `sharedmemory.heap_size` was removed in 0.326.0
+        '',
+        '',
+        '',
+        '[ignore]',
+        // `[ignore]` globs cannot reach outside of the project root from 0.328.0
+        '',
+        '',
+        '[lints]',
+        '',
+        // `ambiguous-object-type` fires on Flow's own builtins from 0.315.0
+        '',
+      ];
+
+      matches.forEach((match, i) => {
+        expect(flowConfigSplit[i]).toMatch(match);
+      });
+      expect(flowConfigSplit).not.toContain('ambiguous-object-type=error');
+    });
+
+    it('keeps the ambiguous obj lint below 0.315.0', async () => {
+      const flowConfigSplit = await createFlowConfig('0.314.0');
+
+      expect(flowConfigSplit).toContain('exact_by_default=true');
+      expect(flowConfigSplit).toContain('ambiguous-object-type=error');
+    });
+
+    it('drops the ambiguous obj lint from 0.315.0', async () => {
+      const flowConfigSplit = await createFlowConfig('0.315.0');
+
+      expect(flowConfigSplit).toContain('exact_by_default=true');
+      expect(flowConfigSplit).not.toContain('ambiguous-object-type=error');
+    });
+
+    it('drops exact_by_default and its lint from 0.335.0', async () => {
+      const flowConfigSplit = await createFlowConfig('0.335.0');
+
+      expect(flowConfigSplit).not.toContain('exact_by_default=true');
+      expect(flowConfigSplit).not.toContain('ambiguous-object-type=error');
+    });
+
+    it('keeps the options that flow versions below 0.319.0 accept', async () => {
+      const flowConfigSplit = await createFlowConfig('0.318.0');
+
+      expect(flowConfigSplit[7]).toBe('server.max_workers=0');
+      expect(flowConfigSplit[9]).toBe('sharedmemory.heap_size=3221225472');
+      expect(flowConfigSplit[13]).toMatch(/.*\/cli\/node_modules$/);
+    });
+
+    it('only writes the heap size for flow versions that accept it', async () => {
+      const heapSize = 'sharedmemory.heap_size=3221225472';
+
+      expect(await createFlowConfig('0.85.0')).not.toContain(heapSize);
+      expect(await createFlowConfig('0.86.0')).toContain(heapSize);
+      expect(await createFlowConfig('0.325.0')).toContain(heapSize);
+      expect(await createFlowConfig('0.326.0')).not.toContain(heapSize);
+    });
+
     it('writes the dependency definitions correctly', async () => {
       const flowConfigSplit = await createFlowConfig('0.183.0', [
         'dep-1',
@@ -224,6 +312,7 @@ describe('run-tests (command)', () => {
         /.*cli\/src\/commands\/__tests__\/__util__\/tdd_framework\.js$/,
         '',
         '[options]',
+        'all=true',
         'include_warnings=true',
         'server.max_workers=0',
         '',
@@ -400,6 +489,34 @@ describe('run-tests (command)', () => {
         'v0.188.1',
         'v0.188.0',
       ]);
+    });
+
+    it('returns every version when there are fewer than requested', () => {
+      expect(
+        selectFlowTestVersions(
+          ['v0.193.0', 'v0.192.0'],
+          {
+            kind: 'ranged',
+            lower: {major: 0, minor: 104, patch: 'x', prerel: null},
+            upper: null,
+          },
+          15,
+        ),
+      ).toEqual(['v0.193.0', 'v0.192.0']);
+    });
+
+    it('returns no versions when there are none', () => {
+      expect(
+        selectFlowTestVersions(
+          [],
+          {
+            kind: 'ranged',
+            lower: {major: 0, minor: 104, patch: 'x', prerel: null},
+            upper: null,
+          },
+          15,
+        ),
+      ).toEqual([]);
     });
 
     it('returns versions only within set range', () => {

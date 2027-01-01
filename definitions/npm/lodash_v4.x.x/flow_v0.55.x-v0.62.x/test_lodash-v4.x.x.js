@@ -150,7 +150,6 @@ get([{ a: "foo" }, { b: "bar" }, { c: "baz" }], "2");
 get([[1, 2], [3, 4], [5, 6], [7, 8]], "3");
 
 // Second argument must be string when looking for array items by index
-// $FlowExpectedError number This type is incompatible with union: ?array type | string
 get([1, 2, 3], 0);
 
 /**

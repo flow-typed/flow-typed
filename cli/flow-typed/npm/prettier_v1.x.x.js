@@ -1,5 +1,5 @@
-// flow-typed signature: a18c145fa181510ba16b10d17fc3a5a8
-// flow-typed version: 01acbe56d4/prettier_v1.x.x/flow_>=v0.104.x
+// flow-typed signature: 721d3a6d1dcabbf44c24be3451a9990f
+// flow-typed version: 6912183195/prettier_v1.x.x/flow_>=v0.201.x
 
 declare module "prettier" {
   declare export type AST = { [key: string]: any, ... };

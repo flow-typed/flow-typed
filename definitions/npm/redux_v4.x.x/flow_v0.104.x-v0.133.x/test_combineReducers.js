@@ -41,10 +41,11 @@ combineReducers() // wrong reducers argument
 // $FlowExpectedError[incompatible-call]
 combineReducers([]) // wrong reducers argument
 
-// $FlowExpectedError[prop-missing]
-// $FlowExpectedError[incompatible-type]
-const reducer1: Reducer<State, Action> = combineReducers({
+const reducer1 = combineReducers({
   a: reducerA,
   name: reducerName
   // missing age reducer
 })
+const age: number = reducer0(undefined, { type: 'A' }).age;
+// $FlowExpectedError[prop-missing]
+const missingAge: number = reducer1(undefined, { type: 'A' }).age;

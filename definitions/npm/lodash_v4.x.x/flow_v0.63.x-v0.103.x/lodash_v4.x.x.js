@@ -152,6 +152,14 @@ declare module "lodash" {
     flush: () => mixed
   };
 
+  declare interface MemoizeCache<R> {
+    clear(): void;
+    delete(key: any): boolean;
+    get(key: any): R | void;
+    has(key: any): boolean;
+    set(key: any, value: R): MemoizeCache<R>;
+  }
+
   declare type DebounceOptions = {
     leading?: boolean,
     maxWait?: number,
@@ -796,7 +804,10 @@ declare module "lodash" {
     defer(func: (...any[]) => any, ...args?: Array<any>): TimeoutID;
     delay(func: Function, wait: number, ...args?: Array<any>): TimeoutID;
     flip<R>(func: (...any[]) => R): (...any[]) => R;
-    memoize<A, R>(func: (...A) => R, resolver?: (...A) => any): (...A) => R;
+    memoize<A, R>(
+      func: (...A) => R,
+      resolver?: (...A) => any
+    ): { (...A): R, cache: MemoizeCache<R> };
     negate<A, R>(predicate: (...A) => R): (...A) => boolean;
     once<F: (...any[]) => any>(func: F): F;
     overArgs(func?: ?Function, ...transforms?: Array<Function>): Function;
@@ -1606,6 +1617,14 @@ declare module "lodash/fp" {
     separator?: RegExp | string
   };
 
+  declare interface MemoizeCache<R> {
+    clear(): void;
+    delete(key: any): boolean;
+    get(key: any): R | void;
+    has(key: any): boolean;
+    set(key: any, value: R): MemoizeCache<R>;
+  }
+
   declare type DebounceOptions = {
     leading?: boolean,
     maxWait?: number,
@@ -2368,7 +2387,7 @@ declare module "lodash/fp" {
     delay(wait: number): (func: Function) => TimeoutID;
     delay(wait: number, func: Function): TimeoutID;
     flip(func: Function): Function;
-    memoize<F: Function>(func: F): F;
+    memoize<F: Function>(func: F): F & { cache: MemoizeCache<any> };
     negate<A, R>(predicate: (...A) => R): (...A) => boolean;
     complement(predicate: Function): Function;
     once(func: Function): Function;

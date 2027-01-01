@@ -1,5 +1,6 @@
 // @flow
 jest.enableAutomock();
+jest.unmock('js-yaml');
 jest.unmock('../libDefs.js');
 jest.unmock('../semver.js');
 jest.unmock('semver');
@@ -8,6 +9,7 @@ jest.unmock('../flowVersion');
 jest.unmock('colors/lib/styles');
 jest.unmock('wrappy');
 
+import type {LibDef} from '../libDefs';
 import {fs} from '../node.js';
 
 import {
@@ -28,8 +30,8 @@ import {cloneInto, rebaseRepoMainline} from '../git.js';
  * Jest's process of mocking in place fools Flow, so we use this as an explicit
  * escape hatch when we need to side-step Flow.
  */
-function _mock(mockFn) {
-  return (mockFn: any);
+function _mock(mockFn: any) {
+  return (mockFn: JestMockFn<any, any>);
 }
 
 describe('libDefs', () => {
@@ -116,7 +118,11 @@ describe('libDefs', () => {
   });
 
   describe('filterLibDefs', () => {
-    function _generateMockLibdef(name, verStr, flowVerStr) {
+    function _generateMockLibdef(
+      name: string,
+      verStr: string,
+      flowVerStr: string,
+    ): LibDef {
       return {
         pkgName: name,
         pkgVersionStr: verStr,

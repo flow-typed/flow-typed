@@ -36,13 +36,10 @@ const letters = _.split("", "abcABCaaaBBc");
 const countB = _.countBy(_.compose(_.toString, Math.floor))(numbers);
 const countB1: { [k: string]: number, ... } = _.countBy(_.toLower)(letters);
 const diff: Array<number> = _.difference([1, 2, 3, 4], [7, 6, 5, 4, 3]);
-//$FlowExpectedError
-const diff1: Array<string> = _.difference(
-  ["1", "2", "3", "4"],
-  [7, 6, 5, 4, 3]
-);
+//$FlowExpectedError[incompatible-type]
+const diff1: Array<string> = _.difference(["1", "2", "3", "4"], [7, 6, 5, 4, 3]);
 
-const cmp = (x, y) => x.a === y.a;
+const cmp = (x: { a: number, ... }, y: { a: number, ... }) => x.a === y.a;
 const l1 = [{ a: 1 }, { a: 2 }, { a: 3 }];
 const l2 = [{ a: 3 }, { a: 4 }];
 const diff2 = _.differenceWith(cmp, l1, l2);
@@ -113,14 +110,14 @@ describe('gt', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gt('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gt(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gt(() => 1, () => 2)
   })
 })
@@ -143,14 +140,14 @@ describe('gte', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gte('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gte(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     gte(() => 1, () => 2)
   })
 })
@@ -173,14 +170,14 @@ describe('lt', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lt('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lt(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lt(() => 1, () => 2)
   })
 })
@@ -203,14 +200,14 @@ describe('lte', () => {
   })
 
   it('does not work with mixed numbers and strings', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lte('a', 1)
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lte(1, 'a')
   })
 
   it('does not work with functions', () => {
-    // $FlowExpectedError
+    // $FlowExpectedError[incompatible-call]
     lte(() => 1, () => 2)
   })
 })
@@ -260,7 +257,7 @@ const propEqResult2c: boolean = _.propEq("bar")("always false", propEqObj);
 const propEqResult2d: boolean = _.propEq("bar", "always false")(propEqObj);
 
 // The property name must be a property on the object supplied.
-// $FlowExpectedError
+// $FlowExpectedError[incompatible-call]
 const propEqResultError: boolean = _.propEq("missing", 1, propEqObj);
 
 // propEq must work with key value pairs.
@@ -286,8 +283,8 @@ const sortWithData = [
   {name: 'bob', age: 30},
   {name: 'clara', age: 40}
 ];
-const descAge = (l, r) => l.age < r.age ? -1 : 1;
-const ascName = (l, r) => l.name < r.name ? -1 : 1;
+const descAge = (l: { age: number, ... }, r: { age: number, ... }) => l.age < r.age ? -1 : 1;
+const ascName = (l: { name: string, ... }, r: { name: string, ... }) => l.name < r.name ? -1 : 1;
 _.sortWith([descAge, ascName], sortWithData);
 _.sortWith([descAge, ascName])(sortWithData);
 

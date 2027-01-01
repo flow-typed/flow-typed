@@ -1,6 +1,6 @@
 // @flow
 import whichCb from 'which';
-import simpleGit from 'simple-git';
+import {simpleGit} from 'simple-git';
 
 import {child_process} from './node';
 
@@ -38,7 +38,7 @@ async function getGitPath() {
   }
 }
 
-function which(executable): Promise<string> {
+function which(executable: string): Promise<string> {
   return new Promise((res, rej) => {
     whichCb(executable, (err, resolvedPath) => {
       if (err) {

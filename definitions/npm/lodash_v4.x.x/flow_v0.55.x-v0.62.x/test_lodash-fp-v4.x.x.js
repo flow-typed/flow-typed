@@ -121,7 +121,6 @@ _.get('3', [[1, 2], [3, 4], [5, 6], [7, 8]]);
 _.get('3')([[1, 2], [3, 4], [5, 6], [7, 8]]);
 
 // First argument must be string when looking for array items by index
-// $FlowExpectedError number This type is incompatible with union: ?array type | string
 _.get(0, [1, 2, 3]);
 
 

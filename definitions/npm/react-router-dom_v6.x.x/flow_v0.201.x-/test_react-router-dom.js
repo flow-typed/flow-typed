@@ -1,7 +1,8 @@
 // @flow
-import React from 'react';
+import * as React from 'react';
 import {
   createBrowserRouter,
+  createHashRouter,
   createMemoryRouter,
   createRoutesFromChildren,
   RouterProvider,
@@ -19,6 +20,7 @@ import {
   Outlet,
   Route,
   Routes,
+  ScrollRestoration,
   useHistory,
   useLocation,
   useNavigate,
@@ -30,6 +32,9 @@ import {
   useRouteError,
   useLoaderData,
   useSearchParams,
+  UNSAFE_NavigationContext,
+  UNSAFE_LocationContext,
+  UNSAFE_RouteContext,
 } from 'react-router-dom';
 import type {
   AgnosticRouteMatch,
@@ -42,8 +47,12 @@ import type {
   Params,
   RemixRouter,
   RouterNavigateOptions,
+  Navigator,
+  NavigationContextObject,
+  LocationContextObject,
+  RouteContextObject,
 } from 'react-router-dom';
-import { it, describe } from 'flow-typed-test';
+import { it, test, describe } from 'flow-typed-test';
 
 describe('react-router-dom', () => {
   // ----------------------------------/
@@ -555,14 +564,14 @@ describe('react-router-dom', () => {
   // ----------------------------------/
 
   describe('RouterProvider use case', () => {
-    it('works', () => {
-      const router = createBrowserRouter([
-        {
-          path: '/',
-          element: <div>Hello world!</div>,
-        },
-      ]);
+    const router = createBrowserRouter([
+      {
+        path: '/',
+        element: <div>Hello world!</div>,
+      },
+    ]);
 
+    it('works', () => {
       () => <RouterProvider router={router} />;
 
       () => (
@@ -573,6 +582,46 @@ describe('react-router-dom', () => {
               element: <div>Hello world!</div>,
             },
           ])}
+        />
+      );
+    });
+
+    test('future', () => {
+      () => (
+        <RouterProvider
+          router={router}
+          // $FlowExpectedError[prop-missing]
+          future={{}}
+        />
+      );
+
+      () => (
+        <RouterProvider
+          router={router}
+          future={{
+            v7_startTransition: true,
+          }}
+        />
+      );
+
+      () => (
+        <RouterProvider
+          router={router}
+          future={{
+            // $FlowExpectedError[incompatible-type]
+            v7_startTransition: '123',
+          }}
+        />
+      );
+
+      () => (
+        // $FlowExpectedError[prop-missing]
+        <RouterProvider
+          router={router}
+          // $FlowExpectedError[prop-missing]
+          future={{
+            foo: 'bar',
+          }}
         />
       );
     });
@@ -611,6 +660,47 @@ describe('react-router-dom', () => {
         },
       });
       createBrowserRouter([], {
+        hydrationData: {
+          // $FlowExpectedError[incompatible-call]
+          loaderData: null,
+        },
+      });
+    });
+
+    it('catches createHashRouter error usages', () => {
+      // $FlowExpectedError[incompatible-call]
+      createHashRouter();
+      // $FlowExpectedError[incompatible-cast]
+      (createHashRouter([]): string);
+      // $FlowExpectedError[incompatible-call]
+      createHashRouter('test');
+
+      createHashRouter([], {});
+      createHashRouter([], {
+        basename: 'test',
+        future: {
+          v7_normalizeFormMethod: true,
+        },
+        hydrationData: {
+          loaderData: { a: 1 },
+          actionData: { a: 1 },
+          errors: null,
+        },
+        window: {},
+      });
+
+      createHashRouter([], {
+        // $FlowExpectedError[incompatible-call]
+        basename: 1,
+      });
+      // $FlowExpectedError[prop-missing]
+      createHashRouter([], {
+        // $FlowExpectedError[prop-missing]
+        future: {
+          a: 1,
+        },
+      });
+      createHashRouter([], {
         hydrationData: {
           // $FlowExpectedError[incompatible-call]
           loaderData: null,
@@ -961,6 +1051,160 @@ describe('react-router-dom', () => {
     });
   });
 
+  describe('UNSAFE_ contexts', () => {
+    test('UNSAFE_NavigationContext', () => {
+      const Comp = ({ context }: {| context: NavigationContextObject |}) => {
+        return (
+          <UNSAFE_NavigationContext.Provider value={context}>
+            <div></div>
+          </UNSAFE_NavigationContext.Provider>
+        );
+      };
+
+      declare var nav: Navigator;
+
+      const A = (<Comp
+        context={{
+          basename: 'test',
+          navigator: nav,
+          static: false,
+          future: {
+            v7_relativeSplatPath: true,
+          },
+        }}
+      />);
+      const B = (<Comp
+        // $FlowExpectedError[prop-missing]
+        context={{}}
+      />);
+      const C = (<Comp
+        context={{
+          // $FlowExpectedError[incompatible-type]
+          basename: 123,
+          navigator: nav,
+          static: false,
+          future: {
+            v7_relativeSplatPath: true,
+          },
+        }}
+      />);
+      const D = (<Comp
+        context={{
+          basename: 'test',
+          // $FlowExpectedError[incompatible-type]
+          navigator: 'test',
+          static: false,
+          future: {
+            v7_relativeSplatPath: true,
+          },
+        }}
+      />);
+      const E = (<Comp
+        context={{
+          basename: 'test',
+          navigator: nav,
+          // $FlowExpectedError[incompatible-type]
+          static: 123,
+          future: {
+            v7_relativeSplatPath: true,
+          },
+        }}
+      />);
+      const F = (<Comp
+        context={{
+          basename: 'test',
+          navigator: nav,
+          static: false,
+          // $FlowExpectedError[prop-missing]
+          future: {},
+        }}
+      />);
+    });
+
+    test('UNSAFE_LocationContext', () => {
+      const Comp = ({ context }: {| context: LocationContextObject |}) => {
+        return (
+          <UNSAFE_LocationContext.Provider value={context}>
+            <div></div>
+          </UNSAFE_LocationContext.Provider>
+        );
+      };
+
+      declare var location: Location;
+
+      const A = (<Comp
+        context={{
+          location: location,
+          navigationType: 'PUSH',
+        }}
+      />);
+      const B = (<Comp
+        // $FlowExpectedError[prop-missing]
+        context={{}}
+      />);
+      const C = (<Comp
+        context={{
+          // $FlowExpectedError[incompatible-type]
+          location: 'test',
+          navigationType: 'PUSH',
+        }}
+      />);
+      const D = (<Comp
+        context={{
+          location: location,
+          // $FlowExpectedError[incompatible-type]
+          navigationType: 'PASS',
+        }}
+      />);
+    });
+
+    test('UNSAFE_RouteContext', () => {
+      const Comp = ({ context }: {| context: RouteContextObject |}) => {
+        return (
+          <UNSAFE_RouteContext.Provider value={context}>
+            <div></div>
+          </UNSAFE_RouteContext.Provider>
+        );
+      };
+
+      const A = (<Comp
+        context={{
+          outlet: <div></div>,
+          matches: [],
+          isDataRoute: true,
+        }}
+      />);
+      const B = (<Comp
+        // $FlowExpectedError[prop-missing]
+        context={{}}
+      />);
+      const C = (<Comp
+        context={{
+          // $FlowExpectedError[incompatible-type]
+          outlet: HTMLElement,
+          matches: [],
+          isDataRoute: true,
+        }}
+      />);
+      const D = (<Comp
+        context={{
+          outlet: <div></div>,
+          // $FlowExpectedError[incompatible-type]
+          matches: 'test',
+          isDataRoute: true,
+        }}
+      />);
+      const E = (<Comp
+        context={{
+          outlet: <div></div>,
+          matches: ['test'],
+          // $FlowExpectedError[incompatible-type]
+          isDataRoute: 'test',
+        }}
+      />);
+    });
+  });
+
   describe('RemixRouter', () => {
     it('works', () => {
       const router: RemixRouter = {
@@ -978,6 +1222,77 @@ describe('react-router-dom', () => {
       const router: RemixRouter = {
         foo: '',
       };
+    });
+  });
+
+  describe('ScrollRestoration', () => {
+    test('default', () => {
+      const Comp = () => (
+        <ScrollRestoration />
+      );
+    });
+
+    test('getKey', () => {
+      const Comp = () => (
+        <ScrollRestoration
+          getKey={(location, matches) => {
+            // default behavior
+            return location.key;
+          }}
+        />
+      );
+
+      const FailProp = () => (
+        <ScrollRestoration
+          // $FlowExpectedError[incompatible-type]
+          getKey="test"
+        />
+      );
+
+      const FailReturn = () => (
+        <ScrollRestoration
+          getKey={(location, matches) => {
+            // $FlowExpectedError[incompatible-type]
+            return 1;
+          }}
+        />
+      );
+
+      const Pathname = () => (
+        <ScrollRestoration
+          getKey={(location, matches) => {
+            return location.pathname;
+          }}
+        />
+      );
+
+      const Complex = () => (
+        <ScrollRestoration
+          getKey={(location, matches) => {
+            const paths = ["/home", "/notifications"];
+            return paths.includes(location.pathname)
+              ? // home and notifications restore by pathname
+                location.pathname
+              : // everything else by location like the browser
+                location.key;
+          }}
+        />
+      )
+    });
+
+    test('storageKey', () => {
+      const Comp = () => (
+        <ScrollRestoration
+          storageKey="test"
+        />
+      );
+
+      const Fail = () => (
+        <ScrollRestoration
+          // $FlowExpectedError[incompatible-type]
+          storageKey={1}
+        />
+      );
     });
   });
 });

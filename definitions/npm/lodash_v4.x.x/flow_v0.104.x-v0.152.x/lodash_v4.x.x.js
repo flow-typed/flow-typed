@@ -154,6 +154,14 @@ declare module "lodash" {
     ...
   };
 
+  declare interface MemoizeCache<R> {
+    clear(): void;
+    delete(key: any): boolean;
+    get(key: any): R | void;
+    has(key: any): boolean;
+    set(key: any, value: R): MemoizeCache<R>;
+  }
+
   declare type DebounceOptions = {
     leading?: boolean,
     maxWait?: number,
@@ -551,7 +559,7 @@ declare module "lodash" {
 
     // Collection
     countBy<T>(array: $ReadOnlyArray<T>, iteratee?: ?ValueOnlyIteratee<T>): { [string]: number, ... };
-    countBy<T>(array: void | null, iteratee?: ?ValueOnlyIteratee<T>): {...};
+    countBy<T>(array: void | null, iteratee?: ?ValueOnlyIteratee<T>): { [string]: number, ... };
     countBy(string: string, iteratee?: ?ValueOnlyIteratee<string>): { [string]: number, ... };
     countBy<T>(object: ReadOnlyIndexerObject<T>, iteratee?: ?ValueOnlyIteratee<T>): { [string]: number, ... };
     // alias of _.forEach
@@ -562,7 +570,7 @@ declare module "lodash" {
     every(str: string, iteratee?: ?Iteratee<string>): boolean;
     every<A, T: ReadOnlyIndexerObject<A>>(object: T, iteratee?: OIterateeWithResult<A, string, T, any>): boolean;
     filter<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>): Array<T>;
-    filter<A, T: ReadOnlyIndexerObject<A>>(
+    filter<A, T: ?ReadOnlyIndexerObject<A>>(
       object: T,
       predicate?: OPredicate<A, T>
     ): Array<A>;
@@ -576,7 +584,7 @@ declare module "lodash" {
       predicate?: ?Predicate<T>,
       fromIndex?: ?number
     ): void;
-    find<R, A, T: ReadOnlyIndexerObject<A>>(
+    find<R, A, T: ?ReadOnlyIndexerObject<A>>(
       object: T,
       predicate?: ?OPredicate<A, T>,
       fromIndex?: ?number
@@ -591,7 +599,7 @@ declare module "lodash" {
       predicate?: ?Predicate<T>,
       fromIndex?: ?number
     ): void;
-    findLast<R, A, T: ReadOnlyIndexerObject<A>>(
+    findLast<R, A, T: ?ReadOnlyIndexerObject<A>>(
       object: T,
       predicate?: ?OPredicate<A, T>,
       fromIndex?: ?number
@@ -746,7 +754,7 @@ declare module "lodash" {
       accumulator?: ?U
     ): U;
     reject<T>(array?: ?$ReadOnlyArray<T>, predicate?: ?Predicate<T>): Array<T>;
-    reject<A, T: ReadOnlyIndexerObject<A>>(
+    reject<A, T: ?ReadOnlyIndexerObject<A>>(
       object?: ?T,
       predicate?: ?OPredicate<A, T>
     ): Array<A>;
@@ -797,7 +805,10 @@ declare module "lodash" {
     defer(func: (...$ReadOnlyArray<any>) => any, ...args?: $ReadOnlyArray<any>): TimeoutID;
     delay(func: Function, wait: number, ...args?: $ReadOnlyArray<any>): TimeoutID;
     flip<R>(func: (...$ReadOnlyArray<any>) => R): (...Array<any>) => R;
-    memoize<A, R>(func: (...A) => R, resolver?: (...A) => any): (...A) => R;
+    memoize<A, R>(
+      func: (...A) => R,
+      resolver?: (...A) => any
+    ): { (...A): R, cache: MemoizeCache<R>, ... };
     negate<A, R>(predicate: (...A) => R): (...A) => boolean;
     once<F: (...$ReadOnlyArray<any>) => any>(func: F): F;
     overArgs(func?: ?Function, ...transforms?: $ReadOnlyArray<Function>): Function;
@@ -1611,6 +1622,14 @@ declare module "lodash/fp" {
     ...
   };
 
+  declare interface MemoizeCache<R> {
+    clear(): void;
+    delete(key: any): boolean;
+    get(key: any): R | void;
+    has(key: any): boolean;
+    set(key: any, value: R): MemoizeCache<R>;
+  }
+
   declare type DebounceOptions = {
     leading?: boolean,
     maxWait?: number,
@@ -2384,7 +2403,7 @@ declare module "lodash/fp" {
     delay(wait: number): (func: Function) => TimeoutID;
     delay(wait: number, func: Function): TimeoutID;
     flip(func: Function): Function;
-    memoize<F: Function>(func: F): F;
+    memoize<F: Function>(func: F): F & { cache: MemoizeCache<any>, ... };
     negate<A, R>(predicate: (...A) => R): (...A) => boolean;
     complement(predicate: Function): Function;
     once(func: Function): Function;

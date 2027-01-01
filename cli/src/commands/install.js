@@ -9,7 +9,13 @@ import {
   CACHE_REPO_EXPIRY,
 } from '../lib/cacheRepoUtils';
 import {signCodeStream, verifySignedCode} from '../lib/codeSign';
-import {getEnvDefs, findEnvDef, getEnvDefVersionHash} from '../lib/envDefs';
+import {
+  getEnvDefs,
+  findEnvDef,
+  findUnusedEnvs,
+  getEnvDefVersionHash,
+  withEnvDeps,
+} from '../lib/envDefs';
 import {copyFile, mkdirp} from '../lib/fileUtils';
 import {findFlowRoot} from '../lib/flowProjectUtils';
 import {
@@ -17,7 +23,7 @@ import {
   determineFlowSpecificVersion,
   type FlowVersion,
 } from '../lib/flowVersion';
-import {getFtConfig, type FtConfig} from '../lib/ftConfig';
+import {getFtConfig, getIgnoreDefs, type FtConfig} from '../lib/ftConfig';
 import {fs, path, child_process} from '../lib/node';
 import {
   findNpmLibDef,
@@ -180,7 +186,7 @@ export async function run(args: Args): Promise<number> {
 
   const useCacheUntil = Number(args.useCacheUntil) || CACHE_REPO_EXPIRY;
 
-  const npmLibDefResult = await installNpmLibDefs({
+  const {status: npmLibDefResult, dependencyEnvs} = await installNpmLibDefs({
     cwd,
     flowVersion,
     explicitLibDefs,
@@ -198,14 +204,17 @@ export async function run(args: Args): Promise<number> {
   }
 
   // Must be after `installNpmLibDefs` to ensure cache is updated first
-  if (ftConfig) {
+  if (ftConfig?.env || dependencyEnvs.length > 0) {
     const envLibDefResult = await installEnvLibDefs(
-      ftConfig,
+      [...new Set([...(ftConfig?.env ?? []), ...dependencyEnvs])],
       flowVersion,
       cwd,
       libdefDir,
       useCacheUntil,
       Boolean(args.overwrite),
+      getIgnoreDefs(cwd, libdefDir, ftConfig),
+      // Envs that other packages ask for are only all known in a full install
+      explicitLibDefs.length === 0,
     );
     if (envLibDefResult !== 0) {
       return envLibDefResult;
@@ -226,12 +235,14 @@ export async function run(args: Args): Promise<number> {
 }
 
 async function installEnvLibDefs(
-  {env}: FtConfig,
+  env: Array<string>,
   flowVersion: FlowVersion,
-  flowProjectRoot,
-  libdefDir,
+  flowProjectRoot: string,
+  libdefDir: string,
   useCacheUntil: number,
   overwrite: boolean,
+  ignoreDefs: Array<string>,
+  reportUnused: boolean,
 ): Promise<number> {
   if (env) {
     console.log(
@@ -259,11 +270,19 @@ async function installEnvLibDefs(
     );
     await mkdirp(flowTypedDirPath);
 
+    const allEnvs = withEnvDeps(
+      env,
+      flowVersion,
+      useCacheUntil,
+      envDefs,
+      ignoreDefs,
+    );
+
     // Go through each env and try to install a libdef of the same name
     // for the given flow version,
     // if none is found throw a warning and continue. We shouldn't block the user.
     await Promise.all(
-      env.map(async en => {
+      allEnvs.map(async en => {
         if (typeof en === 'string') {
           const def = await findEnvDef(en, flowVersion, useCacheUntil, envDefs);
 
@@ -274,7 +293,10 @@ async function installEnvLibDefs(
             if (envAlreadyInstalled) {
               const localFile = fs.readFileSync(defLocalPath, 'utf-8');
 
-              if (!verifySignedCode(localFile) && !overwrite) {
+              // Nobody asked for an env that is only here as a dependency, so
+              // never replace a file of the user's with it.
+              const isListed = env.includes(en);
+              if (!verifySignedCode(localFile) && !(overwrite && isListed)) {
                 listItem(
                   en,
                   colors.red(
@@ -290,7 +312,9 @@ async function installEnvLibDefs(
                     `Read more at https://github.com/flow-typed/flow-typed/blob/main/CONTRIBUTING.md`,
                   ),
                   colors.yellow(
-                    `Use --overwrite to overwrite the existing env defs.`,
+                    isListed
+                      ? `Use --overwrite to overwrite the existing env defs.`
+                      : `It was kept because another env needs ${en}. To replace it, delete the file and install again.`,
                   ),
                 );
                 return;
@@ -323,6 +347,25 @@ async function installEnvLibDefs(
         }
       }),
     );
+
+    if (reportUnused) {
+      const unusedEnvs = await findUnusedEnvs(
+        flowTypedDirPath,
+        allEnvs,
+        envDefs,
+      );
+      unusedEnvs.forEach(en => {
+        const defLocalPath = path.join(flowTypedDirPath, `${en}.js`);
+        listItem(
+          en,
+          colors.yellow(
+            `No longer needed with your config and version of flow, but flow still loads it. You can delete .${
+              path.sep
+            }${path.relative(flowProjectRoot, defLocalPath)}`,
+          ),
+        );
+      });
+    }
   }
 
   return 0;
@@ -354,7 +397,10 @@ async function installNpmLibDefs({
   ignoreDeps,
   useCacheUntil,
   ftConfig = {},
-}: installNpmLibDefsArgs): Promise<number> {
+}: installNpmLibDefsArgs): Promise<{|
+  status: number,
+  dependencyEnvs: Array<string>,
+|}> {
   const flowProjectRoot = await findFlowRoot(cwd);
   if (flowProjectRoot === null) {
     console.error(
@@ -362,29 +408,17 @@ async function installNpmLibDefs({
         "it's parent dirs!\n" +
         'Please run this command from within a Flow project.',
     );
-    return 1;
+    return {
+      status: 1,
+      dependencyEnvs: [],
+    };
   }
 
   const libdefsToSearchFor: Map<string, string> = new Map();
 
-  let ignoreDefs;
+  const ignoreDefs = getIgnoreDefs(cwd, libdefDir, ftConfig);
 
-  if (Array.isArray(ftConfig.ignore)) {
-    ignoreDefs = ftConfig.ignore;
-  } else {
-    try {
-      ignoreDefs = fs
-        .readFileSync(path.join(cwd, libdefDir, '.ignore'), 'utf-8')
-        .replace(/"/g, '')
-        .split('\n');
-    } catch (err) {
-      // If the error is unrelated to file not existing we should continue throwing
-      if (err.code !== 'ENOENT') {
-        throw err;
-      }
-      ignoreDefs = [];
-    }
-  }
+  let workspacesPkgJsonData;
 
   // If a specific pkg/version was specified, only add those packages.
   // Otherwise, extract dependencies from the package.json
@@ -394,7 +428,8 @@ async function installNpmLibDefs({
       const termMatches = term.match(/(@[^@\/]+\/)?([^@]+)@(.+)/);
       if (termMatches == null) {
         const pkgJsonData = await getPackageJsonData(cwd);
-        const workspacesPkgJsonData = await findWorkspacesPackages(
+        workspacesPkgJsonData = await findWorkspacesPackages(
+          cwd,
           pkgJsonData,
           ftConfig,
         );
@@ -412,7 +447,10 @@ async function installNpmLibDefs({
             'ERROR: Package not found from package.json.\n' +
               'Please specify version for the package in the format of `foo@1.2.3`',
           );
-          return 1;
+          return {
+            status: 1,
+            dependencyEnvs: [],
+          };
         }
       } else {
         const [_, npmScope, pkgName, pkgVerStr] = termMatches;
@@ -423,7 +461,8 @@ async function installNpmLibDefs({
     console.log(`• Searching for ${libdefsToSearchFor.size} libdefs...`);
   } else {
     const pkgJsonData = await getPackageJsonData(cwd);
-    const workspacesPkgJsonData = await findWorkspacesPackages(
+    workspacesPkgJsonData = await findWorkspacesPackages(
+      cwd,
       pkgJsonData,
       ftConfig,
     );
@@ -441,7 +480,10 @@ async function installNpmLibDefs({
       console.error(
         "No dependencies were found in this project's package.json!",
       );
-      return 0;
+      return {
+        status: 0,
+        dependencyEnvs: [],
+      };
     }
 
     if (verbose) {
@@ -524,15 +566,37 @@ async function installNpmLibDefs({
 
   const pnpResolver = await loadPnpResolver(await getPackageJsonData(cwd));
 
+  const dependencyEnvs: Array<string> = [];
+
   // If a package that's missing a flow-typed libdef has any .flow files,
   // we'll skip generating a stub for it.
   const untypedMissingLibDefs: Array<[string, string]> = [];
   const typedMissingLibDefs: Array<[string, string, string]> = [];
   await Promise.all(
     unavailableLibDefs.map(async ({name: pkgName, ver: pkgVer}) => {
-      const hasFlowFiles = await pkgHasFlowFiles(cwd, pkgName, pnpResolver);
-      if (hasFlowFiles.flowTyped && hasFlowFiles.path) {
-        typedMissingLibDefs.push([pkgName, pkgVer, hasFlowFiles.path]);
+      const {isFlowTyped, pkgPath} = await pkgHasFlowFiles(
+        cwd,
+        pkgName,
+        pnpResolver,
+        workspacesPkgJsonData,
+      );
+      if (isFlowTyped && pkgPath) {
+        typedMissingLibDefs.push([pkgName, pkgVer, pkgPath]);
+
+        try {
+          // If the flow typed dependency has a flow-typed config
+          // check if they have env's defined and if so keep them in
+          // a list so we can later install them along with project
+          // defined envs.
+          const pkgFlowTypedConfig: FtConfig = await fs.readJson(
+            path.join(pkgPath, 'flow-typed.config.json'),
+          );
+          if (pkgFlowTypedConfig.env) {
+            dependencyEnvs.push(...pkgFlowTypedConfig.env);
+          }
+        } catch (e) {
+          // Ignore if we cannot read flow-typed config
+        }
       } else {
         untypedMissingLibDefs.push([pkgName, pkgVer]);
       }
@@ -552,7 +616,9 @@ async function installNpmLibDefs({
         );
         const pkgJsonDeps = getPackageJsonDependencies(
           pkgJsonData,
-          ignoreDeps,
+          // Only get their production dependencies
+          // as the rest aren't installed anyways
+          ['dev', 'peer', ...ignoreDeps],
           ignoreDefs,
         );
         for (const pkgName in pkgJsonDeps) {
@@ -573,7 +639,7 @@ async function installNpmLibDefs({
     while (Object.keys(defDepsToInstall).length > 0) {
       await getLibDefsToInstall(
         Object.keys(defDepsToInstall)
-          .map(dep => {
+          .map((dep): [string, string] => {
             const libDef = libDefsToInstall.get(dep);
             const defVersions = defDepsToInstall[dep];
             if (libDef) {
@@ -609,7 +675,7 @@ async function installNpmLibDefs({
   }
 
   // Scan libdefs that are already installed
-  const libDefsToUninstall = new Map();
+  const libDefsToUninstall = new Map<string, string>();
   const alreadyInstalledLibDefs = await getInstalledNpmLibDefs(
     path.join(flowProjectRoot),
     libdefDir,
@@ -652,7 +718,10 @@ async function installNpmLibDefs({
     );
 
     if (results.some(res => !res)) {
-      return 1;
+      return {
+        status: 1,
+        dependencyEnvs: [],
+      };
     }
   }
 
@@ -703,7 +772,10 @@ async function installNpmLibDefs({
       colors.bold(`flow-typed create-stub ${explicitLibDefs.join(' ')}`),
     );
 
-    return 1;
+    return {
+      status: 1,
+      dependencyEnvs: [],
+    };
   } else {
     if (untypedMissingLibDefs.length > 0 && !skip) {
       console.log('• Generating stubs for untyped dependencies...');
@@ -744,7 +816,10 @@ async function installNpmLibDefs({
     }
   }
 
-  return 0;
+  return {
+    status: 0,
+    dependencyEnvs,
+  };
 }
 
 async function installNpmLibDef(

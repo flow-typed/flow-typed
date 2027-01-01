@@ -10,11 +10,15 @@ If you're on version `>=3.8.0` you can make use of the `env` property in [flow-t
 
 ```json
 {
-  env: ["jsx", "node", ...],
+  "env": ["jsx", "node", ...],
 }
 ```
 
 A full list of environments can be found in the [definitions](https://github.com/flow-typed/flow-typed/tree/master/definitions/environments) project directory.
+
+Some environments use types from others, for example `node` needs `URL` from `dom`. With a Flow version below 0.329.0, `flow-typed install` adds those for you. It never adds `node` itself, so list that if you need it. On later versions only the environments you list are installed, because the definitions don't pass there yet. From 0.333.0 Flow also includes the DOM types itself.
+
+If you don't want one of the added environments, for example because your project declares the same globals, put its name in [`ignore`](flow-typed-config.md#ignore). `flow-typed update` never replaces an added environment that you wrote or changed yourself.
 
 ## Examples
 
@@ -30,13 +34,13 @@ const Comp = () => (
 );
 ```
 
-Typically you'd expect the above to error in some capacity because `foo` is not a valid `type` and `anything` isn't a prop that `<input />` accepts. But you get nothing and there's currently no way to add type definitions to primitive jsx as a third party tool.
+Typically you'd expect the above to error in some capacity because `foo` is not a valid `type` and `anything` isn't a prop that `<input />` accepts. But you get no errors.
 
-But with environment definitions serving reusable type definitions, at the minimum you can soundly type reusable components across your application.
+But with environment definitions, you will have accurate jsx intrinsics typing.
 
 ```js
 type Props = {|
-  ...$Exact<jsx$HTMLElement>,
+  ...React.PropsOf<'input'>,
   foo: string,
 |};
 

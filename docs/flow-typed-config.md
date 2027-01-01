@@ -14,7 +14,7 @@ Since version `>=3.8.0`, flow-typed supports a config file to help you set vario
 
 ```json
 {
-  env: ["jsx", "node"],
+  "env": ["jsx", "node"],
 }
 ```
 
@@ -26,9 +26,11 @@ When you have a dependencies you don't want updated or swapped out during the `i
 
 ```json
 {
-  ignore: ["@babel", "@custom/", "eslint", "eslint-plugin-ft-flow"]
+  "ignore": ["@babel", "@custom/", "eslint", "eslint-plugin-ft-flow"]
 }
 ```
+
+It also accepts the names of [environment definitions](env-definitions.md) that you don't want added because another environment depends on them. Environments listed in `env` are always installed.
 
 ### workspaces
 
@@ -36,6 +38,6 @@ Flow-typed works out of the box with yarn or npm workspaces to install sub proje
 
 ```json
 {
-  workspaces: ["web", "packages/*"]
+  "workspaces": ["web", "packages/*"]
 }
 ```

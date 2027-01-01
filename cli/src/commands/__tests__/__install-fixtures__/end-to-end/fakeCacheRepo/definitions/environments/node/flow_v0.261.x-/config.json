@@ -1,0 +1,6 @@
+{
+  "deps": {},
+  "envDeps": {
+    "streams": ["v0.261.x-"]
+  }
+}

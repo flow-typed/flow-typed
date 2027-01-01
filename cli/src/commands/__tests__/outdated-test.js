@@ -25,11 +25,11 @@ import {run} from '../outdated';
 
 const BASE_FIXTURE_ROOT = path.join(__dirname, '__outdated-fixtures__');
 
-async function touchFile(filePath) {
+async function touchFile(filePath: string) {
   await fs.close(await fs.open(filePath, 'w'));
 }
 
-async function writePkgJson(filePath, pkgJson) {
+async function writePkgJson(filePath: string, pkgJson: {...}) {
   await fs.writeJson(filePath, pkgJson);
 }
 
@@ -55,7 +55,9 @@ describe('outdated (command)', () => {
       (console: any).error = origConsoleError;
     });
 
-    async function fakeProjectEnv(runTest) {
+    async function fakeProjectEnv(
+      runTest: (flowProjectDir: string) => Promise<void>,
+    ) {
       return await testProject(async ROOT_DIR => {
         const FAKE_CACHE_DIR = path.join(ROOT_DIR, 'fakeCache');
         const FAKE_CACHE_REPO_DIR = path.join(FAKE_CACHE_DIR, 'repo');
@@ -133,9 +135,6 @@ declare module 'foo' {
           }),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
-          touchFile(
-            path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_vx.x.x.js'),
-          ),
           fs.writeFile(
             path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_vx.x.x.js'),
             fooStub,
@@ -185,9 +184,6 @@ declare module 'foo' {}`;
           }),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'foo')),
           mkdirp(path.join(FLOWPROJ_DIR, 'node_modules', 'flow-bin')),
-          touchFile(
-            path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
-          ),
           fs.writeFile(
             path.join(FLOWPROJ_DIR, 'flow-typed', 'npm', 'foo_v1.x.x.js'),
             fooLibdef,
@@ -372,6 +368,83 @@ declare module 'foo' {}`;
               'This env def has not yet been installed try running `flow-typed install`',
             ],
           ]),
+        );
+      });
+    });
+
+    it('reports envs that a listed env definition depends on', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        await Promise.all([
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': '^0.293.0',
+            },
+          }),
+          fs.writeJson(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'), {
+            env: ['node'],
+          }),
+        ]);
+
+        await run({});
+
+        const notInstalled =
+          'This env def has not yet been installed try running `flow-typed install`';
+        expect(console.log).toHaveBeenCalledWith(
+          table([
+            ['Name', 'Details'],
+            ['node', notInstalled],
+            ['dom', notInstalled],
+          ]),
+        );
+      });
+    });
+
+    it('reports envs left from an older flow, but not hand-written dependencies', () => {
+      return fakeProjectEnv(async FLOWPROJ_DIR => {
+        const useFlow = (flowVersion: string) =>
+          writePkgJson(path.join(FLOWPROJ_DIR, 'package.json'), {
+            name: 'test',
+            devDependencies: {
+              'flow-bin': flowVersion,
+            },
+          });
+        await Promise.all([
+          touchFile(path.join(FLOWPROJ_DIR, '.flowconfig')),
+          useFlow('^0.293.0'),
+          fs.writeJson(path.join(FLOWPROJ_DIR, 'flow-typed.config.json'), {
+            env: ['node'],
+          }),
+        ]);
+        await install({
+          overwrite: false,
+          verbose: false,
+          skip: false,
+          skipFlowRestart: true,
+          explicitLibDefs: [],
+        });
+
+        await useFlow('^0.333.0');
+        await run({});
+        expect(console.log).toHaveBeenLastCalledWith(
+          table([
+            ['Name', 'Details'],
+            [
+              'dom',
+              'Your `env` config does not need this env def with your version of flow. Delete it unless one of your dependencies needs it',
+            ],
+          ]),
+        );
+
+        await useFlow('^0.293.0');
+        await fs.writeFile(
+          path.join(FLOWPROJ_DIR, 'flow-typed', 'environments', 'dom.js'),
+          'declare type mine = string;\n',
+        );
+        await run({});
+        expect(console.log).toHaveBeenLastCalledWith(
+          'All your lib defs are up to date!',
         );
       });
     });

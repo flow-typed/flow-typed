@@ -12,12 +12,18 @@ import {
 } from '../lib/npm/npmLibDefs';
 import {fs} from '../lib/node';
 import {determineFlowSpecificVersion} from '../lib/flowVersion';
-import {signCodeStream} from '../lib/codeSign';
+import {signCodeStream, verifySignedCode} from '../lib/codeSign';
 import {CACHE_REPO_EXPIRY, getCacheRepoDir} from '../lib/cacheRepoUtils';
-import {getFtConfig} from '../lib/ftConfig';
-import {findEnvDef, getEnvDefVersionHash, getEnvDefs} from '../lib/envDefs';
+import {getFtConfig, getIgnoreDefs} from '../lib/ftConfig';
+import {
+  findEnvDef,
+  findUnusedEnvs,
+  getEnvDefVersionHash,
+  getEnvDefs,
+  withEnvDeps,
+} from '../lib/envDefs';
 
-const pullSignature = v => v.split('\n').slice(0, 2);
+const pullSignature = (v: string) => v.split('\n').slice(0, 2);
 
 export const name = 'outdated';
 export const description =
@@ -188,9 +194,18 @@ export async function run(args: Args): Promise<number> {
 
   if (Array.isArray(env)) {
     const envDefs = await getEnvDefs();
-    await Promise.all(
-      env.map(async en => {
-        if (typeof en !== 'string') return;
+    const allEnvs = withEnvDeps(
+      env,
+      flowVersion,
+      useCacheUntil,
+      envDefs,
+      getIgnoreDefs(cwd, libdefDir, ftConfig),
+    );
+    // Collect the results in the order of `allEnvs`, the checks can finish in any
+    // order.
+    const outdatedEnvs = await Promise.all(
+      allEnvs.map(async en => {
+        if (typeof en !== 'string') return null;
 
         const def = await findEnvDef(en, flowVersion, useCacheUntil, envDefs);
 
@@ -202,14 +217,18 @@ export async function run(args: Args): Promise<number> {
             `${en}.js`,
           );
           if (!(await fs.exists(localDefPath))) {
-            outdatedList.push({
+            return {
               name: en,
               message:
                 'This env def has not yet been installed try running `flow-typed install`',
-            });
-            return;
+            };
           } else {
             const installedDef = fs.readFileSync(localDefPath, 'utf-8');
+            // `flow-typed update` keeps these, see `installEnvLibDefs`
+            if (!env.includes(en) && !verifySignedCode(installedDef)) {
+              return null;
+            }
+
             const installedSignatureArray = pullSignature(installedDef);
 
             const repoVersion = await getEnvDefVersionHash(
@@ -226,22 +245,37 @@ export async function run(args: Args): Promise<number> {
               installedSignatureArray[0] !== cacheSignatureArray[0] ||
               installedSignatureArray[1] !== cacheSignatureArray[1]
             ) {
-              outdatedList.push({
+              return {
                 name: en,
                 message:
                   'This env definition does not match what we found in the registry, update it with `flow-typed update`',
-              });
+              };
             }
           }
         } else {
-          outdatedList.push({
+          return {
             name: en,
             message:
               'This env definition does not exist in the registry or there is no compatible definition for your version of flow',
-          });
+          };
         }
+        return null;
       }),
     );
+    outdatedList.push(...outdatedEnvs.filter(Boolean));
+
+    const unusedEnvs = await findUnusedEnvs(
+      path.join(flowProjectRoot, libdefDir, 'environments'),
+      allEnvs,
+      envDefs,
+    );
+    unusedEnvs.forEach(en => {
+      outdatedList.push({
+        name: en,
+        message:
+          'Your `env` config does not need this env def with your version of flow. Delete it unless one of your dependencies needs it',
+      });
+    });
   }
 
   if (outdatedList.length > 0) {
