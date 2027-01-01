@@ -170,3 +170,11 @@ const modelClasses: Array<typeof mongoose.Model> = [
 mongoose.models.User.save();
 // $FlowExpectedError
 mongoose.connection.models.User.save();
+
+const calledObjectId: bson$ObjectId = mongoose.Types.ObjectId("507f1f77bcf86cd799439011");
+const calledEmptyObjectId: bson$ObjectId = mongoose.Types.ObjectId();
+const calledObjectIdHex: string = mongoose.Types.ObjectId(calledObjectId).toHexString();
+const constructedObjectId: bson$ObjectId = new mongoose.Types.ObjectId("507f1f77bcf86cd799439011");
+const parsedObjectId: bson$ObjectId = mongoose.Types.ObjectId.createFromHexString("507f1f77bcf86cd799439011");
+// $FlowExpectedError
+const calledObjectIdAsNumber: number = mongoose.Types.ObjectId("507f1f77bcf86cd799439011");

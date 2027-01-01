@@ -3,6 +3,7 @@
 declare class bson$ObjectId {
   constructor(id?: string | number | bson$ObjectId): this;
   generationTime: number;
+  static (id?: string | number | bson$ObjectId): bson$ObjectId;
   static createFromHexString(hexString: string): bson$ObjectId;
   static createFromTime(time: number): bson$ObjectId;
   static isValid(id?: string | number | bson$ObjectId | null | void): boolean;
