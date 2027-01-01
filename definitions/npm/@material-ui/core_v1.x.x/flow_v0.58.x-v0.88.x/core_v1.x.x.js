@@ -2863,7 +2863,7 @@ declare module "@material-ui/core/Collapse/Collapse" {
     component?: ElementType,
     collapsedHeight?: string,
     containerProps?: Object,
-    in: boolean,
+    in?: boolean,
     onEnter?: TransitionCallback,
     onEntering?: TransitionCallback,
     onEntered?: TransitionCallback,
@@ -2886,7 +2886,7 @@ declare module "@material-ui/core/Fade/Fade" {
   declare module.exports: ComponentType<{
     appear?: boolean,
     children: Element<any>,
-    in: boolean,
+    in?: boolean,
     onEnter?: TransitionCallback,
     onEntering?: TransitionCallback,
     onExit?: TransitionCallback,
@@ -2905,7 +2905,7 @@ declare module "@material-ui/core/Zoom/Zoom" {
 
   declare module.exports: ComponentType<{
     children: Element<any>,
-    in: boolean,
+    in?: boolean,
     onEnter?: TransitionCallback,
     onExit?: TransitionCallback,
     style?: Object,
@@ -2929,7 +2929,7 @@ declare module "@material-ui/core/Grow/Grow" {
   declare module.exports: ComponentType<{
     appear?: boolean,
     children: Element<any>,
-    in: boolean,
+    in?: boolean,
     onEnter?: TransitionCallback,
     onEntering?: TransitionCallback,
     onEntered?: TransitionCallback,
@@ -2981,7 +2981,7 @@ declare module "@material-ui/core/Slide/Slide" {
   declare module.exports: ComponentType<{
     children: Element<any>,
     direction: Direction,
-    in: boolean,
+    in?: boolean,
     onEnter?: TransitionCallback,
     onEntering?: TransitionCallback,
     onEntered?: TransitionCallback,
@@ -3103,7 +3103,6 @@ declare module "@material-ui/core/utils/requirePropFactory" {
 }
 
 declare module "@material-ui/core/withWidth/withWidth" {
-  import type {ComponentType} from "react";
   import type {Breakpoint} from "@material-ui/core/styles/createBreakpoints";
 
   declare export type WithWidth = {
@@ -3116,9 +3115,7 @@ declare module "@material-ui/core/withWidth/withWidth" {
     noSSR?: boolean,
     initialWidth?: Breakpoint,
     resizeInterval?: number
-  |}) => <Props: WithWidth>(
-    Component: ComponentType<Props>
-  ) => <Props: {}, WrappedComponent: React$ComponentType<Props>>(
+  |}) => <Props: {}, WrappedComponent: React$ComponentType<Props>>(
     Component: WrappedComponent
   ) => React$ComponentType<$Diff<React$ElementConfig<$Supertype<WrappedComponent>>,WithWidth>>;
 }

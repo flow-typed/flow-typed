@@ -11,7 +11,13 @@ import Typography from "@material-ui/core/Typography";
 import withStyles from "@material-ui/core/styles/withStyles";
 import withTheme from "@material-ui/core/styles/withTheme";
 import withMobileDialog from "@material-ui/core/withMobileDialog";
+import withWidth from "@material-ui/core/withWidth";
 import CircularProgress from "@material-ui/core/CircularProgress";
+import Collapse from "@material-ui/core/Collapse";
+import Fade from "@material-ui/core/Fade";
+import Grow from "@material-ui/core/Grow";
+import Slide from "@material-ui/core/Slide";
+import Zoom from "@material-ui/core/Zoom";
 
 import { createMuiTheme } from "@material-ui/core";
 
@@ -294,6 +300,53 @@ function renderChainedWithMobileComponent () {
       <ChainedWithMobileComponent requiredProp='test' />,
       // $FlowExpectedError - but still requires other defined props
       <ChainedWithMobileComponent />
+    ]
+  )
+}
+
+// ****** TEST transitions ********
+// "in" is optional, as a parent TransitionGroup can supply it
+const transitionsWithoutIn = [
+  <Collapse><div /></Collapse>,
+  <Fade><div /></Fade>,
+  <Grow><div /></Grow>,
+  <Slide direction="up"><div /></Slide>,
+  <Zoom><div /></Zoom>,
+];
+const transitionWithIn = <Fade in={true}><div /></Fade>;
+// $FlowExpectedError "in" must be a boolean
+const transitionWithInvalidIn = <Fade in="yes"><div /></Fade>;
+
+// ****** TEST withWidth ********
+class WithWidthComponent extends React.Component<{
+  width: "xs" | "sm" | "md" | "lg" | "xl",
+  requiredProp: string
+}> {
+  render() {
+    return null;
+  }
+}
+
+const ComponentWithWidth = withWidth()(WithWidthComponent);
+function renderComponentWithWidth () {
+  return (
+    [
+      // doesn't require the prop "width"
+      <ComponentWithWidth requiredProp='test' />,
+      // $FlowExpectedError - but still requires other defined props
+      <ComponentWithWidth />
+    ]
+  )
+}
+
+// it should support being chained with other HOCs
+const ChainedWithWidthComponent = withStyles({})(withWidth({ noSSR: true })(WithWidthComponent));
+function renderChainedWithWidthComponent () {
+  return (
+    [
+      <ChainedWithWidthComponent requiredProp='test' />,
+      // $FlowExpectedError is missing required prop
+      <ChainedWithWidthComponent />
     ]
   )
 }
