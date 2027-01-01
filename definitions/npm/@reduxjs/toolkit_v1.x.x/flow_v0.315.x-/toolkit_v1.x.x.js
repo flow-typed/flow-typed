@@ -5,19 +5,19 @@ declare module '@reduxjs/toolkit' {
 
   declare type DispatchAPI<A> = (action: A) => A;
 
-  declare type Dispatch<A: { type: any, ... }> = DispatchAPI<A>;
+  declare type Dispatch<A extends { type: any, ... }> = DispatchAPI<A>;
 
-  declare type MiddlewareAPI<S, A, D = Dispatch<A>> = {
+  declare type MiddlewareAPI<S, A, D = DispatchAPI<A>> = {
     dispatch: D,
     getState(): S,
     ...
   };
 
-  declare type Middleware<S, A, D = Dispatch<A>> = (
+  declare type Middleware<S, A, D = DispatchAPI<A>> = (
     api: MiddlewareAPI<S, A, D>
   ) => (next: D) => D;
 
-  declare type StoreCreator<S, A, D = Dispatch<A>> = {
+  declare type StoreCreator<S, A, D = DispatchAPI<A>> = {
     (reducer: Reducer<S, A>, enhancer?: StoreEnhancer<S, A, D>): Store<S, A, D>,
     (
       reducer: Reducer<S, A>,
@@ -27,11 +27,11 @@ declare module '@reduxjs/toolkit' {
     ...
   };
 
-  declare type StoreEnhancer<S, A, D = Dispatch<A>> = (
+  declare type StoreEnhancer<S, A, D = DispatchAPI<A>> = (
     next: StoreCreator<S, A, D>
   ) => StoreCreator<S, A, D>;
 
-  declare type Store<S, A, D = Dispatch<A>> = {
+  declare type Store<S, A, D = DispatchAPI<A>> = {
     // rewrite MiddlewareAPI members in order to get nicer error messages (intersections produce long messages)
     dispatch: D,
     getState(): S,
@@ -42,9 +42,15 @@ declare module '@reduxjs/toolkit' {
 
   // --------------------
 
-  declare type Middlewares<S> = $ReadOnlyArray<Middleware<S, { type: any, ... }>>;
+  /**
+   * An action that can carry any property besides its type, for the places where
+   * the shape of the action isn't known. Redux's own type of the same name.
+   */
+  declare type AnyAction = { type: any, [key: string]: any, ... };
 
-  declare type DevToolsOptions = {|
+  declare type Middlewares<S> = ReadonlyArray<Middleware<S, { type: any, ... }>>;
+
+  declare type DevToolsOptions = {
     /**
      * the instance name to be showed on the monitor page. Default value is `document.title`.
      * If not specified and there's no document title, it will consist of `tabId` and `instanceId`.
@@ -74,8 +80,8 @@ declare module '@reduxjs/toolkit' {
     /**
      * See detailed documentation at https://github.com/reduxjs/redux-devtools/blob/%40redux-devtools/extension%403.2.1/extension/docs/API/Arguments.md#serialize
      */
-    serialize?: boolean | {|
-      options?: boolean | {|
+    serialize?: boolean | {
+      options?: boolean | {
         date?: boolean,
         regex?: boolean,
         undefined?: boolean,
@@ -83,17 +89,17 @@ declare module '@reduxjs/toolkit' {
         symbol?: boolean,
         map?: boolean,
         set?: boolean,
-        function?: boolean | (...args: Array<any>) => any,
-      |},
-      replacer?: (key: string, value: mixed) => mixed,
-      reviver?: (key: string, value: mixed) => mixed,
-      immutable?: mixed,
-      refs?: mixed[],
-    |},
+        function?: boolean | ((...args: Array<any>) => any),
+      },
+      replacer?: (key: string, value: unknown) => unknown,
+      reviver?: (key: string, value: unknown) => unknown,
+      immutable?: unknown,
+      refs?: unknown[],
+    },
     /**
      * function which takes `action` object and id number as arguments, and should return `action` object back.
      */
-    actionSanitizer?: <A: Action<any>>(action: A, id: number) => A,
+    actionSanitizer?: <A extends Action<any>>(action: A, id: number) => A,
     /**
      * function which takes `state` object and index as arguments, and should return `state` object back.
      */
@@ -112,7 +118,7 @@ declare module '@reduxjs/toolkit' {
      * called for every action before sending, takes `state` and `action` object, and returns `true` in case it allows sending the current data to the monitor.
      * Use it as a more advanced version of `actionsBlacklist`/`actionsWhitelist` parameters.
      */
-    predicate?: <S, A: Action<any>>(state: S, action: A) => boolean,
+    predicate?: <S, A extends Action<any>>(state: S, action: A) => boolean,
     /**
      * if specified as `false`, it will not record the changes till clicking on `Start recording` button.
      * Available only for Redux enhancer, for others use `autoPause`.
@@ -159,7 +165,7 @@ declare module '@reduxjs/toolkit' {
      * Note that except `true`/`false`, `import` and `export` can be set as `custom` (which is by default for Redux enhancer), meaning that the importing/exporting occurs on the client side.
      * Otherwise, you'll get/set the data right from the monitor part.
      */
-    features?: {|
+    features?: {
       /**
        * start/pause recording of dispatched actions
        */
@@ -200,25 +206,26 @@ declare module '@reduxjs/toolkit' {
        * generate tests for the selected actions
        */
       test?: boolean,
-    |},
+    },
     /**
      * Set to true or a stacktrace-returning function to record call stack traces for dispatched actions.
      * Defaults to false.
      */
-    trace?: boolean | (<A: Action<any>>(action: A) => string),
+    trace?: boolean | (<A extends Action<any>>(action: A) => string),
     /**
      * The maximum number of stack trace entries to record per action. Defaults to 10.
      */
     traceLimit?: number,
-  |};
+  };
 
-  declare interface TypedActionCreator<Type = string> {
-    (...args: any[]): Action<Type>;
-    type: Type;
+  /**
+   * An action creator that knows the type of the actions that it creates, such
+   * as the ones returned by `createAction()`.
+   */
+  declare interface TypedActionCreator<A> {
+    (...args: any[]): A;
+    type: any;
   }
-
-  declare type ExtractReturnType = <R>(() => R) => R;
-  declare type ReturnType<Fn> = $Call<ExtractReturnType, Fn>;
 
   /**
    * A builder for an action <-> reducer map.
@@ -231,7 +238,7 @@ declare module '@reduxjs/toolkit' {
      * @param actionCreator
      * @param reducer
      */
-    addCase<ActionCreator = TypedActionCreator<string>>(actionCreator: ActionCreator, reducer: (State, ReturnType<ActionCreator>) => void): ActionReducerMapBuilder<State>;
+    addCase<A>(actionCreator: TypedActionCreator<A>, reducer: (state: State, action: A) => State | void): ActionReducerMapBuilder<State>;
     /**
      * Add a case reducer for actions with the specified type.
      * @param type
@@ -264,10 +271,10 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare type PayloadAction<P = void, T = string> = {|
+  declare type PayloadAction<P = void, T = string> = {
     payload: P,
     type: T,
-  |};
+  };
 
   /**
    * An *case reducer* is a reducer function for a specific action type. Case
@@ -285,7 +292,7 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare type CaseReducer<S = any, A = Action<string>> = (state: S, action: A) => S | void;
+  declare type CaseReducer<S = any, A = AnyAction> = (state: S, action: A) => S | void;
 
   /**
    * A mapping from action types to case reducers for `createReducer()`.
@@ -296,7 +303,7 @@ declare module '@reduxjs/toolkit' {
    *             It might be removed in the future.
    * @public
    */
-  declare type CaseReducers<S, AS = Actions<string>, K = any, V = any> = $ObjMapi<AS, (K, V) => {| [key: K]: CaseReducer<S, V> |}>;
+  declare type CaseReducers<S, AS = Actions<string>> = { [K in keyof AS]: CaseReducer<S, AS[K]> };
 
   /**
    * Defines a mapping from action types to corresponding action object shapes.
@@ -306,9 +313,9 @@ declare module '@reduxjs/toolkit' {
    *             It might be removed in the future.
    * @public
    */
-  declare type Actions<T = string> = {|
+  declare type Actions<T = string> = {
     [key: T]: Action<T>,
-  |};
+  };
 
 
   /**
@@ -318,7 +325,7 @@ declare module '@reduxjs/toolkit' {
    */
   declare interface BaseActionCreator<P, T = string> {
     type: T;
-    match: Action<mixed> => boolean;
+    match: (action: Action<unknown>) => boolean;
   }
 
   /**
@@ -362,8 +369,10 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare function createAction<T>(type: T): ActionCreatorWithoutPayload<T>;
-  declare function createAction<P = void, T = any>(type: T): ActionCreatorWithPayload<P, T>;
+  // Not generic, so that the type argument of `createAction<string>('type')` is
+  // taken as the payload.
+  declare function createAction(type: string): ActionCreatorWithoutPayload<string>;
+  declare function createAction<P, T = string>(type: T): ActionCreatorWithPayload<P, T>;
 
   /**
    * A utility function that allows defining a reducer as a mapping from action
@@ -383,11 +392,10 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare function createReducer<S, CR = {| [string]: (S, Action<string>) => S |}, A = any>(
+  declare function createReducer<S>(
     initialState: S,
-    actionsMap: CR
-  ): (state: S | void, action: A) => S;
-
+    actionsMap: { readonly [key: string]: (state: S, action: any) => S | void, ... }
+  ): (state: S | void, action: AnyAction) => S;
 
   /**
    * A utility function that allows defining a reducer as a mapping from action
@@ -406,7 +414,9 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare function createReducer<S, A>(
+  // `A` only types the actions of the returned reducer. The object map form has no
+  // such type argument, because its second one is the map in Redux Toolkit itself.
+  declare function createReducer<S, A = AnyAction>(
     initialState: S,
     builderCallback: (builder: ActionReducerMapBuilder<S>) => void,
   ): (state: S | void, action: A) => S;
@@ -414,19 +424,21 @@ declare module '@reduxjs/toolkit' {
   /**
    * Callback function type, to be used in `ConfigureStoreOptions.enhancers`
    */
-  declare type ConfigureEnhancersCallback = <S, A>(defaultEnhancers: $ReadOnlyArray<StoreEnhancer<S, A>>) => Array<StoreEnhancer<S, A>>;
+  declare type ConfigureEnhancersCallback = <S, A>(defaultEnhancers: ReadonlyArray<StoreEnhancer<S, A>>) => Array<StoreEnhancer<S, A>>;
 
-  declare type ReducersMapObject = <V>(V) => Reducer<V, Action<any>>;
+  declare type ReducersMapObject<S, A> = { readonly [K in keyof S]: Reducer<S[K], A> };
+
+  declare type GetDefaultMiddleware = () => Middlewares<any>;
 
   /**
    * Options for `configureStore()`.
    */
-  declare type ConfigureStoreOptions<S, A, M> = {|
+  declare type ConfigureStoreOptions<S, A, M = Middlewares<S>> = {
     /**
      * A single reducer function that will be used as the root reducer, or an
      * object of slice reducers that will be passed to `combineReducers()`.
      */
-    reducer: Reducer<S, A> | $ObjMap<S, ReducersMapObject>,
+    reducer: Reducer<S, A> | ReducersMapObject<S, A>,
     /**
      * An array of Redux middleware to install. If not supplied, defaults to
      * the set of middleware returned by `getDefaultMiddleware()`.
@@ -434,7 +446,7 @@ declare module '@reduxjs/toolkit' {
      * @example `middleware: (gDM) => gDM().concat(logger, apiMiddleware, yourCustomMiddleware)`
      * @see https://redux-toolkit.js.org/api/getDefaultMiddleware#intended-usage
      */
-    middleware?: M | ((gDM: () => M) => M),
+    middleware?: M | ((gDM: GetDefaultMiddleware) => M),
     /**
      * Whether to enable Redux DevTools integration. Defaults to `true`.
      *
@@ -449,7 +461,7 @@ declare module '@reduxjs/toolkit' {
      * function (either directly or indirectly by passing an object as `reducer`),
      * this must be an object with the same shape as the reducer map keys.
      */
-    preloadedState?: { [key: string]: any },
+    preloadedState?: { [key: string]: any, ... },
     /**
      * The store enhancers to apply. See Redux's `createStore()`.
      * All enhancers will be included before the DevTools Extension enhancer.
@@ -459,7 +471,7 @@ declare module '@reduxjs/toolkit' {
      * If you only need to add middleware, you can use the `middleware` parameter instead.
      */
     enhancers?: StoreEnhancer<S, A>[] | ConfigureEnhancersCallback,
-  |};
+  };
 
   /**
    * A friendly abstraction over the standard Redux `createStore()` function.
@@ -469,5 +481,5 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare function configureStore<S = any, A: Action<any> = Action<any>, M: Middlewares<S> = []>(options: ConfigureStoreOptions<S, A, M>): Store<S, A>;
+  declare function configureStore<S = any, A extends Action<any> = AnyAction>(options: ConfigureStoreOptions<S, A>): Store<S, A>;
 }
