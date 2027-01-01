@@ -12,6 +12,11 @@ import withStyles from "@material-ui/core/styles/withStyles";
 import withTheme from "@material-ui/core/styles/withTheme";
 import withMobileDialog from "@material-ui/core/withMobileDialog";
 import CircularProgress from "@material-ui/core/CircularProgress";
+import Collapse from "@material-ui/core/Collapse";
+import Fade from "@material-ui/core/Fade";
+import Grow from "@material-ui/core/Grow";
+import Slide from "@material-ui/core/Slide";
+import Zoom from "@material-ui/core/Zoom";
 
 import { createMuiTheme } from "@material-ui/core";
 
@@ -297,3 +302,16 @@ function renderChainedWithMobileComponent () {
     ]
   )
 }
+
+// ****** TEST transitions ********
+// "in" is optional, as a parent TransitionGroup can supply it
+const transitionsWithoutIn = [
+  <Collapse><div /></Collapse>,
+  <Fade><div /></Fade>,
+  <Grow><div /></Grow>,
+  <Slide direction="up"><div /></Slide>,
+  <Zoom><div /></Zoom>,
+];
+const transitionWithIn = <Fade in={true}><div /></Fade>;
+// $FlowExpectedError "in" must be a boolean
+const transitionWithInvalidIn = <Fade in="yes"><div /></Fade>;
