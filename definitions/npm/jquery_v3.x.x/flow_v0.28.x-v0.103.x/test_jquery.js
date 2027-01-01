@@ -57,6 +57,17 @@ $.ajax('url').done(data => {
   console.log(data);
 });
 
+//jqXHR members
+const jqXHR = $.ajax('url');
+jqXHR.setRequestHeader('X-Name', 'value');
+const header: string | null = jqXHR.getResponseHeader('Content-Type');
+const allHeaders: string | null = jqXHR.getAllResponseHeaders();
+const statusText: ?string = jqXHR.statusText;
+const readyState: number = jqXHR.readyState;
+jqXHR.statusCode({ '404': () => {} }).always((data, status: string) => {});
+// $FlowExpectedError[incompatible-type]
+const headerAsNumber: number = jqXHR.getResponseHeader('Content-Type');
+
 //ajaxPrefilter(dataTypes: string, handler: (opts: any, originalOpts: JQueryAjaxSettings, jqXHR: JQueryXHR) => any): void;
 $.ajaxPrefilter('text/html', function(options) {
   if (options.crossDomain) {
