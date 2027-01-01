@@ -30,8 +30,8 @@ declare module fluture {
     finally: (a: Fluture<any, any>) => Fluture<Rej, Res>,
     lastly: (a: Fluture<any, any>) => Fluture<Rej, Res>,
 
-    fork: (rej: $npm$Fluture$Fn1<Rej, any>, res: $npm$Fluture$Fn1<Res, any>) => : () => any,
-    value: (res: $npm$Fluture$Fn1<Res, any>) => : () => any,
+    fork: (rej: $npm$Fluture$Fn1<Rej, any>, res: $npm$Fluture$Fn1<Res, any>) => () => any,
+    value: (res: $npm$Fluture$Fn1<Res, any>) => () => any,
     promise: () => Promise<Res>,
 
     // We can't infer the first reject or resolve
