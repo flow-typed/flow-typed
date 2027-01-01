@@ -2125,7 +2125,7 @@ declare module "rxjs/operators" {
   ): rxjs$OperatorFunction<T, number>;
 
   declare export function debounce<T>(
-    durationSelector: (value: T) => rxjs$SubscribableOrPromise<T>
+    durationSelector: (value: T) => rxjs$SubscribableOrPromise<any>
   ): rxjs$MonoTypeOperatorFunction<T>;
 
   declare export function debounceTime<T>(
