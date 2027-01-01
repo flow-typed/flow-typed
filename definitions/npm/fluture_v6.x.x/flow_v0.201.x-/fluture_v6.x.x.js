@@ -43,8 +43,8 @@ declare module fluture {
     fork: (
       rej: $npm$Fluture$Fn1<Rej, any>,
       res: $npm$Fluture$Fn1<Res, any>,
-    ) => : () => any;
-    value: (res: $npm$Fluture$Fn1<Res, any>) => : () => any;
+    ) => () => any;
+    value: (res: $npm$Fluture$Fn1<Res, any>) => () => any;
     promise: () => Promise<Res>;
 
     // We can't infer the first reject or resolve

@@ -67,7 +67,7 @@ declare module 'flyd/module/flatmap' {
 }
 
 declare module 'flyd/module/forwardto' {
-  declare module.exports: CurriedFunction2<Stream, : any => any, Stream>;
+  declare module.exports: CurriedFunction2<Stream, any => any, Stream>;
 }
 
 declare module 'flyd/module/inlast' {
