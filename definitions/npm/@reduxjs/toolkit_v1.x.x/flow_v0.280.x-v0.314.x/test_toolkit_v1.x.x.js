@@ -13,15 +13,29 @@ import type { Action } from 'redux';
 describe('@redux/toolkit', () => {
   describe('createAction', () => {
     it('supports being called with an action type string', () => {
-      createAction('increment');
+      const increment = createAction('increment');
+
+      const type: string = increment().type;
+      // $FlowExpectedError[incompatible-type] there is no payload
+      const payload: string = increment().payload;
     });
 
     it('supports being called with an action type string and a payload type', () => {
-      type Payload = $ReadOnly<{|
-        someData: 'The FitnessGram Pacer Test is a multistage aerobic capacity test that progressively gets...',
-      |}>;
+      type Payload = { +someData: string, ... };
 
-      createAction<Payload>('injectData');
+      const injectData = createAction<Payload>('injectData');
+
+      const someData: string = injectData({ someData: 'a' }).payload.someData;
+      // $FlowExpectedError[incompatible-type] someData is a string
+      injectData({ someData: 1 });
+    });
+
+    it('takes a string type argument as the type of the payload', () => {
+      const setName = createAction<string>('SET_NAME');
+
+      const name: string = setName('Pelle').payload;
+      // $FlowExpectedError[incompatible-type] the payload is a string
+      setName(1);
     });
   });
 
@@ -33,10 +47,23 @@ describe('@redux/toolkit', () => {
 
       const SET_NAME = 'SET_NAME';
 
-      createReducer(state, {
+      const reducer = createReducer(state, {
         [SET_NAME]: (state, action) => {
           state.name = action.payload.name;
         }
+      });
+
+      const name: string = reducer(undefined, { type: SET_NAME, payload: { name: 'a' } }).name;
+
+      createReducer(state, {
+        'a': (state) => { state.name; return state },
+      });
+
+      createReducer(state, {
+        'a': (state) => {
+          // $FlowExpectedError[prop-missing] not in the state
+          state.foo;
+        },
       });
     });
 
@@ -46,10 +73,22 @@ describe('@redux/toolkit', () => {
       };
 
       const setName = createAction<string>('SET_NAME');
+      const reset = createAction('RESET');
+
+      createReducer(state, builder => {
+        builder
+          .addCase(setName, (state, action) => {
+            state.name = action.payload;
+          })
+          .addCase(reset, () => state);
+      });
 
       createReducer(state, builder => {
         builder.addCase(setName, (state, action) => {
-          state.name = action.payload.name;
+          // $FlowExpectedError[incompatible-type] the payload is a string
+          const payload: number = action.payload;
+          // $FlowExpectedError[prop-missing] the action only has a type and a payload
+          action.meta;
         });
       });
     });
@@ -61,13 +100,6 @@ describe('@redux/toolkit', () => {
         state.name = action.payload.name;
       },
     });
-
-
-    createReducer({
-      name: 'a',
-    }, {
-      'a': (state) => { state.name; return state },
-    })
 
     test('with basic reducer', () => {
       configureStore({
@@ -93,7 +125,7 @@ describe('@redux/toolkit', () => {
         test: { ... },
         test2: number,
       |}, Action<{ ... }>> = configureStore({
-        // $FlowExpectedError[incompatible-call] foo is missing
+        // $FlowExpectedError[incompatible-type] foo is missing
         reducer: {
           test: (a: any) => ({}),
           test2: (a: any) => 2,
@@ -101,45 +133,38 @@ describe('@redux/toolkit', () => {
         },
       });
 
-      // const failedStore2: Store<{
-      //   test: { ... },
-      //   // Expect this to fail but currently does not
-      //   test2: string,
-      //   ...
-      // }, Action<{ ... }>> = configureStore({
-      //   reducer: {
-      //     test: (a) => ({}),
-      //     test2: (a) => 2,
-      //   },
-      // });
+      const failedStore2: Store<{
+        test: { ... },
+        test2: string,
+        ...
+      }, Action<{ ... }>> = configureStore({
+        // $FlowExpectedError[incompatible-type] test2 is a number
+        reducer: {
+          test: (a: any) => ({}),
+          test2: (a: any) => 2,
+        },
+      });
     });
 
     test('full example', () => {
-      const preloadedState = {
-        todos: [
-          {
-            text: 'Eat food',
-            completed: true,
-          },
-          {
-            text: 'Exercise',
-            completed: false,
-          },
-        ],
-        visibilityFilter: 'SHOW_COMPLETED',
-      };
+      declare var isDevelopment: boolean;
       const reduxBatch: any = {};
 
       configureStore({
         reducer,
-        devTools: process.env.NODE_ENV !== 'production',
-        preloadedState,
+        devTools: isDevelopment,
+        preloadedState: { name: 'a' },
         enhancers: [reduxBatch],
       })
     });
 
     test('middleware', () => {
       declare var logger: Middleware<any, any>;
+
+      configureStore({
+        reducer,
+        middleware: (getDefaultMiddleware) => getDefaultMiddleware().concat(logger),
+      })
 
       configureStore({
         reducer,
@@ -153,7 +178,7 @@ describe('@redux/toolkit', () => {
     });
 
     test('errors', () => {
-      // $FlowExpectedError[incompatible-call]
+      // $FlowExpectedError[incompatible-type]
       configureStore();
     })
   });

@@ -42,6 +42,12 @@ declare module '@reduxjs/toolkit' {
 
   // --------------------
 
+  /**
+   * An action that can carry any property besides its type, for the places where
+   * the shape of the action isn't known. Redux's own type of the same name.
+   */
+  declare type AnyAction = { type: any, [key: string]: any, ... };
+
   declare type Middlewares<S> = $ReadOnlyArray<Middleware<S, { type: any, ... }>>;
 
   declare type DevToolsOptions = {|
@@ -212,13 +218,14 @@ declare module '@reduxjs/toolkit' {
     traceLimit?: number,
   |};
 
-  declare interface TypedActionCreator<Type = string> {
-    (...args: any[]): Action<Type>;
-    type: Type;
+  /**
+   * An action creator that knows the type of the actions that it creates, such
+   * as the ones returned by `createAction()`.
+   */
+  declare interface TypedActionCreator<A> {
+    (...args: any[]): A;
+    type: any;
   }
-
-  declare type ExtractReturnType = <R>(() => R) => R;
-  declare type ReturnType<Fn> = $Call<ExtractReturnType, Fn>;
 
   /**
    * A builder for an action <-> reducer map.
@@ -231,7 +238,7 @@ declare module '@reduxjs/toolkit' {
      * @param actionCreator
      * @param reducer
      */
-    addCase<ActionCreator = TypedActionCreator<string>>(actionCreator: ActionCreator, reducer: (state: State, action: Action<string>) => void): ActionReducerMapBuilder<State>;
+    addCase<A>(actionCreator: TypedActionCreator<A>, reducer: (state: State, action: A) => State | void): ActionReducerMapBuilder<State>;
     /**
      * Add a case reducer for actions with the specified type.
      * @param type
@@ -285,7 +292,7 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare type CaseReducer<S = any, A = Action<string>> = (state: S, action: A) => S | void;
+  declare type CaseReducer<S = any, A = AnyAction> = (state: S, action: A) => S | void;
 
   /**
    * A mapping from action types to case reducers for `createReducer()`.
@@ -296,7 +303,7 @@ declare module '@reduxjs/toolkit' {
    *             It might be removed in the future.
    * @public
    */
-  declare type CaseReducers<S, AS = Actions<string>, K = any, V = any> = $ObjMapi<AS, (K, V) => {| [key: K]: CaseReducer<S, V> |}>;
+  declare type CaseReducers<S, AS = Actions<string>> = { [K in keyof AS]: CaseReducer<S, AS[K]> };
 
   /**
    * Defines a mapping from action types to corresponding action object shapes.
@@ -362,8 +369,10 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare function createAction<T>(type: T): ActionCreatorWithoutPayload<T>;
-  declare function createAction<P = void, T = any>(type: T): ActionCreatorWithPayload<P, T>;
+  // Not generic, so that the type argument of `createAction<string>('type')` is
+  // taken as the payload.
+  declare function createAction(type: string): ActionCreatorWithoutPayload<string>;
+  declare function createAction<P, T = string>(type: T): ActionCreatorWithPayload<P, T>;
 
   /**
    * A utility function that allows defining a reducer as a mapping from action
@@ -385,8 +394,8 @@ declare module '@reduxjs/toolkit' {
    */
   declare function createReducer<S>(
     initialState: S,
-    actionsMap: { [key: string]: ((state: S, action: Action<string>) => S | void)}
-  ): (state: S | void, action: Action<string>) => S;
+    actionsMap: { [key: string]: (state: S, action: AnyAction) => S | void, ... }
+  ): (state: S | void, action: AnyAction) => S;
 
   /**
    * A utility function that allows defining a reducer as a mapping from action
@@ -408,14 +417,14 @@ declare module '@reduxjs/toolkit' {
   declare function createReducer<S>(
     initialState: S,
     builderCallback: (builder: ActionReducerMapBuilder<S>) => void,
-  ): (state: S | void, action: Action<string>) => S;
+  ): (state: S | void, action: AnyAction) => S;
 
   /**
    * Callback function type, to be used in `ConfigureStoreOptions.enhancers`
    */
   declare type ConfigureEnhancersCallback = <S, A>(defaultEnhancers: $ReadOnlyArray<StoreEnhancer<S, A>>) => Array<StoreEnhancer<S, A>>;
 
-  declare type ReducersMapObject = <V>(V) => Reducer<V, Action<any>>;
+  declare type ReducersMapObject<S, A> = { +[K in keyof S]: Reducer<S[K], A> };
 
   declare type GetDefaultMiddleware = () => Middlewares<any>;
 
@@ -427,7 +436,7 @@ declare module '@reduxjs/toolkit' {
      * A single reducer function that will be used as the root reducer, or an
      * object of slice reducers that will be passed to `combineReducers()`.
      */
-    reducer: Reducer<S, A> | $ObjMap<S, ReducersMapObject>,
+    reducer: Reducer<S, A> | ReducersMapObject<S, A>,
     /**
      * An array of Redux middleware to install. If not supplied, defaults to
      * the set of middleware returned by `getDefaultMiddleware()`.
@@ -470,5 +479,5 @@ declare module '@reduxjs/toolkit' {
    *
    * @public
    */
-  declare function configureStore<S = any, A: Action<any> = Action<any>>(options: ConfigureStoreOptions<S, A>): Store<S, A>;
+  declare function configureStore<S = any, A: Action<any> = AnyAction>(options: ConfigureStoreOptions<S, A>): Store<S, A>;
 }
