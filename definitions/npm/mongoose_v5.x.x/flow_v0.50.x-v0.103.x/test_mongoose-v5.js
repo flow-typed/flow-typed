@@ -184,3 +184,19 @@ const constructedObjectId: bson$ObjectId = new mongoose.Types.ObjectId("507f1f77
 const parsedObjectId: bson$ObjectId = mongoose.Types.ObjectId.createFromHexString("507f1f77bcf86cd799439011");
 // $FlowExpectedError
 const calledObjectIdAsNumber: number = mongoose.Types.ObjectId("507f1f77bcf86cd799439011");
+
+const calledSchema: Mongoose$Schema<any> = mongoose.Schema({ name: { type: String } });
+const calledSchemaWithOptions: Mongoose$Schema<any> = Schema({ name: String }, { timestamps: true });
+// $FlowExpectedError
+const calledSchemaAsNumber: number = mongoose.Schema({ name: String });
+
+const globalPlugin = (schema: Mongoose$Schema<any>, options?: { index: boolean }) => {
+  schema.add({ lastModified: Date });
+};
+mongoose.plugin(globalPlugin);
+mongoose.plugin(globalPlugin, { index: true });
+mongoose.plugin(schema => {
+  schema.add({ lastModified: Date });
+});
+// $FlowExpectedError
+const pluginResult: number = mongoose.plugin(globalPlugin);

@@ -144,6 +144,7 @@ declare class Mongoose$Schema<Doc> {
     fields: SchemaFields,
     opts?: SchemaOpts<Doc>
   ): Mongoose$Schema<Doc>;
+  static (fields: SchemaFields, opts?: SchemaOpts<any>): Mongoose$Schema<any>;
   index(fields: IndexFields, opts?: IndexOpts): this;
   methods: Mongoose$SchemaMethods;
   statics: Mongoose$SchemaStatics;
@@ -607,6 +608,7 @@ declare module "mongoose" {
     Promise: any,
     model: $PropertyType<Mongoose$Connection, "model">,
     models: $PropertyType<Mongoose$Connection, "models">,
+    plugin: <Opts>(plugin: Mongoose$SchemaPlugin<Opts>, opts?: Opts) => void,
     createConnection(uri?: string, options?: Object): Mongoose$Connection,
     set: (key: string, value: string | Function | boolean) => void,
     connect: (uri: string, options?: ConnectionConnectOpts, fn?: (error: any) => void) => Promise<Mongoose$Connection>,
