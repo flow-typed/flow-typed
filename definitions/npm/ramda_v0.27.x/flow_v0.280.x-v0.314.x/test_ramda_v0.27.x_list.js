@@ -298,6 +298,7 @@ const str: string = "hello world";
   // $FlowExpectedError[invalid-compare]
   const s5: ?{ [key: string]: string, ... } = _.find((x: number) => x === "2", { a: 1, b: 2 });
   const s6: number = _.findIndex((x: string) => x === "2", ["1", "2"]);
+  const s7: number = _.findIndex((x: string) => x === "2", { a: "1", b: "2" });
   const forEachxs = _.forEach((x: number) => console.log(x), ns);
 
   const forEachObj = _.forEachObjIndexed((value: number, key: string) => {}, { x: 1, y: 2 });
