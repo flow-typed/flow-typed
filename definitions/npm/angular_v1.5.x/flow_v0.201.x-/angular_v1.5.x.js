@@ -101,12 +101,12 @@ declare module angular {
 
   declare type FilterDeclaration = (
     name: string,
-    di: $npm$angular$DependencyInjection<(...a: Array<any>) => (: any => any)>
+    di: $npm$angular$DependencyInjection<(...a: Array<any>) => (any => any)>
   ) => AngularModule;
 
   declare type ServiceDeclaration = (
     name: string,
-    di: $npm$angular$DependencyInjection<(...a: Array<any>) => (: any => any) | {...}>
+    di: $npm$angular$DependencyInjection<(...a: Array<any>) => (any => any) | {...}>
   ) => AngularModule;
 
   declare type RunDeclaration = (
@@ -185,8 +185,8 @@ declare module angular {
   //****************************************************************************
 
   declare type AngularMock = {
-    inject: (...a: Array<any>) => (: any => any),
-    module: (...a: Array<string | (: (...args: Array<any>) => any) | {...}>) => () => void,
+    inject: (...a: Array<any>) => (any => any),
+    module: (...a: Array<string | ((...args: Array<any>) => any) | {...}>) => () => void,
     ...
   };
   declare var mock: AngularMock;
