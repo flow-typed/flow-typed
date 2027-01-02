@@ -14,7 +14,7 @@ declare class express$RequestResponseBase {
 declare class express$Request extends http$IncomingMessage mixins express$RequestResponseBase {
   baseUrl: string;
   body: mixed;
-  cookies: {[cookie: string]: string};
+  cookies: {[cookie: string]: string | void};
   fresh: boolean;
   hostname: string;
   ip: string;
@@ -24,10 +24,10 @@ declare class express$Request extends http$IncomingMessage mixins express$Reques
   params: {[param: string]: string};
   path: string;
   protocol: 'https' | 'http';
-  query: {[name: string]: string | Array<string>};
+  query: {[name: string]: string | Array<string> | void};
   route: string;
   secure: boolean;
-  signedCookies: {[signedCookie: string]: string};
+  signedCookies: {[signedCookie: string]: string | void};
   stale: boolean;
   subdomains: Array<string>;
   xhr: boolean;
