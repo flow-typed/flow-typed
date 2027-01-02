@@ -46,6 +46,15 @@ function test_handleAction_typeMismatch() {
     handleAction(NOT_INCREMENT, () => ({}), {})
 }
 
+function test_handleAction_explicitTypes() {
+  type State = { count: number, ... };
+  type Increment = { type: 'INCREMENT', payload: number, ... };
+
+  handleAction<State, Increment>('INCREMENT', { next: (state, action) => state }, initState);
+  // $FlowExpectedError[incompatible-call] the first argument must be the type of the action
+  handleAction<State, Increment>('NOT_INCREMENT', { next: (state, action) => state }, initState);
+}
+
 // Helper to assert that the type of the first argument is compatible with the
 // argument type of the second argument.
 function assert<T>(actual: T, expected: (_: T) => void) {}
