@@ -101,6 +101,12 @@ if (buttonEl != null) {
   tree,
   MyTestingComponent
 ): ?React.Component<any, any>);
+
+// These throw unless there is exactly one match, so no null check is needed
+TestUtils.findRenderedDOMComponentWithClass(tree, 'my-button').tagName;
+TestUtils.findRenderedDOMComponentWithTag(tree, 'button').tagName;
+TestUtils.findRenderedComponentWithType(tree, MyTestingComponent).props;
+
 TestUtils.act(() => {
   Math.random();
 });

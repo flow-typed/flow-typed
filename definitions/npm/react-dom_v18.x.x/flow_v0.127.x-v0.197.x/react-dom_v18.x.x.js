@@ -263,7 +263,7 @@ declare module 'react-dom/test-utils' {
   declare function findRenderedDOMComponentWithClass(
     tree: React$Component<any, any>,
     className: string
-  ): ?Element;
+  ): Element;
 
   declare function scryRenderedDOMComponentsWithTag(
     tree: React$Component<any, any>,
@@ -273,7 +273,7 @@ declare module 'react-dom/test-utils' {
   declare function findRenderedDOMComponentWithTag(
     tree: React$Component<any, any>,
     tagName: string
-  ): ?Element;
+  ): Element;
 
   declare function scryRenderedComponentsWithType(
     tree: React$Component<any, any>,
@@ -283,7 +283,7 @@ declare module 'react-dom/test-utils' {
   declare function findRenderedComponentWithType(
     tree: React$Component<any, any>,
     componentClass: React$ElementType
-  ): ?React$Component<any, any>;
+  ): React$Component<any, any>;
 
   declare function act(callback: () => void | Thenable): Thenable;
 }
