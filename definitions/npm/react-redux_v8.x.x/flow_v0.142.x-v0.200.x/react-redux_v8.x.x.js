@@ -219,7 +219,7 @@ declare module "react-redux" {
     [string]: any
   }
 
-  declare export type Dispatch<-A: Action<any>> = (action: A, ...extraArgs: any[]) => mixed
+  declare export type Dispatch<-A: { +type: any, ... }> = (action: A, ...extraArgs: any[]) => mixed
 
   // Since A is contravariant in Dispatch, empty is a reasonable bound here. This is equivalent
   // to using mixed as a default in a read-only position.

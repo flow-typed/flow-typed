@@ -2,6 +2,7 @@
 import { describe, it } from 'flow-typed-test';
 import React from 'react';
 import { useDispatch } from 'react-redux';
+import type { Dispatch as ReduxDispatch } from 'react-redux';
 
 type Action = {|
   type: 'action',
@@ -151,5 +152,17 @@ describe('useDispatch', () => {
     a.toString();
     // $FlowExpectedError[incompatible-cast] it will return a string, not any which could be cast to number
     (a: number)
+  });
+
+  it('accepts actions with a read-only type', () => {
+    type ReadOnlyAction =
+      | {| +type: 'fire', +payload: string |}
+      | {| +type: 'forget', +id: number |};
+    const dispatch: ReduxDispatch<ReadOnlyAction> = useDispatch<ReduxDispatch<ReadOnlyAction>>();
+
+    dispatch({ type: 'fire', payload: 'a' });
+    dispatch({ type: 'forget', id: 1 });
+    // $FlowExpectedError[incompatible-call] no action has this type
+    dispatch({ type: 'wrong', payload: 'a' });
   });
 });
