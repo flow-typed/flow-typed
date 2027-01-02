@@ -241,6 +241,58 @@ function testInexactOwnProps() {
   e.push(Connected2);
 }
 
+function testInexactOwnPropsWithMapDispatchToPropsFunction() {
+  type OwnProps = {
+    passthrough: number,
+    forMapStateToProps: string,
+    ...
+  };
+  type Props = {
+    // to eliminate the cripy `undefined`
+    ...$Exact<OwnProps>,
+    fromStateToProps: string,
+    fromDispatchToProps: () => void,
+    ...
+  };
+
+  class Com extends React.Component<Props> {
+    render() {
+      return <div>{this.props.passthrough} {this.props.fromStateToProps}</div>;
+    }
+  }
+
+  type State = { a: number, ... };
+  type InputProps = {
+    forMapStateToProps: string,
+    passthrough: number,
+    ...
+  };
+
+  const mapStateToProps = (state: State, props: InputProps) => {
+    return {
+      fromStateToProps: 'str' + state.a
+    }
+  };
+
+  const mapDispatchToProps = (dispatch: any, props: InputProps) => {
+    return {
+      fromDispatchToProps: () => {}
+    }
+  };
+
+  const Connected = connect<Props, OwnProps, _,_,_,any>(mapStateToProps, mapDispatchToProps)(Com);
+  e.push(Connected);
+  <Connected passthrough={123} forMapStateToProps={'data'} />;
+  //$FlowExpectedError[incompatible-use] extraProp what exact props does not allow
+  <Connected passthrough={123} forMapStateToProps={321} extraProp={123}/>;
+  //$FlowExpectedError[incompatible-use] wrong type for forMapStateToProps
+  <Connected passthrough={123} forMapStateToProps={321}/>;
+  //$FlowExpectedError[incompatible-use] passthrough missing
+  <Connected forMapStateToProps={'data'} />;
+  //$FlowExpectedError[incompatible-use] forMapStateToProps missing
+  <Connected passthrough={123}/>;
+}
+
 function testWithStatelessFunctionalComponent() {
   type OwnProps = {|
     passthrough: number,
