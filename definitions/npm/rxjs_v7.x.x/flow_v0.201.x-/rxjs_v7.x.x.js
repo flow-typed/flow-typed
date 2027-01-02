@@ -7,6 +7,10 @@ declare interface rxjs$OperatorFunction<T, R>
 declare type rxjs$FactoryOrValue<T> = T | (() => T);
 declare interface rxjs$MonoTypeOperatorFunction<T>
   extends rxjs$OperatorFunction<T, T> {}
+// For operators whose arguments don't determine the source's value type
+declare interface rxjs$PolymorphicMonoTypeOperatorFunction {
+  <T>(source: rxjs$Observable<T>): rxjs$Observable<T>;
+}
 declare interface rxjs$Timestamp<T> {
   value: T;
   timestamp: number;
@@ -2099,6 +2103,12 @@ declare module "rxjs/operators" {
   declare export function count<T>(
     predicate?: (value: T, index: number) => boolean
   ): rxjs$OperatorFunction<T, number>;
+
+  // Selectors that ignore the value, such as `() => timer(1000)`, leave nothing
+  // to infer `T` from, so the returned operator is polymorphic instead.
+  declare export function debounce(
+    durationSelector: <V>(value: V) => rxjs$SubscribableOrPromise<any>
+  ): rxjs$PolymorphicMonoTypeOperatorFunction;
 
   declare export function debounce<T>(
     durationSelector: (value: T) => rxjs$SubscribableOrPromise<any>
