@@ -100,6 +100,42 @@ expect(x => x).to.increase({ val: 0 }, "val");
 expect(x => x).to.decrease({ val: 0 }, "val");
 
 /**
+ * Optional message argument
+ */
+expect(1).to.be.a("number", "msg");
+expect([1]).to.be.an("array", "msg");
+expect([1]).to.include(1, "msg");
+expect([1]).which.includes(1, "msg");
+expect([1]).to.contain(1, "msg");
+expect([1]).which.contains(1, "msg");
+expect(1).to.eql(1, "msg");
+expect(1).to.equal(1, "msg");
+expect(1).which.equals(1, "msg");
+expect(1).to.be.above(0, "msg");
+expect(1).to.be.greaterThan(0, "msg");
+expect(1).to.be.gt(0, "msg");
+expect(1).to.be.at.least(1, "msg");
+expect(1).to.be.below(2, "msg");
+expect(1).to.be.lessThan(2, "msg");
+expect(1).to.be.lt(2, "msg");
+expect(1).to.be.at.most(1, "msg");
+expect(1).to.be.within(0, 2, "msg");
+expect(new Date()).to.be.an.instanceof(Date, "msg");
+expect({ a: 1 }).to.have.property("a", 1, "msg");
+expect([1, 2, 3]).to.have.lengthOf(3, "msg");
+expect("abc").to.match(/[a-z]{3}/, "msg");
+expect("abc").which.matches(/[a-z]{3}/, "msg");
+expect("abc").to.have.string("b", "msg");
+expect({}).to.respondTo("bar", "msg");
+expect(1).to.satisfy(x => x > 0, "msg");
+expect(0.3 - 0.2).to.be.closeTo(0.1, 1e-3, "msg");
+expect([1, 2, 3]).to.include.members([3, 2], "msg");
+expect("a").to.be.oneOf(["a", "b", "c"], "msg");
+expect((x: number) => x).to.change({ val: 0 }, "val", "msg");
+expect((x: number) => x).to.increase({ val: 0 }, "val", "msg");
+expect((x: number) => x).to.decrease({ val: 0 }, "val", "msg");
+
+/**
  * assert API (http://chaijs.com/api/assert/)
  */
 
