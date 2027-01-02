@@ -1,0 +1,15 @@
+// @flow
+import type { Dispatch } from 'redux';
+import { describe, it } from 'flow-typed-test';
+
+describe('Dispatch<A>', () => {
+  it('accepts actions with a read-only type', () => {
+    type Action =
+      | { +type: 'fire', +payload: string, ... }
+      | { +type: 'forget', +id: number, ... };
+    const fire = (dispatch: Dispatch<Action>) => {
+      dispatch({ type: 'fire', payload: 'a' });
+      dispatch({ type: 'forget', id: 1 });
+    };
+  });
+});
