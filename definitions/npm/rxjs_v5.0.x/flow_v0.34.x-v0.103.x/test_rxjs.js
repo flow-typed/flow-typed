@@ -133,3 +133,6 @@ var buffered = clicks.bufferWhen(() =>
 // $FlowExpectedError
 click.bufferWhen(() => true);
 buffered.subscribe(x => console.log(x));
+
+// $FlowExpectedError[incompatible-call] concurrent must be a number
+Observable.of(numbers, numbers).mergeAll("2");
