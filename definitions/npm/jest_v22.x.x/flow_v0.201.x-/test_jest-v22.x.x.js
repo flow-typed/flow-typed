@@ -196,6 +196,15 @@ expect.addSnapshotSerializer({
   test: (val) => val && val.hasOwnProperty('foo'),
 });
 
+expect.addSnapshotSerializer({
+  serialize: (val, config, indentation, depth, refs, printer) =>
+    `Foo: ${printer(val.foo, config, indentation + config.indent, depth, refs)}`,
+  test: (val) => val && val.hasOwnProperty('foo'),
+});
+
+// $FlowExpectedError[incompatible-type]
+const incompleteSerializer: JestPrettyFormatPlugin = { test: (val) => true };
+
 // $FlowExpectedError[incompatible-call]
 expect.addSnapshotSerializer(JSON.stringify);
 
